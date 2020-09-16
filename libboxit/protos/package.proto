@@ -1,0 +1,35 @@
+syntax = 'proto3';
+
+message Package {
+    string name = 1;
+}
+message PackageRepository{
+    repeated Package package_list = 1;
+}
+
+message PullRequest {
+    string branch = 2;
+}
+
+message PushRequest{
+}
+
+message SnapshotRequest {
+
+}
+message SyncRequest {
+
+}
+
+message PullReply{
+    map < string, PackageRepository > package_tree = 1; 
+}
+
+message PushReply{
+}
+message SnapshotReply {
+
+}
+message SyncReply {
+
+}

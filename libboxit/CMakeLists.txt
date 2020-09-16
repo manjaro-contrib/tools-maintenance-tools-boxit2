@@ -1,0 +1,22 @@
+project(libboxit)
+cmake_minimum_required(VERSION 3.5)
+
+
+find_package(Protobuf REQUIRED)
+add_subdirectory(protos)
+
+add_library(${PROJECT_NAME} SHARED
+    user.h
+    user.cpp
+
+)
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    CXX_STANDARD 17
+    CXX_EXTENSIONS ON)
+
+target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_BINARY_DIR} ./)
+target_link_libraries(${PROJECT_NAME}
+    protobuf::libprotobuf
+    protos
+)

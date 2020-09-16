@@ -1,0 +1,25 @@
+#include "package_controller.h"
+#include "package_service.h"
+#include <algorithm>
+PullReply package_controller::pull(const PullRequest &req)
+{
+    PullReply reply;
+
+    auto map = package_service::pull(req.branch());
+
+
+    for (auto& [key, value]: map){
+        PackageRepository repo;
+
+        for(auto& pkg: value){
+            auto proto_pkg = repo.add_package_list();
+            proto_pkg->set_name(pkg.m_file_name);
+        }
+
+
+       (*reply.mutable_package_tree()).insert(google::protobuf::MapPair<std::string, PackageRepository>(key,repo));
+    }
+
+    std::cout<<reply.package_tree_size()<<std::endl;
+    return reply;
+}

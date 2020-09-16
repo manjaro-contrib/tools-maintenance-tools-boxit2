@@ -1,0 +1,6 @@
+[submodule "thirdparty/SQLiteCpp"]
+	path = thirdparty/SQLiteCpp
+	url = https://github.com/SRombauts/SQLiteCpp.git
+[submodule "thirdparty/moor"]
+	path = thirdparty/moor
+	url = https://github.com/castedmo/moor.git

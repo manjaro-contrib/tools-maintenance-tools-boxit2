@@ -1,0 +1,15 @@
+syntax = 'proto3';
+
+message AddUserRequest {
+    string name = 1;
+    string password = 2;
+    
+}
+
+message RemoveUserRequest {
+    string name = 1;
+}
+
+message OkReply {
+    bool ok = 1;
+}
