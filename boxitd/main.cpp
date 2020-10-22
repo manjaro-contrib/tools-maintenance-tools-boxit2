@@ -10,8 +10,10 @@ int main()
 {
     try
     {
+        if(!boost::filesystem::exists(Global::pool_path)){
+            boost::filesystem::create_directories(Global::pool_path);
+        }
 
-Global::branches;
 
 
         boost::asio::io_context io_context;

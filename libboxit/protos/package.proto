@@ -8,7 +8,7 @@ message PackageRepository{
 }
 
 message PullRequest {
-    string branch = 2;
+    string branch = 1;
 }
 
 message PushRequest{
@@ -18,7 +18,7 @@ message SnapshotRequest {
 
 }
 message SyncRequest {
-
+    string repo = 1;
 }
 
 message PullReply{
@@ -26,7 +26,9 @@ message PullReply{
 }
 
 message PushReply{
+
 }
+
 message SnapshotReply {
 
 }

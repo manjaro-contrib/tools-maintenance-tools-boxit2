@@ -1,13 +1,13 @@
-#include "package_tree.h"
+#include "package_branch.h"
 #include <algorithm>
 #include <tuple>
 
-package_tree::package_tree()
+package_branch::package_branch()
 {
 
 }
 
-package_tree::package_tree(const std::string& branch, std::map<std::string, std::vector<std::shared_ptr<package_source>> > sources)
+package_branch::package_branch(const std::string& branch, std::map<std::string, std::vector<std::shared_ptr<package_source>> > sources)
 {
     for(auto& [repo, sources]: sources){
         m_tree.insert({repo, package_repository{branch, repo}});
@@ -15,19 +15,19 @@ package_tree::package_tree(const std::string& branch, std::map<std::string, std:
     }
 }
 
-void package_tree::sync()
+void package_branch::sync()
 {
     for(auto& [key, value]: m_tree){
         value.sync();
     }
 }
 
-std::vector<package> package_tree::get_packages(const std::string &repo_name) const
+std::vector<package> package_branch::get_packages(const std::string &repo_name) const
 {
     return m_tree.at(repo_name).packages();
 }
 
-std::map<std::string,const std::vector<package> > package_tree::get_packages() const
+std::map<std::string,const std::vector<package> > package_branch::get_packages() const
 {
     std::map<std::string,const std::vector<package> > result;
 

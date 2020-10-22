@@ -8,6 +8,7 @@ add_subdirectory(protos)
 add_library(${PROJECT_NAME} SHARED
     user.h
     user.cpp
+    routes.h
 
 )
 

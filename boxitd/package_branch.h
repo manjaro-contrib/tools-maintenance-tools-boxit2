@@ -3,11 +3,11 @@
 #include "package_repository.h"
 #include <map>
 #include <string>
-class package_tree
+class package_branch
 {
 public:
-    package_tree();
-    package_tree(const std::string& branch, std::map<std::string, std::vector<std::shared_ptr<package_source>>>);
+    package_branch();
+    package_branch(const std::string& branch, std::map<std::string, std::vector<std::shared_ptr<package_source>>>);
 
     void sync();
 

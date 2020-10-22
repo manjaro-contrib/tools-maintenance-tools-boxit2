@@ -2,16 +2,17 @@
 #include <SQLiteCpp/Database.h>
 #include <string>
 #include <map>
-#include "package_tree.h"
+#include "package_branch.h"
 #include "repo_source.h"
+#include "boost/filesystem.hpp"
 namespace Global {
 
-    static SQLite::Database s_db("test.db",SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
+    inline SQLite::Database s_db("test.db",SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
 
-    static const std::string pool_path = "./pool/";
+    inline const boost::filesystem::path pool_path = "pool/";
 
-    static inline const std::map<std::string,package_tree> branches = {
-        {"unstable", package_tree(
+    inline std::map<std::string,package_branch> branches = {
+        {"unstable", package_branch(
          "unstable", {
              {"core",
               {

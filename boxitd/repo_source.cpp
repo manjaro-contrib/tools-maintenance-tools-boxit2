@@ -59,20 +59,20 @@ void repo_source::download_to_pool(const std::string &package_name)
     http::response_parser<http::vector_body<char>> res;
 
     std::ofstream myfile;
-    myfile.open (Global::pool_path+"/"+package_name, std::ios::out | std::ios::binary);
+    myfile.open (Global::pool_path.string()+"/"+package_name, std::ios::out | std::ios::binary);
 
-    std::cout<<"downloading "<<m_ep.target+package_name<<"\n";
+    std::cout<<"downloading "<<m_ep.target+package_name<<"... ";
 
 
     while(!res.is_done()){
 
-        if(res.is_header_done()){
-            std::cout<<"progress: "<<res.content_length().get()-res.content_length_remaining().get()
-                    <<"/"<<res.content_length().get()<<"\n";
-        }
+//        if(res.is_header_done()){
+//            std::cout<<"progress: "<<double(res.content_length().get()-res.content_length_remaining().get())*100.0/double(res.content_length().get())
+//                    <<"%"<<"\n";
+//        }
         http::read_some(stream, buffer, res);
     }
-
+    std::cout<<"OK\n";
     beast::error_code ec;
     stream.socket().shutdown(tcp::socket::shutdown_both, ec);
 

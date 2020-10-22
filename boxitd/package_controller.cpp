@@ -1,6 +1,7 @@
 #include "package_controller.h"
 #include "package_service.h"
 #include <algorithm>
+#include "global.h"
 PullReply package_controller::pull(const PullRequest &req)
 {
     PullReply reply;
@@ -22,4 +23,11 @@ PullReply package_controller::pull(const PullRequest &req)
 
     std::cout<<reply.package_tree_size()<<std::endl;
     return reply;
+}
+
+SyncReply package_controller::sync(const SyncRequest &req)
+{
+    SyncReply repl;
+    package_service::sync(req.repo());
+    return repl;
 }

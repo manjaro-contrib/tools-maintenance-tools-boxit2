@@ -12,7 +12,7 @@ package_repository::package_repository(const std::string& path, const std::strin
     :m_path(path), m_name(name)
 {
     if(!boost::filesystem::exists(m_path+"/"+m_name)){
-        boost::filesystem::create_directory(path+"/"+m_name);
+        boost::filesystem::create_directories(path+"/"+m_name);
         return;
     }
 
