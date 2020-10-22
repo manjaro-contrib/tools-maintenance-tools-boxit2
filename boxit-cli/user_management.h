@@ -1,9 +1,10 @@
 #pragma once
 #include <string>
-class user_management
+#include "service_base.h"
+class user_management: public service_base
 {
 public:
     user_management();
 
-    static void add_user(const std::string& name,const std::string& password);
+    static bool add_user(const std::string& name,const std::string& password);
 };

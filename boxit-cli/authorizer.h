@@ -4,6 +4,8 @@ class authorizer{
 
     authorizer();
 
+
 private:
+
 
 };

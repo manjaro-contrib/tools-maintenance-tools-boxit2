@@ -1,11 +1,18 @@
 #include "user_management.h"
-
-user_management::user_management()
+#include <protos/user.pb.h>
+user_management::user_management():service_base()
 {
 
 }
 
-void user_management::add_user(const std::string &name, const std::string &password)
+bool user_management::add_user(const std::string &name, const std::string &password)
 {
+    AddUserRequest rq;
 
+    rq.set_name(name);
+    rq.set_password(password);
+
+    OkReply reply = service_base::send_data<AddUserRequest, OkReply>(MessageType::AddUser, rq);
+
+    return reply.ok();
 }
