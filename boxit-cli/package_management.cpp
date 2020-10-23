@@ -14,6 +14,7 @@ void package_management::sync(const std::string &repo)
 
     SyncReply rep = service_base::send_data<SyncRequest, SyncReply>(MessageType::Sync, rq);
 
+    std::cout<<(rep.ok()?"success":"failed")<<std::endl;
     return;
 
 }

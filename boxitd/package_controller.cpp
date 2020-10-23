@@ -28,6 +28,7 @@ PullReply package_controller::pull(const PullRequest &req)
 SyncReply package_controller::sync(const SyncRequest &req)
 {
     SyncReply repl;
-    package_service::sync(req.repo());
+    bool result = package_service::sync(req.repo());
+    repl.set_ok(result);
     return repl;
 }

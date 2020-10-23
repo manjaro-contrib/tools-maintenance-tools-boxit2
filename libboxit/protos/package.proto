@@ -33,5 +33,5 @@ message SnapshotReply {
 
 }
 message SyncReply {
-
+    bool ok = 1;
 }
