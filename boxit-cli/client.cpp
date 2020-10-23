@@ -20,11 +20,14 @@ int client::send(boost::asio::streambuf &ibuffer, boost::asio::streambuf &obuffe
         boost::asio::connect(socket, resolved);
 
         boost::asio::write(socket, obuffer);
-
-        return boost::asio::read(socket, ibuffer);
-    } catch (boost::system::system_error & e){
-        std::cerr<<"Error connecting to the server\n";
+        boost::system::error_code ec;
+        int size = boost::asio::read(socket, ibuffer, ec);
+        if(!ec || ec == boost::asio::error::eof){
+            return size;
+        }
         return 0;
-//        e.code()
+    } catch (boost::system::system_error & e){
+        std::cerr<<"Error connecting to the server: " << e.what() << "\n";
+        return 0;
     }
 }
