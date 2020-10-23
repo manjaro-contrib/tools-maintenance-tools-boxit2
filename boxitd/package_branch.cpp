@@ -15,12 +15,17 @@ package_branch::package_branch(const std::string& branch, std::map<std::string, 
     }
 }
 
-void package_branch::sync()
+void package_branch::sync(const std::string &repo)
 {
+    if(repo.length()>0){
+        m_tree.at(repo).sync();
+    } else {
     for(auto& [key, value]: m_tree){
         value.sync();
     }
+    }
 }
+
 
 std::vector<package> package_branch::get_packages(const std::string &repo_name) const
 {

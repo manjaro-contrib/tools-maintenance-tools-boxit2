@@ -7,6 +7,6 @@ std::map<std::string,const std::vector<package>> package_service::pull(const std
 
 bool package_service::sync(const std::string &repo)
 {
-    Global::branches.at(repo).sync();
+    Global::branches.at("unstable").sync();
     return true;
 }

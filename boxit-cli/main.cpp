@@ -8,7 +8,9 @@
 
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
     {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], parameters[2]);}},
-    {"sync", []([[maybe_unused]] const std::vector<std::string>& parameters){package_management::sync(parameters[1]);}}
+    {"sync", []([[maybe_unused]] const std::vector<std::string>& parameters){
+            package_management::sync(parameters.size()>1?parameters[1]:"");
+        }}
 };
 
 int main(int argc, char** argv){
