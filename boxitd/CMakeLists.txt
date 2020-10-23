@@ -41,6 +41,8 @@ add_executable(${PROJECT_NAME}
     package_controller.h
     package_service.cpp
     package_service.h
+    package_tree.cpp
+    package_tree.h
 )
 
 target_link_libraries(${PROJECT_NAME}

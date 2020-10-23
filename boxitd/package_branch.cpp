@@ -20,9 +20,9 @@ void package_branch::sync(const std::string &repo)
     if(repo.length()>0){
         m_tree.at(repo).sync();
     } else {
-    for(auto& [key, value]: m_tree){
-        value.sync();
-    }
+        for(auto& [key, value]: m_tree){
+            value.sync();
+        }
     }
 }
 

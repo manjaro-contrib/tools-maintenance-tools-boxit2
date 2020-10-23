@@ -2,7 +2,7 @@
 #include <SQLiteCpp/Database.h>
 #include <string>
 #include <map>
-#include "package_branch.h"
+#include "package_tree.h"
 #include "repo_source.h"
 #include "boost/filesystem.hpp"
 namespace Global {
@@ -11,20 +11,7 @@ namespace Global {
 
     inline const boost::filesystem::path pool_path = "pool/";
 
-    inline std::map<std::string,package_branch> branches = {
-        {"unstable", package_branch(
-         "unstable", {
-             {"core",
-              {
-                  std::make_shared<repo_source>(
-                  repo_source::endpoint{
-                      "mirror.yandex.ru",
-                      80,
-                      "/archlinux/core/os/x86_64/"
-                  }
-                  )
-              }
-             }
-         })}
-    };
+    inline package_tree tree;
+
+    inline std::atomic<bool> isSync = false;
 }
