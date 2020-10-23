@@ -43,6 +43,8 @@ add_executable(${PROJECT_NAME}
     package_service.h
     package_tree.cpp
     package_tree.h
+    double_map.cpp
+    double_map.h
 )
 
 target_link_libraries(${PROJECT_NAME}

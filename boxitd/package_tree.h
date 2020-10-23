@@ -4,6 +4,7 @@
 #include <memory>
 #include "repo_source.h"
 #include "package_branch.h"
+#include "double_map.h"
 class package_tree
 {
 public:
@@ -31,4 +32,15 @@ private:
              }
          })}
     };
+    /* +-------------+------+-----------+-----
+     * | branch\repo | core | community | ...
+     * +-------------+------+-----------+-----
+     * |   unstable  | pkgs |   pkgs    | ...
+     * +-------------+------+-----------+-----
+     * |   testing   | pkgs |   pkgs    | ...
+     * +-------------+------+-----------+-----
+     * |    ...      | ...  |   ...     | ...
+     * +-------------+------+-----------+-----
+    */
+    double_map<std::string, std::string, std::vector<package>> m_table;
 };
