@@ -58,6 +58,8 @@ void repo_source::download_to_pool(const std::string &package_name)
 
     http::response_parser<http::vector_body<char>> res;
 
+    res.body_limit(std::numeric_limits<uint64_t>::max());
+
     std::ofstream myfile;
     myfile.open (Global::pool_path.string()+"/"+package_name, std::ios::out | std::ios::binary);
 
