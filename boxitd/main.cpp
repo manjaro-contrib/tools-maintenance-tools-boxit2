@@ -14,8 +14,6 @@ int main()
             boost::filesystem::create_directories(Global::pool_path);
         }
 
-
-
         boost::asio::io_context io_context;
         server server(io_context);
 

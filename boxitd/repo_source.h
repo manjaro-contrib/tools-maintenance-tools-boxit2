@@ -16,8 +16,6 @@ public:
     repo_source(const endpoint& ep);
 
 private:
-
-
     endpoint m_ep;
 
     // package_source interface
