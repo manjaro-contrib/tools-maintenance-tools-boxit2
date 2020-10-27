@@ -23,27 +23,7 @@ package_repository::package_repository(const std::string& path, const std::strin
 
 void package_repository::sync()
 {
-    auto relative_pool = boost::filesystem::relative(Global::pool_path, m_path+"/"+m_name+"/").string();
 
-    for(auto& source: m_sources){
-
-        auto packages = source->get_avaiable_packages();
-
-        for(auto& package : packages){
-            std::this_thread::sleep_for(2s);
-
-            if(!boost::filesystem::exists(relative_pool+"/"+package.m_file_name)){
-                source->download_to_pool(package.m_file_name);
-            }
-
-            if(!boost::filesystem::exists(m_path+"/"+m_name+"/"+package.m_file_name)){
-                boost::filesystem::create_symlink(relative_pool+"/"+package.m_file_name,
-                                                  m_path+"/"+m_name+"/"+package.m_file_name);
-            }
-            m_packages.emplace_back(package);
-        }
-
-    }
 }
 
 std::vector<std::shared_ptr<package_source> > package_repository::sources() const

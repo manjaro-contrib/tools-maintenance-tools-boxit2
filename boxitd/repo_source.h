@@ -14,6 +14,7 @@ public:
     };
 
     repo_source(const endpoint& ep);
+    repo_source() = default;
 
 private:
     endpoint m_ep;

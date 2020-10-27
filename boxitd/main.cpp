@@ -14,6 +14,10 @@ int main()
             boost::filesystem::create_directories(Global::pool_path);
         }
 
+
+        Global::tree.add_branch("unstable");
+        Global::tree.add_repo("core");
+
         boost::asio::io_context io_context;
         server server(io_context);
 

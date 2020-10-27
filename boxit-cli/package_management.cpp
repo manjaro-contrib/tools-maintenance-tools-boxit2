@@ -18,3 +18,20 @@ void package_management::sync(const std::string &repo)
     return;
 
 }
+
+std::map<std::string, std::vector<std::string> > package_management::pull(const std::string &branch)
+{
+    PullRequest rq;
+
+    rq.set_branch(branch);
+
+    PullReply rep = service_base::send_data<PullRequest, PullReply>(MessageType::Pull, rq);
+    std::map<std::string,  std::vector<std::string> > result;
+
+    for(auto& [repo, pkgs] : rep.package_tree()){
+        for(auto& pkg: pkgs.package_list()){
+            result[repo].emplace_back(pkg.name());
+        }
+    }
+    return result;
+}

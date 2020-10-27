@@ -3,35 +3,33 @@
 #include <string>
 #include <memory>
 #include "repo_source.h"
+#include "package_source.h"
 #include "package_branch.h"
 #include "double_map.h"
+
+using repo_t = std::string;
+using branch_t = std::string;
+
 class package_tree
 {
 public:
     package_tree();
 
-    bool sync(const std::string& repo);
+    void sync(const repo_t& repo);
+    void sync();
+
+    void snap(const branch_t& source_branch,
+              const branch_t& target_branch,
+              const repo_t& repo,
+              std::vector<std::string> ignore_pkg_names);
 
     void add_branch(const std::string& name);
     void add_repo(const std::string& name);
 
+    double_map<branch_t, repo_t, std::vector<package> > table() const;
+
 private:
-    std::map<std::string,package_branch> m_branches = {
-        {"unstable", package_branch(
-         "unstable", {
-             {"core",
-              {
-                  std::make_shared<repo_source>(
-                  repo_source::endpoint{
-                      "mirror.yandex.ru",
-                      80,
-                      "/archlinux/core/os/x86_64/"
-                  }
-                  )
-              }
-             }
-         })}
-    };
+
     /* +-------------+------+-----------+-----
      * | branch\repo | core | community | ...
      * +-------------+------+-----------+-----
@@ -42,5 +40,17 @@ private:
      * |    ...      | ...  |   ...     | ...
      * +-------------+------+-----------+-----
     */
-    double_map<std::string, std::string, std::vector<package>> m_table;
+    double_map<branch_t, repo_t, std::vector<package>> m_table;
+
+
+    std::map<repo_t, std::vector<package_source_ptr>> m_sources;
+
+    std::set<branch_t> m_syncable_branches;
+
+    std::set<branch_t> m_branches;
+    std::set<repo_t> m_repos;
+
+    void download_pkgs(branch_t br, repo_t repo, package_source*);
+    void update_entries(branch_t br, repo_t repo);
+
 };

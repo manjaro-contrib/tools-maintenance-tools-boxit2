@@ -6,6 +6,7 @@ PullReply package_controller::pull(const PullRequest &req)
 {
     PullReply reply;
 
+    if ( !req.branch().empty() ) {
     auto map = package_service::pull(req.branch());
 
 
@@ -20,8 +21,10 @@ PullReply package_controller::pull(const PullRequest &req)
 
        (*reply.mutable_package_tree()).insert(google::protobuf::MapPair<std::string, PackageRepository>(key,repo));
     }
+} else {
+        auto table = package_service::pull();
 
-    std::cout<<reply.package_tree_size()<<std::endl;
+    }
     return reply;
 }
 
