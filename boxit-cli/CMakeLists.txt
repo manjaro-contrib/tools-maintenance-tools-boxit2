@@ -25,6 +25,8 @@ add_executable(${PROJECT_NAME}
     global.h
     )
 
+include_directories(./)
+
 target_link_libraries(${PROJECT_NAME}
     libboxit
     ${Boost_LIBRARIES}
@@ -32,3 +34,5 @@ target_link_libraries(${PROJECT_NAME}
     ${OPENSSL_LIBRARIES}
     ${YAML_CPP_LIBRARIES}
     )
+
+add_subdirectory(boxit-fuse)
