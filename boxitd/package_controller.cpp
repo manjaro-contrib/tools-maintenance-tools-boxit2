@@ -21,8 +21,7 @@ PullReply package_controller::pull(const PullRequest &req)
 
        (*reply.mutable_package_tree()).insert(google::protobuf::MapPair<std::string, PackageRepository>(key,repo));
     }
-} else {
-        auto table = package_service::pull();
+    } else {
 
     }
     return reply;
@@ -34,4 +33,16 @@ SyncReply package_controller::sync(const SyncRequest &req)
     bool result = package_service::sync(req.repo());
     repl.set_ok(result);
     return repl;
+}
+
+PullBranchesReply package_controller::pull_branches([[maybe_unused]] const PullBranchesRequest &rq)
+{
+    PullBranchesReply reply;
+
+    for(auto& br : package_service::branches()){
+
+        reply.add_branches(br);
+
+    }
+    return reply;
 }

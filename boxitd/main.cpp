@@ -1,9 +1,7 @@
 #include <boost/asio.hpp>
+#include <boost/filesystem.hpp>
 #include "server.h"
 #include <iostream>
-#include "repo_source.h"
-#include "package_repository.h"
-#include <memory>
 #include "global.h"
 
 int main()

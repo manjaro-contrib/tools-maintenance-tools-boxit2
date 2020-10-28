@@ -21,6 +21,10 @@ message SyncRequest {
     string repo = 1;
 }
 
+message PullBranchesRequest {
+
+}
+
 message PullReply{
     map < string, PackageRepository > package_tree = 1; 
 }
@@ -34,4 +38,8 @@ message SnapshotReply {
 }
 message SyncReply {
     bool ok = 1;
+}
+
+message PullBranchesReply {
+    repeated string branches = 1;
 }

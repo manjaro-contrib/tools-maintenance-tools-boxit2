@@ -39,7 +39,8 @@ public:
     {MessageType::AddUser, streamify(&user_controller::add_user)},
     {MessageType::RemoveUser, streamify(&user_controller::remove_user)},
     {MessageType::Pull, streamify(&package_controller::pull)},
-    {MessageType::Sync, streamify(&package_controller::sync)}
+    {MessageType::Sync, streamify(&package_controller::sync)},
+    {MessageType::PullBranches, streamify(&package_controller::pull_branches)}
 };
 
 };

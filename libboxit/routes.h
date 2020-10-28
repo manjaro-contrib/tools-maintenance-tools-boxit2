@@ -8,4 +8,5 @@ enum MessageType{
     AddUser = 3,
     RemoveUser = 4,
     Sync = 5,
+    PullBranches = 6,
 };

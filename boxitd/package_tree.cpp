@@ -30,14 +30,6 @@ void package_tree::sync()
     }
 }
 
-void package_tree::snap(const branch_t &source_branch,
-                        const branch_t &target_branch,
-                        const repo_t &repo,
-                        std::vector<std::string> ignore_pkg_names)
-{
-
-}
-
 void package_tree::sync(const std::string &repo)
 {
     if(!m_repos.contains(repo)){
@@ -51,11 +43,29 @@ void package_tree::sync(const std::string &repo)
     }
 }
 
-void package_tree::add_branch(const std::string &name)
+void package_tree::snap(const branch_t &source_branch,
+                        const branch_t &target_branch,
+                        const repo_t &repo,
+                        std::vector<std::string> ignore_pkg_names)
+{
+    if(!m_branches.contains(source_branch)){
+        return;
+    }
+
+     if(m_branches.contains(target_branch)){
+         m_table[source_branch][repo].clear();
+     }
+}
+
+
+void package_tree::add_branch(const std::string &name, bool syncable)
 {
     m_branches.emplace(name);
     for(auto& repo : m_repos) {
         update_entries(name, repo);
+    }
+    if(syncable){
+        m_syncable_branches.emplace(name);
     }
 }
 
@@ -68,11 +78,15 @@ void package_tree::add_repo(const std::string &name)
     }
 }
 
-double_map<branch_t, repo_t, std::vector<package> > package_tree::table() const
+std::vector<package> package_tree::get_pkgs(const branch_t &branch, const repo_t &repo)
 {
-    return m_table;
-}
+    if(m_branches.contains(branch) && m_repos.contains(repo)){
+        return m_table[branch][repo];
+    } else {
+        return {};
+    }
 
+}
 void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *source)
 {
     using namespace std::chrono_literals;
@@ -95,11 +109,12 @@ void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *s
     }
 }
 
+
+
 void package_tree::update_entries(branch_t br, repo_t repo)
 {
     m_table.emplace(br,repo, std::vector<package>());
     if (boost::filesystem::exists(br+"/"+repo)){
-        m_table[br][repo].clear();
 
         for(auto file : boost::make_iterator_range(boost::filesystem::directory_iterator(br+"/"+repo+"/"),{})){
             package pkg;

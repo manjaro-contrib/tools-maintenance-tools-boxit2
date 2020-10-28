@@ -35,3 +35,14 @@ std::map<std::string, std::vector<std::string> > package_management::pull(const 
     }
     return result;
 }
+
+std::set<std::string> package_management::pull_branches()
+{
+    std::set<std::string> result;
+    PullBranchesReply repl =  service_base::send_data<PullBranchesRequest, PullBranchesReply>(MessageType::PullBranches, {});
+
+    for(auto& br : repl.branches()){
+        result.emplace(br);
+    }
+    return result;
+}

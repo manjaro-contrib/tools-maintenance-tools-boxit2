@@ -23,10 +23,20 @@ public:
               const repo_t& repo,
               std::vector<std::string> ignore_pkg_names);
 
-    void add_branch(const std::string& name);
+    void add_branch(const std::string& name, bool syncable = false);
     void add_repo(const std::string& name);
 
-    double_map<branch_t, repo_t, std::vector<package> > table() const;
+    std::vector<package> get_pkgs(const branch_t& branch, const repo_t& repo);
+
+    std::set<branch_t> branches() const
+    {
+        return m_branches;
+    }
+
+    std::set<repo_t> repos() const
+    {
+        return m_repos;
+    }
 
 private:
 

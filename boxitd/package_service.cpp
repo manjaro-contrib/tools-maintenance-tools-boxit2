@@ -3,21 +3,14 @@
 std::map<std::string, std::vector<package>> package_service::pull(const std::string &branch)
 {
     std::map<std::string,std::vector<package>> result;
-    auto table = Global::tree.table();
 
-    for(auto repo : table.column_names()){
+    for(auto repo : Global::tree.repos()){
 
-        auto pkgname = table[branch][repo];
-        result[repo] = pkgname;
+        result.emplace(repo, Global::tree.get_pkgs(branch, repo));
 
     }
     return result;
 
-}
-
-double_map<branch_t, repo_t, std::vector<package> > package_service::pull()
-{
-    return Global::tree.table();
 }
 
 bool package_service::sync(const std::string &repo)
@@ -25,7 +18,12 @@ bool package_service::sync(const std::string &repo)
     if(Global::isSync){
         return false;
     }
-//    Global::branches.at("unstable").sync();
+    Global::tree.sync(repo);
     Global::isSync = true;
     return true;
+}
+
+std::set<branch_t> package_service::branches()
+{
+    return Global::tree.branches();
 }

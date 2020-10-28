@@ -15,10 +15,7 @@
 
 #include <package_management.h>
 
-std::set< std::string > branches =
-{
-    "unstable",
-};
+std::set<std::string> branches;
 std::map<std::string,
 std::map<std::string, std::vector<std::string>>> repos;
 
@@ -123,6 +120,7 @@ static struct fuse_operations operations = {
 
 int main( int argc, char *argv[] )
 {
+    branches = package_management::pull_branches();
     for(const auto& br : branches){
 
         auto pulled = package_management::pull(br);

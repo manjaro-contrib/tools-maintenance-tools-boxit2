@@ -9,6 +9,7 @@ class package_service
 {
 public:
     static std::map<std::string, std::vector<package>> pull(const std::string& branch);
-    static double_map<branch_t, repo_t, std::vector<package>> pull();
     static bool sync(const std::string& = "all");
+
+    static std::set<branch_t> branches();
 };
