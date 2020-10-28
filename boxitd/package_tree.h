@@ -21,10 +21,11 @@ public:
     void snap(const branch_t& source_branch,
               const branch_t& target_branch,
               const repo_t& repo,
-              std::vector<std::string> ignore_pkg_names);
+              const std::vector<std::string>& ignore_pkg_names);
 
     void add_branch(const std::string& name, bool syncable = false);
     void add_repo(const std::string& name);
+    void add_source(const repo_t& repo,package_source_ptr ptr);
 
     std::vector<package> get_pkgs(const branch_t& branch, const repo_t& repo);
 

@@ -16,3 +16,15 @@ bool user_management::add_user(const std::string &name, const std::string &passw
 
     return reply.ok();
 }
+
+bool user_management::remove_user(const std::string &name)
+{
+    RemoveUserRequest request;
+
+    request.set_name(name);
+
+    OkReply reply = service_base::send_data<RemoveUserRequest, OkReply>(MessageType::RemoveUser, request);
+
+    return reply.ok();
+
+}

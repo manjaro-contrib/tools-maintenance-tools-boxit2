@@ -1,7 +1,9 @@
 #include "user_service.h"
 #include "global.h"
 #include <SQLiteCpp/Transaction.h>
+#include <boost/log/core.hpp>
 #include <iostream>
+#include <boost/log/trivial.hpp>
 user_service::user_service()
 {
 
@@ -9,6 +11,7 @@ user_service::user_service()
 
 bool user_service::add_user(const std::string &name, const std::string &password)
 {
+    BOOST_LOG_TRIVIAL(info) << "Trying to add user: "<<name;
     try{
         SQLite::Transaction transaction(Global::s_db);
 
@@ -21,9 +24,11 @@ bool user_service::add_user(const std::string &name, const std::string &password
         bool result = query.exec()==1;
 
         transaction.commit();
+        BOOST_LOG_TRIVIAL(info)<<"User "<< name << " added";
+
         return result;
     } catch(SQLite::Exception e){
-        std::cout<<"SQL Error: "<<e.what()<<"\n";
+        BOOST_LOG_TRIVIAL(error)<<"SQL Error: "<<e.what();
         return false;
     }
 }

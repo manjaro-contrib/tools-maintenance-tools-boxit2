@@ -7,4 +7,5 @@ public:
     user_management();
 
     static bool add_user(const std::string& name,const std::string& password);
+    static bool remove_user(const std::string& name);
 };

@@ -1,10 +1,13 @@
 cmake_minimum_required(VERSION 3.5)
 project(boxitd)
 
-find_package(Boost 1.72.0 COMPONENTS date_time filesystem system thread)
+set(Boost_USE_STATIC_LIBS ON)
+
+find_package(Boost 1.72.0 REQUIRED COMPONENTS date_time filesystem system thread log log_setup)
 find_package(OpenSSL REQUIRED)
 find_package(SQLite3 REQUIRED)
 find_package(LibArchive REQUIRED)
+
 
 
 add_executable(${PROJECT_NAME}

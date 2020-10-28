@@ -2,11 +2,13 @@
 
 
 enum MessageType{
-    Push = 0,
-    Pull = 1,
-    Auth = 2,
-    AddUser = 3,
-    RemoveUser = 4,
-    Sync = 5,
-    PullBranches = 6,
+    Version = 0, // should always be 0
+    Push,
+    Pull,
+    Auth,
+    AddUser,
+    RemoveUser,
+    Sync,
+    PullBranches,
+    Snap,
 };

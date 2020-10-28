@@ -46,7 +46,7 @@ void package_tree::sync(const std::string &repo)
 void package_tree::snap(const branch_t &source_branch,
                         const branch_t &target_branch,
                         const repo_t &repo,
-                        std::vector<std::string> ignore_pkg_names)
+                        const std::vector<std::string> &ignore_pkg_names)
 {
     if(!m_branches.contains(source_branch)){
         return;
@@ -76,6 +76,11 @@ void package_tree::add_repo(const std::string &name)
     for(auto& br : m_branches) {
         update_entries(br,name);
     }
+}
+
+void package_tree::add_source(const repo_t &repo,package_source_ptr ptr)
+{
+    m_sources[repo].emplace_back(std::move(ptr));
 }
 
 std::vector<package> package_tree::get_pkgs(const branch_t &branch, const repo_t &repo)

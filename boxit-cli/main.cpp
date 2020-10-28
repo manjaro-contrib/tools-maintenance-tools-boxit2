@@ -5,17 +5,64 @@
 #include <vector>
 #include <map>
 #include <functional>
+#include <fstream>
 
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
     {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], parameters[2]);}},
     {"sync", []([[maybe_unused]] const std::vector<std::string>& parameters){
             package_management::sync(parameters.size()>1?parameters[1]:"");
+        }},
+    {"snap", []([[maybe_unused]] const std::vector<std::string>& parameters){
+            package_management::snap(parameters[0], parameters[1]);
         }}
 };
 
 int main(int argc, char** argv){
     std::vector<std::string> args(argv+1, argv+argc);
-    if(argc>1){
-        commands.at(argv[1])(args);
+
+    if(!Global::settings["host"].IsDefined()){
+        std::string hostname;
+        std::cout<< "Host: ";
+        std::cin >> hostname;
+
+        std::size_t colonIndex;
+        if((colonIndex = hostname.find(":"))!=std::string::npos){
+
+            Global::settings["host"] = hostname.substr(0,colonIndex-1);
+            Global::settings["port"] = hostname.substr(colonIndex+1, hostname.size()-colonIndex);
+
+        } else {
+
+            Global::settings["host"] = hostname;
+
+
+        }
+
+
     }
+
+    if(!Global::settings["port"].IsDefined()){
+        std::string port;
+        std::cout<< "Port: ";
+        std::cin >> port;
+
+        Global::settings["port"] = port;
+
+    }
+
+    //check for version
+    auto version = service_base::get_version();
+
+    if(version==BOXIT_VERSION){
+
+        if(argc>1){
+            commands.at(argv[1])(args);
+        }
+
+    } else {
+        std::cout << "Version mismatch" << version << "(server) vs " << BOXIT_VERSION << "(client)!\nPlease update your cli tool\n";
+    }
+
+    std::ofstream fout("config.yml");
+    fout<<Global::settings;
 }

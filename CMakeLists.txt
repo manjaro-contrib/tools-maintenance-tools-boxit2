@@ -4,6 +4,14 @@ project(BoxIt2)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/thirdparty/SQLiteCpp)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/thirdparty/moor/moor)
 
+if(NOT DEFINED VERSION)
+    execute_process(COMMAND git --git-dir ./.git --work-tree ./ describe --always --tags
+                    OUTPUT_VARIABLE RES
+                    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+    string(STRIP ${RES} VERSION)
+endif(NOT DEFINED VERSION)
+add_definitions(-DBOXIT_VERSION=\"${VERSION}\")
+
 set(CMAKE_CXX_STANDARD 20)
 
 

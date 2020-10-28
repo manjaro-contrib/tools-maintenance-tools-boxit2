@@ -19,6 +19,9 @@ int client::send(boost::asio::streambuf &ibuffer, boost::asio::streambuf &obuffe
 
         boost::asio::connect(socket, resolved);
 
+        std::array<std::size_t, 1> buffer_size = {obuffer.size()};
+
+        boost::asio::write(socket,boost::asio::buffer(buffer_size));
         boost::asio::write(socket, obuffer);
         boost::system::error_code ec;
         int size = boost::asio::read(socket, ibuffer, ec);

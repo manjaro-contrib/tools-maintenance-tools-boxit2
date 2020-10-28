@@ -1,11 +1,19 @@
 #include <boost/asio.hpp>
 #include <boost/filesystem.hpp>
+#include "boost/log/trivial.hpp"
+#include "boost/log/utility/setup.hpp"
 #include "server.h"
 #include <iostream>
 #include "global.h"
 
 int main()
 {
+    boost::log::add_common_attributes();
+    boost::log::add_console_log(
+           std::cout,
+           boost::log::keywords::format = "[%TimeStamp%][%Severity%]:  %Message%",
+           boost::log::keywords::auto_flush = true
+       );
     try
     {
         if(!boost::filesystem::exists(Global::pool_path)){

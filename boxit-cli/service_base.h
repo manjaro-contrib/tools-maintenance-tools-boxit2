@@ -8,6 +8,22 @@ class service_base
 public:
     service_base();
 
+    static std::string get_version(){
+        boost::asio::streambuf in_buffer, out_buffer;
+        std::ostream output(&out_buffer);
+        std::istream input(&in_buffer);
+
+        output<<MessageType::Version;
+
+        client::send(in_buffer,out_buffer);
+
+        std::string result;
+
+        input >> result;
+
+        return result;
+    }
+
 protected:
     template<class TRequest,class TReply>
     static TReply send_data(MessageType type, const TRequest& req){
@@ -29,4 +45,6 @@ protected:
         return repl;
 
     }
+
+
 };

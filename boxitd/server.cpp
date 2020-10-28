@@ -4,10 +4,11 @@
 #include <boost/asio.hpp>
 #include <ostream>
 #include "router.h"
+#include <boost/log/trivial.hpp>
 
-using namespace boost::asio;
+
 server::server(boost::asio::io_context& context, int port):
-   acceptor_(context, ip::tcp::endpoint(ip::tcp::v4(), port)),pool_(20)
+   acceptor_(context, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), port)),pool_(20)
 {
 
 }
@@ -16,24 +17,54 @@ void server::start()
 {
     while(true){
 
-        auto socket = std::make_unique<ip::tcp::socket>(acceptor_.accept());
-
+        auto socket = std::make_unique<boost::asio::ip::tcp::socket>(acceptor_.accept());
+        BOOST_LOG_TRIVIAL(info) << "Incoming connection from: "<<socket->remote_endpoint();
         boost::asio::post(pool_, [socket{std::move(socket)}](){
+
+
+
+            auto ep = socket->remote_endpoint();
+
+            boost::system::error_code ec;
+
+            std::array<std::size_t, 1> incoming_buffer_size;
+            boost::asio::read(*socket, boost::asio::buffer(incoming_buffer_size));
+
             boost::asio::streambuf in_msg;
             std::istream stream(&in_msg);
-            auto bufs = in_msg.prepare(102400);
-            int n = socket->receive(bufs);
+
+            auto prepared_buffer = in_msg.prepare(incoming_buffer_size[0]);
+
+
+            int n = boost::asio::read(*socket, prepared_buffer, ec);
+            if(ec && ec != boost::asio::error::eof){
+                return;
+            }
             in_msg.commit(n);
 
             boost::asio::streambuf out_msg;
 
             std::ostream ostream(&out_msg);
-            bufs = out_msg.prepare(102400);
             int msgType;
             stream >> msgType;
-            router::routes.at(msgType)(stream,ostream);
 
-            socket->send(bufs);
+            if(msgType == 0){
+                BOOST_LOG_TRIVIAL(info) << ep << " asked for version";
+
+                ostream << BOXIT_VERSION;
+
+            } else {
+
+                BOOST_LOG_TRIVIAL(info) << ep << " sent message type " << msgType;
+
+                router::routes.at(msgType)(stream,ostream);
+            }
+
+            boost::asio::write(*socket, out_msg);
+
+            socket->close();
+            BOOST_LOG_TRIVIAL(info) << "Successfully closed connection from "<<ep;
+
         });
     }
 }

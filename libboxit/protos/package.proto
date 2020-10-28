@@ -15,7 +15,8 @@ message PushRequest{
 }
 
 message SnapshotRequest {
-
+    string source_branch = 1;
+    string target_branch = 2;
 }
 message SyncRequest {
     string repo = 1;

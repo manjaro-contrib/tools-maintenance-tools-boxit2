@@ -14,9 +14,20 @@ void package_management::sync(const std::string &repo)
 
     SyncReply rep = service_base::send_data<SyncRequest, SyncReply>(MessageType::Sync, rq);
 
-    std::cout<<(rep.ok()?"success":"failed")<<std::endl;
     return;
 
+}
+
+void package_management::snap(const std::string &source_branch, const std::string &target_branch)
+{
+    SnapshotRequest rq;
+
+    rq.set_source_branch(source_branch);
+    rq.set_target_branch(target_branch);
+
+    SnapshotReply repl = service_base::send_data<SnapshotRequest, SnapshotReply>(MessageType::Snap, rq);
+
+    return;
 }
 
 std::map<std::string, std::vector<std::string> > package_management::pull(const std::string &branch)
