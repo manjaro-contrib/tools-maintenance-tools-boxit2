@@ -1,6 +1,7 @@
 #include "package_tree.h"
 #include <boost/filesystem.hpp>
 #include <boost/range/iterator_range.hpp>
+#include <boost/log/trivial.hpp>
 #include <thread>
 #include <chrono>
 #include "global.h"
@@ -10,9 +11,10 @@ package_tree::package_tree()
 
     m_sources["core"].emplace_back(
                 std::make_unique<repo_source>(
+                    "core",
                     repo_source::endpoint{
                         "mirror.yandex.ru",
-                        80,
+                        443,
                         "/archlinux/core/os/x86_64/"
                     }));
 }

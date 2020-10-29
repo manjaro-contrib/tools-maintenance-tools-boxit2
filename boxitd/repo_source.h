@@ -13,11 +13,12 @@ public:
         std::string target;
     };
 
-    repo_source(const endpoint& ep);
+    repo_source(const std::string& name, const endpoint& ep);
     repo_source() = default;
 
 private:
     endpoint m_ep;
+    std::string name;
 
     // package_source interface
 public:
