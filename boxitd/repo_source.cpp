@@ -20,6 +20,8 @@
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/algorithm/string.hpp>
 
+#include <boost/log/trivial.hpp>
+
 namespace beast = boost::beast;
 namespace http = beast::http;
 namespace net = boost::asio;
@@ -60,31 +62,28 @@ void repo_source::download_to_pool(const std::string &package_name)
 
     res.body_limit(std::numeric_limits<uint64_t>::max());
 
-    std::ofstream myfile;
-    myfile.open (Global::pool_path.string()+"/"+package_name, std::ios::out | std::ios::binary);
+    std::ofstream package_file_stream;
+    package_file_stream.open (Global::pool_path.string()+"/"+package_name, std::ios::out | std::ios::binary);
 
-    std::cout<<"downloading "<<m_ep.target+package_name<<"... ";
+    BOOST_LOG_TRIVIAL(info) <<"Downloading "<<m_ep.target+package_name<<"... ";
 
 
     while(!res.is_done()){
 
-//        if(res.is_header_done()){
-//            std::cout<<"progress: "<<double(res.content_length().get()-res.content_length_remaining().get())*100.0/double(res.content_length().get())
-//                    <<"%"<<"\n";
-//        }
+
         http::read_some(stream, buffer, res);
     }
-    std::cout<<"OK\n";
+    BOOST_LOG_TRIVIAL(info) <<"Downloaded "<<m_ep.target+package_name;
     beast::error_code ec;
     stream.socket().shutdown(tcp::socket::shutdown_both, ec);
 
     if(ec && ec != beast::errc::not_connected)
         throw beast::system_error{ec};
 
-    myfile.write(res.get().body().data(),res.get().body().size());
+    package_file_stream.write(res.get().body().data(),res.get().body().size());
 
-    myfile.flush();
-    myfile.close();
+    package_file_stream.flush();
+    package_file_stream.close();
 }
 
 std::vector<package> repo_source::get_avaiable_packages()
