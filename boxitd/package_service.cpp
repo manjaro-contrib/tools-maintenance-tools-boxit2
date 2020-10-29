@@ -18,9 +18,17 @@ bool package_service::sync(const std::string &repo)
     if(Global::isSync){
         return false;
     }
+    if(repo.empty()){
+        Global::tree.sync();
+    } else {
     Global::tree.sync(repo);
-    Global::isSync = true;
+    }
     return true;
+}
+
+bool package_service::snap(const branch_t &from, const branch_t &to)
+{
+
 }
 
 std::set<branch_t> package_service::branches()
