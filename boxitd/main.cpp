@@ -21,7 +21,7 @@ int main()
         }
 
 
-        Global::tree.add_branch("unstable");
+        Global::tree.add_branch("unstable",true);
         Global::tree.add_repo("core");
 
         boost::asio::io_context io_context;
