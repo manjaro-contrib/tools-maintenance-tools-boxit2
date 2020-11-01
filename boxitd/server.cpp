@@ -15,6 +15,8 @@ server::server(boost::asio::io_context& context, int port):
 
 void server::start()
 {
+    BOOST_LOG_TRIVIAL(info) << "Started BoxIt2 server at " << acceptor_.local_endpoint();
+
     while(true){
 
         auto socket = std::make_unique<boost::asio::ip::tcp::socket>(acceptor_.accept());

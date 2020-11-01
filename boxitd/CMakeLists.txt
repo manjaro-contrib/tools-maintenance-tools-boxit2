@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(boxitd)
+project(boxitd LANGUAGES CXX)
 
 
 find_package(Boost 1.72.0 REQUIRED COMPONENTS date_time filesystem system thread log log_setup)
@@ -9,7 +9,7 @@ find_package(LibArchive REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 
-
+find_package(OpenMP REQUIRED)
 
 add_executable(${PROJECT_NAME}
     main.cpp
@@ -51,6 +51,7 @@ add_executable(${PROJECT_NAME}
     double_map.h
     settings_manager.cpp
     settings_manager.h
+    ../thirdparty/url/src/Url.cc
 )
 
 target_link_libraries(${PROJECT_NAME}
@@ -63,7 +64,7 @@ target_link_libraries(${PROJECT_NAME}
     ${Threads_LIBRARIES}
     ${SQLite3_LIBRARIES}
     ${LibArchive_LIBRARIES}
-
+    OpenMP::OpenMP_CXX
     SQLiteCpp
     moor
     )

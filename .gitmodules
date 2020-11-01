@@ -4,3 +4,6 @@
 [submodule "thirdparty/moor"]
 	path = thirdparty/moor
 	url = https://github.com/castedmo/moor.git
+[submodule "thirdparty/url"]
+	path = thirdparty/url
+	url = https://github.com/homer6/url

@@ -14,7 +14,7 @@ namespace Global {
 
     inline const boost::filesystem::path pool_path = "pool/";
 
-    inline package_tree tree(load_from_yaml("repository.yml"));
+    inline package_tree tree(load_from_yaml("repositories.yml"));
 
     inline std::atomic<bool> isSync = false;
 }

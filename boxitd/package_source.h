@@ -20,5 +20,5 @@ using package_source_ptr = std::unique_ptr<package_source>;
 
 class package_source_factory {
 public:
-    virtual package_source create_from_node(const YAML::Node&) = 0;
+    virtual package_source* create_from_node(const YAML::Node&) = 0;
 };

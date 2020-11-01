@@ -10,10 +10,10 @@ int main()
 {
     boost::log::add_common_attributes();
     boost::log::add_console_log(
-           std::cout,
-           boost::log::keywords::format = "[%TimeStamp%][%Severity%]:  %Message%",
-           boost::log::keywords::auto_flush = true
-       );
+                std::cout,
+                boost::log::keywords::format = "[%TimeStamp%][%Severity%]:  %Message%",
+                boost::log::keywords::auto_flush = true
+            );
     try
     {
         if(!boost::filesystem::exists(Global::pool_path)){
@@ -22,11 +22,9 @@ int main()
 
 
         Global::tree.add_branch("unstable",true);
+        Global::tree.add_branch("testing");
+        Global::tree.add_branch("stable");
 
-        Global::tree.add_repo("core");
-        Global::tree.add_repo("community");
-        Global::tree.add_repo("multilib");
-        Global::tree.add_repo("extra");
 
         boost::asio::io_context io_context;
         server server(io_context);

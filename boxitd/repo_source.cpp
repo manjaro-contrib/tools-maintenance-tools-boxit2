@@ -20,7 +20,7 @@
 #include <boost/asio/streambuf.hpp>
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/algorithm/string.hpp>
-#include <boost/
+#include <Url.h>
 
 #include <boost/log/trivial.hpp>
 
@@ -30,7 +30,7 @@ namespace net = boost::asio;
 namespace ssl = net::ssl;
 using tcp = net::ip::tcp;
 
-repo_source::repo_source(const std::string& name, const repo_source::endpoint &ep):m_ep(ep),name(name),m_ctx(ssl::context::tlsv13_client)
+repo_source::repo_source(const std::string& name, const repo_source::endpoint &ep):m_ep(ep),m_name(name),m_ctx(ssl::context::tlsv13_client)
 {
     m_ctx.set_default_verify_paths();
     m_ctx.set_verify_mode(ssl::verify_peer);
@@ -40,6 +40,26 @@ repo_source::repo_source():m_ctx(ssl::context::tlsv13_client)
 {
     m_ctx.set_default_verify_paths();
     m_ctx.set_verify_mode(ssl::verify_peer);
+}
+
+std::string repo_source::name() const
+{
+    return m_name;
+}
+
+void repo_source::set_name(const std::string &value)
+{
+    m_name = value;
+}
+
+repo_source::endpoint repo_source::get_endpoint() const
+{
+    return m_ep;
+}
+
+void repo_source::set_endpoint(const endpoint &ep)
+{
+    m_ep = ep;
 }
 
 void repo_source::download_to_pool(const std::string &package_name)
@@ -119,7 +139,7 @@ std::vector<package> repo_source::get_avaiable_packages()
     http::request<http::string_body> req
     {
         http::verb::get,
-                m_ep.target+name+".db",
+                m_ep.target+m_name+".db",
                 10
     };
     req.set(http::field::host, m_ep.host);
@@ -147,7 +167,7 @@ std::vector<package> repo_source::get_avaiable_packages()
 
         if(boost::ends_with(data.first, "/desc")){
 
-            pacman_db_parser parser{{std::move(reinterpret_cast<char*>(data.second.data()))}};
+            pacman_db_parser parser{{reinterpret_cast<char*>(data.second.data())}};
 
             result.emplace_back(package{
                                     parser["FILENAME"]
@@ -159,7 +179,20 @@ std::vector<package> repo_source::get_avaiable_packages()
 }
 
 
-package_source repo_source_factory::create_from_node(const YAML::Node &node)
+package_source* repo_source_factory::create_from_node(const YAML::Node &node)
 {
-    boost::network
+    auto result = new repo_source;
+
+    result->set_name(node["name"].as<std::string>());
+
+    repo_source::endpoint ep;
+    homer6::Url url(node["url"].as<std::string>());
+    ep.host = url.getHost();
+    ep.port = url.getPort()==0?443:url.getPort();
+    ep.target = url.getPath();
+
+    result->set_endpoint(ep);
+
+    return result;
+
 }

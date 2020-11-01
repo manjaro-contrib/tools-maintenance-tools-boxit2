@@ -9,26 +9,25 @@
 
 package_tree::package_tree()
 {
-
-    m_sources["core"].emplace_back(
-                std::make_unique<repo_source>(
-                    "kdebuild",
-                    repo_source::endpoint{
-                        "kdebuild.manjaro.org",
-                        443,
-                        "/packages/"
-                    }));
 }
 
 void package_tree::sync()
 {
     for (auto& branch : m_syncable_branches){
-        for( auto& [repo, sources] : m_sources ){
-            BOOST_LOG_TRIVIAL(info) << "Started syncrhonizing \""<< repo << "\" ("<<sources.size()<<" sources)";
+
+        #pragma omp parallel for
+        for( std::size_t i = 0; i < m_sources.size(); i++){
+
+            auto it = m_sources.begin();
+            std::advance(it, i);
+
+            auto& [repo, sources] = *it;
+
+            BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
             for( auto& source : sources){
                 download_pkgs(branch, repo, source.get());
             }
-            BOOST_LOG_TRIVIAL(info) << "Syncrhonization of \"" << repo << "\" is done";
+            BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
         }
     }
 }
@@ -55,9 +54,9 @@ void package_tree::snap(const branch_t &source_branch,
         return;
     }
 
-     if(m_branches.contains(target_branch)){
-         m_table[source_branch][repo].clear();
-     }
+    if(m_branches.contains(target_branch)){
+        m_table[source_branch][repo].clear();
+    }
 }
 
 
@@ -98,6 +97,7 @@ std::set<package> package_tree::get_pkgs(const branch_t &branch, const repo_t &r
 void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *source)
 {
     using namespace std::chrono_literals;
+    namespace bp = boost::process;
 
     auto relative_pool = boost::filesystem::relative(Global::pool_path, branch+"/"+repo+"/").string();
     auto packages = source->get_avaiable_packages();
@@ -114,7 +114,8 @@ void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *s
                                               branch+"/"+repo+"/"+package.m_file_name);
         }
         m_table[branch][repo].emplace(package);
-        boost::process::spawn(boost::process::search_path("repo-add"), "./"+branch+"/"+repo+"/"+repo+".db.tar.gz", branch+"/"+repo+"/"+package.m_file_name);
+        boost::process::spawn(bp::search_path("repo-add"), "./"+branch+"/"+repo+"/"+repo+".db.tar.gz", branch+"/"+repo+"/"+package.m_file_name,
+                              bp::std_err > bp::null, bp::std_out > bp::null);
     }
 }
 
@@ -131,16 +132,26 @@ void package_tree::update_entries(branch_t br, repo_t repo)
             m_table[br][repo].emplace(pkg);
         }
 
+    } else {
+        boost::filesystem::create_directories(br+"/"+repo);
     }
 }
 
-package_tree load_from_yaml(const std::filesystem::__cxx11::path &filename)
+package_tree load_from_yaml(const std::filesystem::path &filename)
 {
-
+    package_tree result;
     auto node = YAML::LoadFile(filename);
 
     for (const auto &repo : node){
-        repo[sources]
-    }
 
+        result.add_repo(repo.first.as<std::string>());
+
+        for (const auto& source : repo.second["sources"]){
+            if(source["type"].as<std::string>()=="repository"){
+                result.add_source(repo.first.as<std::string>(),
+                                  std::unique_ptr<package_source>(repo_source_factory().create_from_node(source)));
+            }
+        }
+    }
+    return result;
 }
