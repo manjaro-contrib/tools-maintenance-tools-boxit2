@@ -20,6 +20,7 @@
 #include <boost/asio/streambuf.hpp>
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/algorithm/string.hpp>
+#include <boost/
 
 #include <boost/log/trivial.hpp>
 
@@ -29,23 +30,31 @@ namespace net = boost::asio;
 namespace ssl = net::ssl;
 using tcp = net::ip::tcp;
 
-repo_source::repo_source(const std::string& name, const repo_source::endpoint &ep):m_ep(ep),name(name)
+repo_source::repo_source(const std::string& name, const repo_source::endpoint &ep):m_ep(ep),name(name),m_ctx(ssl::context::tlsv13_client)
 {
+    m_ctx.set_default_verify_paths();
+    m_ctx.set_verify_mode(ssl::verify_peer);
+}
 
+repo_source::repo_source():m_ctx(ssl::context::tlsv13_client)
+{
+    m_ctx.set_default_verify_paths();
+    m_ctx.set_verify_mode(ssl::verify_peer);
 }
 
 void repo_source::download_to_pool(const std::string &package_name)
 {
-    std::vector<package> result;
-
     net::io_context ioc;
 
     tcp::resolver resolver(ioc);
-    beast::tcp_stream stream(ioc);
+    beast::ssl_stream<beast::tcp_stream> stream(ioc, m_ctx);
+
+    SSL_set_tlsext_host_name(stream.native_handle(), m_ep.host.c_str());
 
     auto const results = resolver.resolve(m_ep.host, std::to_string(m_ep.port));
 
-    stream.connect(results);
+    beast::get_lowest_layer(stream).connect(results);
+    stream.handshake(ssl::stream_base::client);
 
     http::request<http::string_body> req
     {
@@ -77,7 +86,7 @@ void repo_source::download_to_pool(const std::string &package_name)
     }
     BOOST_LOG_TRIVIAL(info) <<"Downloaded "<<m_ep.target+package_name;
     beast::error_code ec;
-    stream.socket().shutdown(tcp::socket::shutdown_both, ec);
+    stream.shutdown(ec);
 
     if(ec && ec != beast::errc::not_connected)
         throw beast::system_error{ec};
@@ -95,12 +104,11 @@ std::vector<package> repo_source::get_avaiable_packages()
 
     net::io_context ioc;
 
-    // The SSL context is required, and holds certificates
-    ssl::context ctx(ssl::context::tlsv13_client);
-    ctx.set_default_verify_paths();
-    ctx.set_verify_mode(ssl::verify_peer);
+
     tcp::resolver resolver(ioc);
-    beast::ssl_stream<beast::tcp_stream> stream(ioc, ctx);
+    beast::ssl_stream<beast::tcp_stream> stream(ioc, m_ctx);
+
+    SSL_set_tlsext_host_name(stream.native_handle(), m_ep.host.c_str());
 
     auto const results = resolver.resolve(m_ep.host, std::to_string(m_ep.port));
 
@@ -111,7 +119,7 @@ std::vector<package> repo_source::get_avaiable_packages()
     http::request<http::string_body> req
     {
         http::verb::get,
-                m_ep.target+name+".db.tar.gz",
+                m_ep.target+name+".db",
                 10
     };
     req.set(http::field::host, m_ep.host);
@@ -148,4 +156,10 @@ std::vector<package> repo_source::get_avaiable_packages()
         data = reader.ExtractNext();
     }
     return result;
+}
+
+
+package_source repo_source_factory::create_from_node(const YAML::Node &node)
+{
+    boost::network
 }

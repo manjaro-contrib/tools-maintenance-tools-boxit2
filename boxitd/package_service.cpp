@@ -1,8 +1,8 @@
 #include "package_service.h"
 #include "global.h"
-std::map<std::string, std::vector<package>> package_service::pull(const std::string &branch)
+std::map<std::string, std::set<package>> package_service::pull(const std::string &branch)
 {
-    std::map<std::string,std::vector<package>> result;
+    std::map<std::string,std::set<package>> result;
 
     for(auto repo : Global::tree.repos()){
 

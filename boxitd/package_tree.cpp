@@ -2,6 +2,7 @@
 #include <boost/filesystem.hpp>
 #include <boost/range/iterator_range.hpp>
 #include <boost/log/trivial.hpp>
+#include <boost/process.hpp>
 #include <thread>
 #include <chrono>
 #include "global.h"
@@ -11,11 +12,11 @@ package_tree::package_tree()
 
     m_sources["core"].emplace_back(
                 std::make_unique<repo_source>(
-                    "core",
+                    "kdebuild",
                     repo_source::endpoint{
-                        "mirror.yandex.ru",
+                        "kdebuild.manjaro.org",
                         443,
-                        "/archlinux/core/os/x86_64/"
+                        "/packages/"
                     }));
 }
 
@@ -23,11 +24,11 @@ void package_tree::sync()
 {
     for (auto& branch : m_syncable_branches){
         for( auto& [repo, sources] : m_sources ){
+            BOOST_LOG_TRIVIAL(info) << "Started syncrhonizing \""<< repo << "\" ("<<sources.size()<<" sources)";
             for( auto& source : sources){
-
                 download_pkgs(branch, repo, source.get());
-
             }
+            BOOST_LOG_TRIVIAL(info) << "Syncrhonization of \"" << repo << "\" is done";
         }
     }
 }
@@ -85,10 +86,10 @@ void package_tree::add_source(const repo_t &repo,package_source_ptr ptr)
     m_sources[repo].emplace_back(std::move(ptr));
 }
 
-std::vector<package> package_tree::get_pkgs(const branch_t &branch, const repo_t &repo)
+std::set<package> package_tree::get_pkgs(const branch_t &branch, const repo_t &repo)
 {
     if(m_branches.contains(branch) && m_repos.contains(repo)){
-        return m_table[branch][repo];
+        return {m_table[branch][repo].begin(), m_table[branch][repo].end()};
     } else {
         return {};
     }
@@ -112,7 +113,8 @@ void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *s
             boost::filesystem::create_symlink(relative_pool+"/"+package.m_file_name,
                                               branch+"/"+repo+"/"+package.m_file_name);
         }
-        m_table[branch][repo].emplace_back(package);
+        m_table[branch][repo].emplace(package);
+        boost::process::spawn(boost::process::search_path("repo-add"), "./"+branch+"/"+repo+"/"+repo+".db.tar.gz", branch+"/"+repo+"/"+package.m_file_name);
     }
 }
 
@@ -120,14 +122,25 @@ void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *s
 
 void package_tree::update_entries(branch_t br, repo_t repo)
 {
-    m_table.emplace(br,repo, std::vector<package>());
+    m_table.emplace(br,repo, std::set<package>());
     if (boost::filesystem::exists(br+"/"+repo)){
 
         for(auto file : boost::make_iterator_range(boost::filesystem::directory_iterator(br+"/"+repo+"/"),{})){
             package pkg;
             pkg.m_file_name = file.path().filename().string();
-            m_table[br][repo].push_back(pkg);
+            m_table[br][repo].emplace(pkg);
         }
 
     }
+}
+
+package_tree load_from_yaml(const std::filesystem::__cxx11::path &filename)
+{
+
+    auto node = YAML::LoadFile(filename);
+
+    for (const auto &repo : node){
+        repo[sources]
+    }
+
 }

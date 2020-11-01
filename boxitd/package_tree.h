@@ -6,6 +6,7 @@
 #include "package_source.h"
 #include "package_branch.h"
 #include "double_map.h"
+#include <filesystem>
 
 using repo_t = std::string;
 using branch_t = std::string;
@@ -27,7 +28,7 @@ public:
     void add_repo(const std::string& name);
     void add_source(const repo_t& repo,package_source_ptr ptr);
 
-    std::vector<package> get_pkgs(const branch_t& branch, const repo_t& repo);
+    std::set<package> get_pkgs(const branch_t& branch, const repo_t& repo);
 
     std::set<branch_t> branches() const
     {
@@ -51,7 +52,7 @@ private:
      * |    ...      | ...  |   ...     | ...
      * +-------------+------+-----------+-----
     */
-    double_map<branch_t, repo_t, std::vector<package>> m_table;
+    double_map<branch_t, repo_t, std::set<package>> m_table;
 
 
     std::map<repo_t, std::vector<package_source_ptr>> m_sources;
@@ -65,3 +66,4 @@ private:
     void update_entries(branch_t br, repo_t repo);
 
 };
+package_tree load_from_yaml(const std::filesystem::path& filename);

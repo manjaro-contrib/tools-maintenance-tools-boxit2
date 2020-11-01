@@ -6,6 +6,8 @@ find_package(Boost 1.72.0 REQUIRED COMPONENTS date_time filesystem system thread
 find_package(OpenSSL REQUIRED)
 find_package(SQLite3 REQUIRED)
 find_package(LibArchive REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 
 
 
@@ -47,12 +49,15 @@ add_executable(${PROJECT_NAME}
     package_tree.h
     double_map.cpp
     double_map.h
+    settings_manager.cpp
+    settings_manager.h
 )
 
 target_link_libraries(${PROJECT_NAME}
     libboxit
     crypto
     ssl
+    ${YAML_CPP_LIBRARIES}
     ${OpenSSL_LIBRARIES}
     ${Boost_LIBRARIES}
     ${Threads_LIBRARIES}

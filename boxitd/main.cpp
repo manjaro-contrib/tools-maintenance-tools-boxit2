@@ -22,7 +22,11 @@ int main()
 
 
         Global::tree.add_branch("unstable",true);
+
         Global::tree.add_repo("core");
+        Global::tree.add_repo("community");
+        Global::tree.add_repo("multilib");
+        Global::tree.add_repo("extra");
 
         boost::asio::io_context io_context;
         server server(io_context);
