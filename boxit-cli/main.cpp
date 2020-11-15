@@ -6,6 +6,7 @@
 #include <map>
 #include <functional>
 #include <fstream>
+#include <boost/process.hpp>
 
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
     {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], parameters[2]);}},
@@ -14,6 +15,12 @@ std::map< std::string, std::function< void(const std::vector<std::string>& param
         }},
     {"snap", []([[maybe_unused]] const std::vector<std::string>& parameters){
             package_management::snap(parameters[0], parameters[1]);
+        }},
+    {"mount", [](const std::vector<std::string>& parameters){
+            namespace bp = boost::process;
+            boost::process::spawn("./boxit-fuse-app", parameters[1], bp::std_out > bp::null );
+
+
         }}
 };
 
@@ -52,6 +59,9 @@ int main(int argc, char** argv){
 
     //check for version
     auto version = service_base::get_version();
+    if(version.empty()){
+        return 0;
+    }
 
     if(version==BOXIT_VERSION){
 

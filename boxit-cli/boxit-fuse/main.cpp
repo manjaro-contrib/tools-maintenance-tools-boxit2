@@ -19,7 +19,10 @@ std::set<std::string> branches;
 std::map<std::string,
 std::map<std::string, std::vector<std::string>>> repos;
 
+std::map<std::string,
+std::map<std::string, std::vector<std::string>>> local;
 
+std::map<std::string, std::vector<uint8_t>> buffers;
 
 constexpr timespec to_timespec(
         std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> tp)
@@ -93,6 +96,15 @@ static int do_readdir( const char *path_p, void *buffer, fuse_fill_dir_t filler,
                 st.st_mode = S_IFREG | 0644;
                 filler( buffer, pkg.c_str(), &st, 0, fuse_fill_dir_flags() );
             }
+
+        }
+        if (local.contains(pathParts[1]) && local.at(pathParts[1]).contains(pathParts[2])) {
+
+            for(auto& pkg : local.at(pathParts[1]).at(pathParts[2])){
+                struct stat st;
+                st.st_mode = S_IFREG | 0644;
+                filler( buffer, pkg.c_str(), &st, 0, fuse_fill_dir_flags() );
+            }
         }
     }
 
@@ -111,11 +123,40 @@ static int do_read( const char *path_p, char *buffer, size_t size, off_t offset,
 
     //    return strlen( selectedText ) - offset;
 }
+static int do_create(const char *path_p, mode_t, struct fuse_file_info *){
+    std::filesystem::path path (path_p);
+
+    std::vector<std::string> pathParts;
+    for(const auto& fname : path){
+        pathParts.emplace_back(fname);
+    }
+
+    local[pathParts[1]][pathParts[2]].emplace_back(pathParts[3]);
+    return 0;
+}
+
+static int do_write(const char *path_p, const char *src, size_t s, off_t off,
+                    struct fuse_file_info *)
+{
+
+    std::filesystem::path path(path_p);
+
+    auto data = reinterpret_cast<const uint8_t*>(src);
+
+    buffers[path] = std::vector<uint8_t>(data,data+s);
+
+    return s;
+
+}
 
 static struct fuse_operations operations = {
     .getattr	= do_getattr,
     .read		= do_read,
+    .write      = do_write,
     .readdir	= do_readdir,
+    .create     = do_create,
+
+
 };
 
 int main( int argc, char *argv[] )
