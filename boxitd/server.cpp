@@ -5,7 +5,7 @@
 #include <ostream>
 #include <controllers/router.h>
 #include <boost/log/trivial.hpp>
-
+#include <utils.h>
 
 server::server(boost::asio::io_context& context, int port):
    acceptor_(context, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), port)),pool_(20)
@@ -15,6 +15,8 @@ server::server(boost::asio::io_context& context, int port):
 
 void server::start()
 {
+    BOOST_LOG_TRIVIAL(info) << "\n" << utils::box;
+
     BOOST_LOG_TRIVIAL(info) << "Started BoxIt2 server at " << acceptor_.local_endpoint();
 
     while(true){

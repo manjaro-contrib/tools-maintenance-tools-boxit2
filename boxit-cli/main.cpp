@@ -8,30 +8,14 @@
 #include <functional>
 #include <fstream>
 #include <boost/process.hpp>
-#include <iostream>
-#include <iomanip>
+#include <utils.h>
 #include <unistd.h>
 #include <utils/secret.h>
 
-#include <openssl/sha.h>
-std::string sha256(const std::string str)
-{
-    unsigned char hash[SHA256_DIGEST_LENGTH];
-    SHA256_CTX sha256;
-    SHA256_Init(&sha256);
-    SHA256_Update(&sha256, str.c_str(), str.size());
-    SHA256_Final(hash, &sha256);
-    std::stringstream ss;
-    for(int i = 0; i < SHA256_DIGEST_LENGTH; i++)
-    {
-        ss << std::hex << std::setw(2) << std::setfill('0') << (int)hash[i];
-    }
-    return ss.str();
-}
 std::ofstream fout("config.yml");
 
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
-    {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], sha256(parameters[2]));}},
+    {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], utils::sha256(parameters[2]));}},
     {"sync", []([[maybe_unused]] const std::vector<std::string>& parameters){
             package_management::sync(parameters.size()>1?parameters[1]:"");
         }},
@@ -50,6 +34,12 @@ std::map< std::string, std::function< void(const std::vector<std::string>& param
 
 int main(int argc, char** argv){
     std::vector<std::string> args(argv+1, argv+argc);
+
+    if(args.empty()){
+        utils::draw_logo();
+        std::cout<<"Usage: "<<argv[0]<<" OPERATION\n";
+        return 0;
+    }
 
     if(!Global::settings["host"].IsDefined()){
         std::string hostname;
@@ -110,9 +100,8 @@ int main(int argc, char** argv){
         password = sct.m_password;
     }
 
-    std::string password = getpass((Global::settings["username"].as<std::string>()+" password: ").c_str());
 
-    auto hashed = sha256(password);
+    auto hashed = utils::sha256(password);
 
     if(authorizer::authorize(Global::settings["username"].as<std::string>(),hashed).empty()){
         std::cout<<"Username or password is incorrect\n";
