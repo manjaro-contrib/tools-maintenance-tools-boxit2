@@ -6,9 +6,7 @@
 #include <models/packages/sources/package_source.h>
 #include "double_map.h"
 #include <filesystem>
-
-using repo_t = std::string;
-using branch_t = std::string;
+#include <types.h>
 
 class package_tree
 {

@@ -15,6 +15,7 @@ add_library(${PROJECT_NAME} SHARED
     double_map.h
     utils.cpp
     utils.h
+    types.h
 )
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
