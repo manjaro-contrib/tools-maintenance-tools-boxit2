@@ -143,16 +143,34 @@ static int do_write(const char *path_p, const char *src, size_t s, off_t off,
 
     auto data = reinterpret_cast<const uint8_t*>(src);
 
+    std::vector<std::string> pathParts;
+    for(const auto& fname : path){
+        pathParts.emplace_back(fname);
+    }
+
+    local[pathParts[1]][pathParts[2]].emplace_back(pathParts[3]);
+
     buffers[path] = std::vector<uint8_t>(data,data+s);
 
     return s;
 
 }
 
+int do_statfs (const char *, struct statvfs *stats){
+    stats->f_bsize = 1;
+    stats->f_bavail = 10240000000;
+    stats->f_blocks=10240000000;
+
+
+
+    return 0;
+}
+
 static struct fuse_operations operations = {
     .getattr	= do_getattr,
     .read		= do_read,
     .write      = do_write,
+    .statfs     = do_statfs,
     .readdir	= do_readdir,
     .create     = do_create,
 
