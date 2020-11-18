@@ -40,6 +40,7 @@ std::map<std::string, std::vector<std::string> > package_management::pull(const 
     std::map<std::string,  std::vector<std::string> > result;
 
     for(auto& [repo, pkgs] : rep.package_tree()){
+        result[repo] = {};
         for(auto& pkg: pkgs.package_list()){
             result[repo].emplace_back(pkg.name());
         }

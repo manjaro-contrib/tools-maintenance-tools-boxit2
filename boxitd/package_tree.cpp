@@ -54,9 +54,19 @@ void package_tree::snap(const branch_t &source_branch,
         return;
     }
 
-    if(m_branches.contains(target_branch)){
-        m_table[source_branch][repo].clear();
+    for(auto& file : boost::make_iterator_range(std::filesystem::directory_iterator("./"+target_branch+"/"+repo),{})){
+        std::filesystem::remove(file);
     }
+
+
+    std::filesystem::copy("./"+source_branch+"/"+repo+"/", "./"+target_branch+"/"+repo+"/",std::filesystem::copy_options::recursive|std::filesystem::copy_options::copy_symlinks);
+
+    if(m_branches.contains(target_branch)){
+        m_table[target_branch][repo].clear();
+
+    }
+    update_entries(target_branch, repo);
+
 }
 
 
@@ -121,7 +131,7 @@ void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *s
 
 
 
-void package_tree::update_entries(branch_t br, repo_t repo)
+void package_tree::update_entries(const branch_t& br,const repo_t& repo)
 {
     m_table.emplace(br,repo, std::set<package>());
     if (boost::filesystem::exists(br+"/"+repo)){

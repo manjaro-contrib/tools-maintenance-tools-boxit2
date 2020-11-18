@@ -63,7 +63,7 @@ private:
     std::set<repo_t> m_repos;
 
     void download_pkgs(branch_t br, repo_t repo, package_source*);
-    void update_entries(branch_t br, repo_t repo);
+    void update_entries(const branch_t& br,const repo_t& repo);
 
 };
 package_tree load_from_yaml(const std::filesystem::path& filename);
