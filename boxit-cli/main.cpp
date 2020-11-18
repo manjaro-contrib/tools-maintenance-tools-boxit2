@@ -1,20 +1,41 @@
 #include "global.h"
 #include "user_management.h"
 #include "package_management.h"
+#include "authorizer.h"
 #include <string>
 #include <vector>
 #include <map>
 #include <functional>
 #include <fstream>
 #include <boost/process.hpp>
+#include <iostream>
+#include <iomanip>
+#include <unistd.h>
+
+#include <openssl/sha.h>
+std::string sha256(const std::string str)
+{
+    unsigned char hash[SHA256_DIGEST_LENGTH];
+    SHA256_CTX sha256;
+    SHA256_Init(&sha256);
+    SHA256_Update(&sha256, str.c_str(), str.size());
+    SHA256_Final(hash, &sha256);
+    std::stringstream ss;
+    for(int i = 0; i < SHA256_DIGEST_LENGTH; i++)
+    {
+        ss << std::hex << std::setw(2) << std::setfill('0') << (int)hash[i];
+    }
+    return ss.str();
+}
+std::ofstream fout("config.yml");
 
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
-    {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], parameters[2]);}},
+    {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], sha256(parameters[2]));}},
     {"sync", []([[maybe_unused]] const std::vector<std::string>& parameters){
             package_management::sync(parameters.size()>1?parameters[1]:"");
         }},
     {"snap", []([[maybe_unused]] const std::vector<std::string>& parameters){
-            package_management::snap(parameters[0], parameters[1]);
+            package_management::snap(parameters[1], parameters[2]);
         }},
     {"mount", [](const std::vector<std::string>& parameters){
             namespace bp = boost::process;
@@ -23,6 +44,8 @@ std::map< std::string, std::function< void(const std::vector<std::string>& param
 
         }}
 };
+
+
 
 int main(int argc, char** argv){
     std::vector<std::string> args(argv+1, argv+argc);
@@ -43,9 +66,8 @@ int main(int argc, char** argv){
             Global::settings["host"] = hostname;
 
 
+
         }
-
-
     }
 
     if(!Global::settings["port"].IsDefined()){
@@ -54,7 +76,6 @@ int main(int argc, char** argv){
         std::cin >> port;
 
         Global::settings["port"] = port;
-
     }
 
     //check for version
@@ -62,6 +83,30 @@ int main(int argc, char** argv){
     if(version.empty()){
         return 0;
     }
+
+    if(!Global::settings["username"].IsDefined()){
+        std::string username;
+
+        std::cout<<"Username: ";
+        std::cin>>username;
+
+        Global::settings["username"] = username;
+
+    }
+
+    fout<<Global::settings;
+    fout.flush();
+
+    std::string password = getpass((Global::settings["username"].as<std::string>()+" password: ").c_str());
+
+    auto hashed = sha256(password);
+
+    if(authorizer::authorize(Global::settings["username"].as<std::string>(),hashed).empty()){
+        std::cout<<"Username or password is incorrect\n";
+        return 0;
+    }
+
+
 
     if(version==BOXIT_VERSION){
 
@@ -73,6 +118,4 @@ int main(int argc, char** argv){
         std::cout << "Version mismatch" << version << "(server) vs " << BOXIT_VERSION << "(client)!\nPlease update your cli tool\n";
     }
 
-    std::ofstream fout("config.yml");
-    fout<<Global::settings;
 }

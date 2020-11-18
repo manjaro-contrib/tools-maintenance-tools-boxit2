@@ -10,7 +10,7 @@ namespace Global {
 
     inline settings_manager g_manager("settings.yml");
 
-    inline SQLite::Database s_db("test.db",SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
+    inline SQLite::Database s_db("database.sqlite",SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
 
     inline const boost::filesystem::path pool_path = "pool/";
 
