@@ -6,6 +6,11 @@
 #include <iostream>
 #include "global.h"
 
+void initdb(SQLite::Database& db){
+    db.exec(
+                "CREATE TABLE IF NOT EXISTS users (name string, password string);");
+}
+
 int main()
 {
     boost::log::add_common_attributes();
@@ -20,6 +25,7 @@ int main()
             boost::filesystem::create_directories(Global::pool_path);
         }
 
+        initdb(Global::s_db);
 
         Global::tree.add_branch("unstable",true);
         Global::tree.add_branch("testing");
