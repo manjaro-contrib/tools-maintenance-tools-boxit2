@@ -11,21 +11,22 @@ pkg_check_modules(OPENSSL REQUIRED openssl)
 
 add_executable(${PROJECT_NAME}
     main.cpp
-    authorizer.cpp
-    authorizer.h
-    user_management.cpp
-    user_management.h
-    package_management.cpp
-    package_management.h
-    service_base.cpp
-    service_base.h
-    client.cpp
-    client.h
-    global.cpp
-    global.h
+    ./global.cpp
+    ./services/service_base.cpp
+    ./services/user_management.cpp
+    ./services/package_management.cpp
+    ./services/client.cpp
+    ./services/authorizer.cpp
+    ./global.h
+    ./services/service_base.h
+    ./services/user_management.h
+    ./services/package_management.h
+    ./services/client.h
+    ./services/authorizer.h
     )
 
 include_directories(./)
+
 
 target_link_libraries(${PROJECT_NAME}
     libboxit

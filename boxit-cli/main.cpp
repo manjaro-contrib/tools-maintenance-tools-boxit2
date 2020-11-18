@@ -1,7 +1,7 @@
 #include "global.h"
-#include "user_management.h"
-#include "package_management.h"
-#include "authorizer.h"
+#include <services/user_management.h>
+#include <services/package_management.h>
+#include <services/authorizer.h>
 #include <string>
 #include <vector>
 #include <map>

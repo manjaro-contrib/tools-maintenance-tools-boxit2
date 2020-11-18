@@ -3,7 +3,7 @@
 #include <protos/auth.pb.h>
 #include <boost/asio.hpp>
 #include <ostream>
-#include "router.h"
+#include <controllers/router.h>
 #include <boost/log/trivial.hpp>
 
 

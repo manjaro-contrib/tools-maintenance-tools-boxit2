@@ -11,12 +11,12 @@ pkg_check_modules(FUSE REQUIRED fuse3)
 add_definitions(-D_FILE_OFFSET_BITS=64)
 
 add_executable(${PROJECT_NAME}
-    ../package_management.cpp
-    ../package_management.h
-    ../client.cpp
-    ../client.h
-    ../service_base.cpp
-    ../service_base.h
+    ../services/package_management.cpp
+    ../services/package_management.h
+    ../services/client.cpp
+    ../services/client.h
+    ../services/service_base.cpp
+    ../services/service_base.h
     main.cpp
     )
 

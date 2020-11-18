@@ -2,9 +2,8 @@
 #include <map>
 #include <string>
 #include <memory>
-#include "repo_source.h"
-#include "package_source.h"
-#include "package_branch.h"
+#include <models/packages/sources/repo_source.h>
+#include <models/packages/sources/package_source.h>
 #include "double_map.h"
 #include <filesystem>
 

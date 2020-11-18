@@ -9,7 +9,12 @@ add_library(${PROJECT_NAME} SHARED
     user.h
     user.cpp
     routes.h
-
+    package.cpp
+    package.h
+    double_map.cpp
+    double_map.h
+    utils.cpp
+    utils.h
 )
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
@@ -21,3 +26,5 @@ target_link_libraries(${PROJECT_NAME}
     protobuf::libprotobuf
     protos
 )
+
+SET_TARGET_PROPERTIES(${PROJECT_NAME} PROPERTIES PREFIX "")

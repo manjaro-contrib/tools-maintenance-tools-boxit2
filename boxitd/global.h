@@ -2,10 +2,10 @@
 #include <SQLiteCpp/Database.h>
 #include <string>
 #include <map>
-#include "package_tree.h"
-#include "repo_source.h"
-#include "settings_manager.h"
-#include "boost/filesystem.hpp"
+#include <models/packages/package_tree.h>
+#include <models/packages/sources/repo_source.h>
+#include <utils/settings_manager.h>
+#include <boost/filesystem.hpp>
 namespace Global {
 
     inline settings_manager g_manager("settings.yml");

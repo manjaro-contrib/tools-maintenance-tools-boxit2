@@ -12,48 +12,40 @@ pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 find_package(OpenMP REQUIRED)
 
 add_executable(${PROJECT_NAME}
-    main.cpp
-    server.cpp
-    server.h
-    router.cpp
-    router.h
-    auth_controller.cpp
-    auth_controller.h
-    auth_service.cpp
-    auth_service.h
-    user_controller.cpp
-    user_controller.h
-    user_service.cpp
-    user_service.h
-    global.cpp
-    global.h
-    package_branch.cpp
-    package_branch.h
-    package.cpp
-    package.h
-    package_source.cpp
-    package_source.h
-    repo_source.cpp
-    repo_source.h
-    package_repository.cpp
-    package_repository.h
-    ci_source.cpp
-    ci_source.h
-    pacman_db_parser.cpp
-    pacman_db_parser.h
-    package_controller.cpp
-    package_controller.h
-    package_service.cpp
-    package_service.h
-    package_tree.cpp
-    package_tree.h
-    double_map.cpp
-    double_map.h
-    settings_manager.cpp
-    settings_manager.h
+    ./global.h
+    ./controllers/auth_controller.h
+    ./controllers/package_controller.h
+    ./controllers/user_controller.h
+    ./controllers/router.h
+    ./services/auth_service.h
+    ./services/package_service.h
+    ./services/user_service.h
+    ./utils/pacman_db_parser.h
+    ./utils/settings_manager.h
+    ./models/packages/sources/ci_source.h
+    ./models/packages/sources/package_source.h
+    ./models/packages/sources/repo_source.h
+    ./models/packages/package_tree.h
+    ./server.h
+    ./global.cpp
+    ./main.cpp
+    ./controllers/auth_controller.cpp
+    ./controllers/package_controller.cpp
+    ./controllers/user_controller.cpp
+    ./controllers/router.cpp
+    ./services/auth_service.cpp
+    ./services/package_service.cpp
+    ./services/user_service.cpp
+    ./utils/pacman_db_parser.cpp
+    ./utils/settings_manager.cpp
+    ./models/packages/sources/ci_source.cpp
+    ./models/packages/sources/package_source.cpp
+    ./models/packages/sources/repo_source.cpp
+    ./models/packages/package_tree.cpp
+    ./server.cpp
     ../thirdparty/url/src/Url.cc
 )
-
+include_directories(./)
 target_link_libraries(${PROJECT_NAME}
     libboxit
     crypto
