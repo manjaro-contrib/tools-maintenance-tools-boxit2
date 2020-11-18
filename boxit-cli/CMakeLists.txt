@@ -7,6 +7,7 @@ find_package(PkgConfig REQUIRED)
 
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 pkg_check_modules(OPENSSL REQUIRED openssl)
+pkg_check_modules(SECRET REQUIRED libsecret-1 gio-2.0)
 
 
 add_executable(${PROJECT_NAME}
@@ -23,17 +24,20 @@ add_executable(${PROJECT_NAME}
     ./services/package_management.h
     ./services/client.h
     ./services/authorizer.h
+    ./utils/secret.cpp
+    ./utils/secret.h
     )
 
 include_directories(./)
 
-
+target_include_directories(${PROJECT_NAME} PRIVATE ${SECRET_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME}
     libboxit
     ${Boost_LIBRARIES}
     ${Threads_LIBRARIES}
     ${OPENSSL_LIBRARIES}
     ${YAML_CPP_LIBRARIES}
+    ${SECRET_LIBRARIES}
     )
 
 add_subdirectory(boxit-fuse)

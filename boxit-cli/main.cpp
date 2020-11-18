@@ -11,6 +11,7 @@
 #include <iostream>
 #include <iomanip>
 #include <unistd.h>
+#include <utils/secret.h>
 
 #include <openssl/sha.h>
 std::string sha256(const std::string str)
@@ -96,6 +97,18 @@ int main(int argc, char** argv){
 
     fout<<Global::settings;
     fout.flush();
+    std::string password;
+    secret sct = secret::lookup(Global::settings["username"].as<std::string>());
+    if(sct.m_name.empty()){
+        std::string password = getpass((Global::settings["username"].as<std::string>()+" password: ").c_str());
+        sct.m_name = Global::settings["username"].as<std::string>();
+        sct.m_password = password;
+        if(!sct.store()){
+            std::cout<<"Can't store secret in a keychain\n";
+        }
+    } else {
+        password = sct.m_password;
+    }
 
     std::string password = getpass((Global::settings["username"].as<std::string>()+" password: ").c_str());
 
