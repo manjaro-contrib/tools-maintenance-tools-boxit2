@@ -1,10 +1,10 @@
 #include <boost/asio.hpp>
-#include <boost/filesystem.hpp>
 #include "boost/log/trivial.hpp"
 #include "boost/log/utility/setup.hpp"
 #include "server.h"
 #include <iostream>
 #include "global.h"
+#include <filesystem>
 
 void initdb(SQLite::Database& db){
     db.exec(
@@ -21,8 +21,8 @@ int main()
             );
     try
     {
-        if(!boost::filesystem::exists(Global::pool_path)){
-            boost::filesystem::create_directories(Global::pool_path);
+        if(!std::filesystem::exists(Global::pool_path)){
+            std::filesystem::create_directories(Global::pool_path);
         }
 
         initdb(Global::s_db);

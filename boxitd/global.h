@@ -5,14 +5,14 @@
 #include <models/packages/package_tree.h>
 #include <models/packages/sources/repo_source.h>
 #include <utils/settings_manager.h>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 namespace Global {
 
     inline settings_manager g_manager("settings.yml");
 
     inline SQLite::Database s_db("database.sqlite",SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
 
-    inline const boost::filesystem::path pool_path = "pool/";
+    inline const std::filesystem::path pool_path = "pool/";
 
     inline package_tree tree(load_from_yaml("repositories.yml"));
 

@@ -1,5 +1,4 @@
 #include "package_tree.h"
-#include <boost/filesystem.hpp>
 #include <boost/range/iterator_range.hpp>
 #include <boost/log/trivial.hpp>
 #include <boost/process.hpp>
@@ -109,18 +108,18 @@ void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *s
     using namespace std::chrono_literals;
     namespace bp = boost::process;
 
-    auto relative_pool = boost::filesystem::relative(Global::pool_path, branch+"/"+repo+"/").string();
+    auto relative_pool = std::filesystem::relative(Global::pool_path, branch+"/"+repo+"/").string();
     auto packages = source->get_avaiable_packages();
 
     for(auto& package : packages){
         std::this_thread::sleep_for(2s);
 
-        if(!boost::filesystem::exists(relative_pool+"/"+package.m_file_name)){
+        if(!std::filesystem::exists(relative_pool+"/"+package.m_file_name)){
             source->download_to_pool(package.m_file_name);
         }
 
-        if(!boost::filesystem::exists(branch+"/"+repo+"/"+package.m_file_name)){
-            boost::filesystem::create_symlink(relative_pool+"/"+package.m_file_name,
+        if(!std::filesystem::exists(branch+"/"+repo+"/"+package.m_file_name)){
+            std::filesystem::create_symlink(relative_pool+"/"+package.m_file_name,
                                               branch+"/"+repo+"/"+package.m_file_name);
         }
         m_table[branch][repo].emplace(package);
@@ -134,16 +133,16 @@ void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *s
 void package_tree::update_entries(const branch_t& br,const repo_t& repo)
 {
     m_table.emplace(br,repo, std::set<package>());
-    if (boost::filesystem::exists(br+"/"+repo)){
+    if (std::filesystem::exists(br+"/"+repo)){
 
-        for(auto file : boost::make_iterator_range(boost::filesystem::directory_iterator(br+"/"+repo+"/"),{})){
+        for(auto file : boost::make_iterator_range(std::filesystem::directory_iterator(br+"/"+repo+"/"),{})){
             package pkg;
             pkg.m_file_name = file.path().filename().string();
             m_table[br][repo].emplace(pkg);
         }
 
     } else {
-        boost::filesystem::create_directories(br+"/"+repo);
+        std::filesystem::create_directories(br+"/"+repo);
     }
 }
 
