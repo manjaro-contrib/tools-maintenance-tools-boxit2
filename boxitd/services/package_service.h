@@ -4,7 +4,7 @@
 #include <set>
 #include "package.h"
 #include "double_map.h"
-#include <models/packages/package_tree.h>
+#include <models/packages/package_repository.h>
 class package_service
 {
 public:

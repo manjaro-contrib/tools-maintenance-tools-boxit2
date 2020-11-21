@@ -25,7 +25,7 @@ add_executable(${PROJECT_NAME}
     ./models/packages/sources/ci_source.h
     ./models/packages/sources/package_source.h
     ./models/packages/sources/repo_source.h
-    ./models/packages/package_tree.h
+    ./models/packages/package_repository.h
     ./server.h
     ./global.cpp
     ./main.cpp
@@ -41,7 +41,7 @@ add_executable(${PROJECT_NAME}
     ./models/packages/sources/ci_source.cpp
     ./models/packages/sources/package_source.cpp
     ./models/packages/sources/repo_source.cpp
-    ./models/packages/package_tree.cpp
+    ./models/packages/package_repository.cpp
     ./server.cpp
     ../thirdparty/url/src/Url.cc
 )

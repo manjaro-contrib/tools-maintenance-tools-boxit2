@@ -8,10 +8,10 @@
 #include <filesystem>
 #include <types.h>
 
-class package_tree
+class package_repository
 {
 public:
-    package_tree();
+    package_repository();
 
     void sync(const repo_t& repo);
     void sync();
@@ -63,4 +63,4 @@ private:
     void update_entries(const branch_t& br,const repo_t& repo);
 
 };
-package_tree load_from_yaml(const std::filesystem::path& filename);
+package_repository load_from_yaml(const std::filesystem::path& filename);

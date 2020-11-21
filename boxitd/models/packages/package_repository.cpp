@@ -1,4 +1,4 @@
-#include "package_tree.h"
+#include "package_repository.h"
 #include <boost/range/iterator_range.hpp>
 #include <boost/log/trivial.hpp>
 #include <boost/process.hpp>
@@ -6,11 +6,11 @@
 #include <chrono>
 #include "global.h"
 
-package_tree::package_tree()
+package_repository::package_repository()
 {
 }
 
-void package_tree::sync()
+void package_repository::sync()
 {
     for (auto& branch : m_syncable_branches){
 
@@ -31,7 +31,7 @@ void package_tree::sync()
     }
 }
 
-void package_tree::sync(const std::string &repo)
+void package_repository::sync(const std::string &repo)
 {
     if(!m_repos.contains(repo)){
         return;
@@ -44,7 +44,7 @@ void package_tree::sync(const std::string &repo)
     }
 }
 
-void package_tree::snap(const branch_t &source_branch,
+void package_repository::snap(const branch_t &source_branch,
                         const branch_t &target_branch,
                         const repo_t &repo,
                         const std::vector<std::string> &ignore_pkg_names)
@@ -69,7 +69,7 @@ void package_tree::snap(const branch_t &source_branch,
 }
 
 
-void package_tree::add_branch(const std::string &name, bool syncable)
+void package_repository::add_branch(const std::string &name, bool syncable)
 {
     m_branches.emplace(name);
     for(auto& repo : m_repos) {
@@ -80,7 +80,7 @@ void package_tree::add_branch(const std::string &name, bool syncable)
     }
 }
 
-void package_tree::add_repo(const std::string &name)
+void package_repository::add_repo(const std::string &name)
 {
     m_repos.emplace(name);
 
@@ -89,12 +89,12 @@ void package_tree::add_repo(const std::string &name)
     }
 }
 
-void package_tree::add_source(const repo_t &repo,package_source_ptr ptr)
+void package_repository::add_source(const repo_t &repo,package_source_ptr ptr)
 {
     m_sources[repo].emplace_back(std::move(ptr));
 }
 
-std::set<package> package_tree::get_pkgs(const branch_t &branch, const repo_t &repo)
+std::set<package> package_repository::get_pkgs(const branch_t &branch, const repo_t &repo)
 {
     if(m_branches.contains(branch) && m_repos.contains(repo)){
         return {m_table[branch][repo].begin(), m_table[branch][repo].end()};
@@ -103,7 +103,7 @@ std::set<package> package_tree::get_pkgs(const branch_t &branch, const repo_t &r
     }
 
 }
-void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *source)
+void package_repository::download_pkgs(branch_t branch, repo_t repo, package_source *source)
 {
     using namespace std::chrono_literals;
     namespace bp = boost::process;
@@ -130,7 +130,7 @@ void package_tree::download_pkgs(branch_t branch, repo_t repo, package_source *s
 
 
 
-void package_tree::update_entries(const branch_t& br,const repo_t& repo)
+void package_repository::update_entries(const branch_t& br,const repo_t& repo)
 {
     m_table.emplace(br,repo, std::set<package>());
     if (std::filesystem::exists(br+"/"+repo)){
@@ -146,9 +146,9 @@ void package_tree::update_entries(const branch_t& br,const repo_t& repo)
     }
 }
 
-package_tree load_from_yaml(const std::filesystem::path &filename)
+package_repository load_from_yaml(const std::filesystem::path &filename)
 {
-    package_tree result;
+    package_repository result;
     auto node = YAML::LoadFile(filename);
 
     for (const auto &repo : node){
