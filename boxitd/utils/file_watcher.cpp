@@ -38,6 +38,7 @@ file_watcher::~file_watcher()
     for(auto el : m_watch_handlers){
         inotify_rm_watch( m_inotify_handle_fd, el.first );
     }
+    close(m_inotify_handle_fd);
 }
 
 void file_watcher::add_watch(const std::string &str, std::function<void(inotify_event *)> handler, uint32_t mask)
