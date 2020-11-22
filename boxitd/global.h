@@ -18,7 +18,7 @@ namespace Global {
 
     inline const std::filesystem::path pool_path = "pool/";
 
-    inline package_repository tree(load_from_yaml("repositories.yml"));
+    inline package_repository g_repository(load_from_yaml("repositories.yml"));
 
     inline std::atomic<bool> isSync = false;
 }

@@ -18,7 +18,7 @@ void setupwatcher(file_watcher& watcher){
 
             Global::g_manager.reload();
 
-            Global::tree = load_from_yaml("./repositories.yml");
+            Global::g_repository = load_from_yaml("./repositories.yml");
         }
     });
 
@@ -26,7 +26,7 @@ void setupwatcher(file_watcher& watcher){
         if(e->mask & IN_MODIFY){
             BOOST_LOG_TRIVIAL(info) << "Reloading repositories...";
 
-            Global::tree = load_from_yaml("./repositories.yml");
+            Global::g_repository = load_from_yaml("./repositories.yml");
         }
     });
 }
@@ -47,9 +47,9 @@ int main()
 
         initdb(Global::s_db);
 
-        Global::tree.add_branch("unstable",true);
-        Global::tree.add_branch("testing");
-        Global::tree.add_branch("stable");
+        Global::g_repository.add_branch("unstable",true);
+        Global::g_repository.add_branch("testing");
+        Global::g_repository.add_branch("stable");
 
 
         setupwatcher(Global::g_watcher);

@@ -4,9 +4,9 @@ std::map<std::string, std::set<package>> package_service::pull(const std::string
 {
     std::map<std::string,std::set<package>> result;
 
-    for(auto repo : Global::tree.repos()){
+    for(auto repo : Global::g_repository.repos()){
 
-        result.emplace(repo, Global::tree.get_pkgs(branch, repo));
+        result.emplace(repo, Global::g_repository.get_pkgs(branch, repo));
 
     }
     return result;
@@ -19,22 +19,22 @@ bool package_service::sync(const std::string &repo)
         return false;
     }
     if(repo.empty()){
-        Global::tree.sync();
+        Global::g_repository.sync();
     } else {
-        Global::tree.sync(repo);
+        Global::g_repository.sync(repo);
     }
     return true;
 }
 
 bool package_service::snap(const branch_t &from, const branch_t &to)
 {
-    for(const auto& repo:Global::tree.repos()){
-        Global::tree.snap(from,to,repo,{});
+    for(const auto& repo:Global::g_repository.repos()){
+        Global::g_repository.snap(from,to,repo,{});
     }
     return true;;
 }
 
 std::set<branch_t> package_service::branches()
 {
-    return Global::tree.branches();
+    return Global::g_repository.branches();
 }
