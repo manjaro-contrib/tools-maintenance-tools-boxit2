@@ -17,9 +17,22 @@ public:
         return std::optional<T>();
     }
 
+    template<class T>
+    bool set(const std::string& key, const T&& value){
+        try{
+            m_settings_node[key] = value;
+            return true;
+        }catch(...){
+            return false;
+        }
+    }
+
+    void reload();
+
 
 
 private:
+    std::filesystem::path m_path;
     YAML::Node m_settings_node;
 };
 

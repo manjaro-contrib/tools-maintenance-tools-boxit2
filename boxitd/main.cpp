@@ -5,10 +5,30 @@
 #include <iostream>
 #include "global.h"
 #include <filesystem>
-
+#include <utils/file_watcher.h>
 void initdb(SQLite::Database& db){
     db.exec(
                 "CREATE TABLE IF NOT EXISTS users (name string, password string);");
+}
+
+void setupwatcher(file_watcher& watcher){
+    watcher.add_watch(std::filesystem::absolute("config.yml"),[](inotify_event* e){
+        if(e->mask & IN_MODIFY){
+            BOOST_LOG_TRIVIAL(info) << "Reloading config...";
+
+            Global::g_manager.reload();
+
+            Global::tree = load_from_yaml("./repositories.yml");
+        }
+    });
+
+    watcher.add_watch(std::filesystem::absolute("repositories.yml"),[](inotify_event* e){
+        if(e->mask & IN_MODIFY){
+            BOOST_LOG_TRIVIAL(info) << "Reloading repositories...";
+
+            Global::tree = load_from_yaml("./repositories.yml");
+        }
+    });
 }
 
 int main()
@@ -16,7 +36,7 @@ int main()
     boost::log::add_common_attributes();
     boost::log::add_console_log(
                 std::cout,
-                boost::log::keywords::format = "[%TimeStamp%][%Severity%]:  %Message%",
+                boost::log::keywords::format = "[%TimeStamp%][%Severity%]: %Message%",
                 boost::log::keywords::auto_flush = true
             );
     try
@@ -30,6 +50,12 @@ int main()
         Global::tree.add_branch("unstable",true);
         Global::tree.add_branch("testing");
         Global::tree.add_branch("stable");
+
+
+        setupwatcher(Global::g_watcher);
+
+
+
 
 
         boost::asio::io_context io_context;

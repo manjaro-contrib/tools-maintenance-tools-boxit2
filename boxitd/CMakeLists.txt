@@ -26,6 +26,7 @@ add_executable(${PROJECT_NAME}
     ./models/packages/sources/package_source.h
     ./models/packages/sources/repo_source.h
     ./models/packages/package_repository.h
+    ./utils/file_watcher.h
     ./server.h
     ./global.cpp
     ./main.cpp
@@ -42,6 +43,7 @@ add_executable(${PROJECT_NAME}
     ./models/packages/sources/package_source.cpp
     ./models/packages/sources/repo_source.cpp
     ./models/packages/package_repository.cpp
+    ./utils/file_watcher.cpp
     ./server.cpp
     ../thirdparty/url/src/Url.cc
 )

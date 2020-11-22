@@ -151,6 +151,15 @@ package_repository load_from_yaml(const std::filesystem::path &filename)
     package_repository result;
     auto node = YAML::LoadFile(filename);
 
+    auto branches = Global::g_manager.get<std::vector<std::string>>("branches");
+
+    for(auto branch : branches.value_or(std::vector<std::string>())){
+        if(branch=="unstable"){
+            result.add_branch(branch,true);
+        }
+        result.add_branch(branch);
+    }
+
     for (const auto &repo : node){
 
         result.add_repo(repo.first.as<std::string>());
@@ -161,6 +170,9 @@ package_repository load_from_yaml(const std::filesystem::path &filename)
                                   std::unique_ptr<package_source>(repo_source_factory().create_from_node(source)));
             }
         }
+    }
+    if(result.repos().size()==0 || result.branches().size()==0){
+        BOOST_LOG_TRIVIAL(warning) << "No branches or repositories are configured, boxit server will be malfunctioned. Check your settings.";
     }
     return result;
 }

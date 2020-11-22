@@ -5,10 +5,14 @@
 #include <models/packages/package_repository.h>
 #include <models/packages/sources/repo_source.h>
 #include <utils/settings_manager.h>
+#include <utils/file_watcher.h>
 #include <filesystem>
+
 namespace Global {
 
-    inline settings_manager g_manager("settings.yml");
+    inline file_watcher g_watcher;
+
+    inline settings_manager g_manager("config.yml");
 
     inline SQLite::Database s_db("database.sqlite",SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
 
