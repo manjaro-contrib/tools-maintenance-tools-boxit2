@@ -4,6 +4,8 @@
 #include <boost/process.hpp>
 #include <thread>
 #include <chrono>
+#include <archive_reader.hpp>
+#include <utils/pacman_db_parser.h>
 #include "global.h"
 
 package_repository::package_repository()
@@ -14,7 +16,7 @@ void package_repository::sync()
 {
     for (auto& branch : m_syncable_branches){
 
-        #pragma omp parallel for
+#pragma omp parallel for
         for( std::size_t i = 0; i < m_sources.size(); i++){
 
             auto it = m_sources.begin();
@@ -22,8 +24,8 @@ void package_repository::sync()
 
             auto& [repo, sources] = *it;
 
-            BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
-            for( auto& source : sources){
+                    BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
+                    for( auto& source : sources){
                 download_pkgs(branch, repo, source.get());
             }
             BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
@@ -45,9 +47,9 @@ void package_repository::sync(const std::string &repo)
 }
 
 void package_repository::snap(const branch_t &source_branch,
-                        const branch_t &target_branch,
-                        const repo_t &repo,
-                        const std::vector<std::string> &ignore_pkg_names)
+                              const branch_t &target_branch,
+                              const repo_t &repo,
+                              const std::vector<std::string> &ignore_pkg_names)
 {
     if(!m_branches.contains(source_branch)){
         return;
@@ -120,7 +122,7 @@ void package_repository::download_pkgs(branch_t branch, repo_t repo, package_sou
 
         if(!std::filesystem::exists(branch+"/"+repo+"/"+package.m_file_name)){
             std::filesystem::create_symlink(relative_pool+"/"+package.m_file_name,
-                                              branch+"/"+repo+"/"+package.m_file_name);
+                                            branch+"/"+repo+"/"+package.m_file_name);
         }
         m_table[branch][repo].emplace(package);
         boost::process::spawn(bp::search_path("repo-add"), "./"+branch+"/"+repo+"/"+repo+".db.tar.gz", branch+"/"+repo+"/"+package.m_file_name,
@@ -134,13 +136,25 @@ void package_repository::update_entries(const branch_t& br,const repo_t& repo)
 {
     m_table.emplace(br,repo, std::set<package>());
     if (std::filesystem::exists(br+"/"+repo)){
+        if(std::filesystem::exists("./"+br+"/"+repo+"/"+repo+".db.tar.gz")){
 
-        for(auto file : boost::make_iterator_range(std::filesystem::directory_iterator(br+"/"+repo+"/"),{})){
-            package pkg;
-            pkg.m_file_name = file.path().filename().string();
-            m_table[br][repo].emplace(pkg);
+            moor::ArchiveReader reader("./"+br+"/"+repo+"/"+repo+".db.tar.gz");
+            auto data = reader.ExtractNext();
+
+            while(data.first.length() > 0)
+            {
+
+                if(boost::ends_with(data.first, "/desc")){
+
+                    pacman_db_parser parser{{reinterpret_cast<char*>(data.second.data())}};
+
+                    m_table[br][repo].emplace(package{
+                                                  parser["FILENAME"]
+                                              });
+                }
+                data = reader.ExtractNext();
+            }
         }
-
     } else {
         std::filesystem::create_directories(br+"/"+repo);
     }
