@@ -94,7 +94,7 @@ void repo_source::download_to_pool(const std::string &package_name)
     res.body_limit(std::numeric_limits<uint64_t>::max());
 
     std::ofstream package_file_stream;
-    package_file_stream.open (Global::pool_path.string()+"/"+package_name, std::ios::out | std::ios::binary);
+    package_file_stream.open (global::pool_path.string()+"/"+package_name, std::ios::out | std::ios::binary);
 
     BOOST_LOG_TRIVIAL(info) <<"Downloading "<<m_ep.target+package_name<<"... ";
 

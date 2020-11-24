@@ -16,9 +16,9 @@ void setupwatcher(file_watcher& watcher){
         if(e->mask & IN_MODIFY){
             BOOST_LOG_TRIVIAL(info) << "Reloading config...";
 
-            Global::g_manager.reload();
+            global::settings_manager.reload();
 
-            Global::g_repository = load_from_yaml("./repositories.yml");
+            global::repository = load_from_yaml("./repositories.yml");
         }
     });
 
@@ -26,7 +26,7 @@ void setupwatcher(file_watcher& watcher){
         if(e->mask & IN_MODIFY){
             BOOST_LOG_TRIVIAL(info) << "Reloading repositories...";
 
-            Global::g_repository = load_from_yaml("./repositories.yml");
+            global::repository = load_from_yaml("./repositories.yml");
         }
     });
 }
@@ -41,18 +41,18 @@ int main()
             );
     try
     {
-        if(!std::filesystem::exists(Global::pool_path)){
-            std::filesystem::create_directories(Global::pool_path);
+        if(!std::filesystem::exists(global::pool_path)){
+            std::filesystem::create_directories(global::pool_path);
         }
 
-        initdb(Global::s_db);
+        initdb(global::database);
 
-        Global::g_repository.add_branch("unstable",true);
-        Global::g_repository.add_branch("testing");
-        Global::g_repository.add_branch("stable");
+        global::repository.add_branch("unstable",true);
+        global::repository.add_branch("testing");
+        global::repository.add_branch("stable");
 
 
-        setupwatcher(Global::g_watcher);
+        setupwatcher(global::watcher);
 
 
 

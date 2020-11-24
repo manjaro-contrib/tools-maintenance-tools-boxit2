@@ -110,7 +110,7 @@ void package_repository::download_pkgs(branch_t branch, repo_t repo, package_sou
     using namespace std::chrono_literals;
     namespace bp = boost::process;
 
-    auto relative_pool = std::filesystem::relative(Global::pool_path, branch+"/"+repo+"/").string();
+    auto relative_pool = std::filesystem::relative(global::pool_path, branch+"/"+repo+"/").string();
     auto packages = source->get_avaiable_packages();
 
     for(auto& package : packages){
@@ -165,7 +165,7 @@ package_repository load_from_yaml(const std::filesystem::path &filename)
     package_repository result;
     auto node = YAML::LoadFile(filename);
 
-    auto branches = Global::g_manager.get<std::vector<std::string>>("branches");
+    auto branches = global::settings_manager.get<std::vector<std::string>>("branches");
 
     for(auto branch : branches.value_or(std::vector<std::string>())){
         if(branch=="unstable"){

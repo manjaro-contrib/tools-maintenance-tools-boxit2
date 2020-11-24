@@ -8,17 +8,16 @@
 #include <utils/file_watcher.h>
 #include <filesystem>
 
-namespace Global {
+namespace global {
 
-    inline file_watcher g_watcher;
+    inline file_watcher watcher;
 
-    inline settings_manager g_manager("config.yml");
+    inline settings_manager settings_manager("config.yml");
 
-    inline SQLite::Database s_db("database.sqlite",SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
+    inline SQLite::Database database("database.sqlite",SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
 
     inline const std::filesystem::path pool_path = "pool/";
 
-    inline package_repository g_repository(load_from_yaml("repositories.yml"));
+    inline package_repository repository(load_from_yaml("repositories.yml"));
 
-    inline std::atomic<bool> isSync = false;
 }

@@ -13,9 +13,9 @@ bool user_service::add_user(const std::string &name, const std::string &password
 {
     BOOST_LOG_TRIVIAL(info) << "Trying to add user: "<<name;
     try{
-        SQLite::Transaction transaction(Global::s_db);
+        SQLite::Transaction transaction(global::database);
 
-        SQLite::Statement query(Global::s_db, "INSERT INTO users VALUES (?,?)");
+        SQLite::Statement query(global::database, "INSERT INTO users VALUES (?,?)");
 
         query.bind(1, name);
         query.bind(2, password);
@@ -36,9 +36,9 @@ bool user_service::add_user(const std::string &name, const std::string &password
 bool user_service::remove_user(const std::string &name)
 {
     try{
-        SQLite::Transaction transaction(Global::s_db);
+        SQLite::Transaction transaction(global::database);
 
-        SQLite::Statement query(Global::s_db, "DELETE FROM users WHERE name = ?");
+        SQLite::Statement query(global::database, "DELETE FROM users WHERE name = ?");
 
         query.bind(1, name);
 
@@ -54,7 +54,7 @@ bool user_service::remove_user(const std::string &name)
 
 user user_service::get_user(const std::string &name)
 {
-    SQLite::Statement query(Global::s_db, "SELECT * FROM users WHERE name = ?");
+    SQLite::Statement query(global::database, "SELECT * FROM users WHERE name = ?");
 
     query.bind(1, name);
     user usr;
