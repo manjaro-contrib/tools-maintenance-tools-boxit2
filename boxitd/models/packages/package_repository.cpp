@@ -109,7 +109,7 @@ std::set<package> package_repository::get_pkgs(const branch_t &branch, const rep
     }
 
 }
-void package_repository::download_pkgs(branch_t branch, repo_t repo, package_source *source)
+void package_repository::download_pkgs(const branch_t &branch, const repo_t &repo, package_source *source)
 {
     using namespace std::chrono_literals;
     namespace bp = boost::process;

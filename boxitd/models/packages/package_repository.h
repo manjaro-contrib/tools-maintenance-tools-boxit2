@@ -59,7 +59,7 @@ private:
     std::set<branch_t> m_branches;
     std::set<repo_t> m_repos;
 
-    void download_pkgs(branch_t br, repo_t repo, package_source*);
+    void download_pkgs(const branch_t& br,const repo_t& repo, package_source*);
     void update_entries(const branch_t& br,const repo_t& repo);
 
     repository_paths m_paths;
