@@ -41,9 +41,6 @@ int main()
             );
     try
     {
-        if(!std::filesystem::exists(global::pool_path)){
-            std::filesystem::create_directories(global::pool_path);
-        }
 
         initdb(global::database);
 

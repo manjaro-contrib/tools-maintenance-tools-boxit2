@@ -8,6 +8,6 @@ public:
 
     // package_source interface
 public:
-    void download_to_pool(const std::string &package_name) override;
+    void download_to_pool(const std::string &package_name, const std::filesystem::path& pool) override;
     std::vector<package> get_avaiable_packages() override;
 };

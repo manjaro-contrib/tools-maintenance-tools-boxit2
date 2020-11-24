@@ -7,7 +7,7 @@
 #include "double_map.h"
 #include <filesystem>
 #include <types.h>
-
+#include <utils/repository_paths.h>
 class package_repository
 {
 public:
@@ -61,6 +61,8 @@ private:
 
     void download_pkgs(branch_t br, repo_t repo, package_source*);
     void update_entries(const branch_t& br,const repo_t& repo);
+
+    repository_paths m_paths;
 
 };
 package_repository load_from_yaml(const std::filesystem::path& filename);

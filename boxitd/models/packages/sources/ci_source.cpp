@@ -5,7 +5,7 @@ ci_source::ci_source()
 
 }
 
-void ci_source::download_to_pool(const std::string &package_name)
+void ci_source::download_to_pool(const std::string &package_name, const std::filesystem::__cxx11::path &pool)
 {
 
 }

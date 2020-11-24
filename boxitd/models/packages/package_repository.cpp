@@ -9,7 +9,11 @@
 #include "global.h"
 
 package_repository::package_repository()
+    :m_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"))
 {
+    if(!std::filesystem::exists(m_paths.pool())){
+        std::filesystem::create_directories(m_paths.pool());
+    }
 }
 
 void package_repository::sync()
@@ -55,12 +59,12 @@ void package_repository::snap(const branch_t &source_branch,
         return;
     }
 
-    for(auto& file : boost::make_iterator_range(std::filesystem::directory_iterator("./"+target_branch+"/"+repo),{})){
+    for(auto& file : boost::make_iterator_range(std::filesystem::directory_iterator(m_paths.terminal(target_branch,repo)),{})){
         std::filesystem::remove(file);
     }
 
 
-    std::filesystem::copy("./"+source_branch+"/"+repo+"/", "./"+target_branch+"/"+repo+"/",std::filesystem::copy_options::recursive|std::filesystem::copy_options::copy_symlinks);
+    std::filesystem::copy(m_paths.terminal(source_branch,repo), m_paths.terminal(target_branch,repo),std::filesystem::copy_options::recursive|std::filesystem::copy_options::copy_symlinks);
 
     if(m_branches.contains(target_branch)){
         m_table[target_branch][repo].clear();
@@ -110,22 +114,22 @@ void package_repository::download_pkgs(branch_t branch, repo_t repo, package_sou
     using namespace std::chrono_literals;
     namespace bp = boost::process;
 
-    auto relative_pool = std::filesystem::relative(global::pool_path, branch+"/"+repo+"/").string();
+    auto relative_pool = std::filesystem::relative(m_paths.pool(), m_paths.terminal(branch,repo));
     auto packages = source->get_avaiable_packages();
 
     for(auto& package : packages){
         std::this_thread::sleep_for(2s);
 
-        if(!std::filesystem::exists(relative_pool+"/"+package.m_file_name)){
-            source->download_to_pool(package.m_file_name);
+        if(!std::filesystem::exists(relative_pool / package.m_file_name)){
+            source->download_to_pool(package.m_file_name, m_paths.pool());
         }
 
-        if(!std::filesystem::exists(branch+"/"+repo+"/"+package.m_file_name)){
-            std::filesystem::create_symlink(relative_pool+"/"+package.m_file_name,
-                                            branch+"/"+repo+"/"+package.m_file_name);
+        if(!std::filesystem::exists(m_paths.package(branch,repo,package.m_file_name))){
+            std::filesystem::create_symlink(relative_pool / package.m_file_name,
+                                            m_paths.package(branch, repo, package.m_file_name));
         }
         m_table[branch][repo].emplace(package);
-        boost::process::spawn(bp::search_path("repo-add"), "./"+branch+"/"+repo+"/"+repo+".db.tar.gz", branch+"/"+repo+"/"+package.m_file_name,
+        boost::process::spawn(bp::search_path("repo-add"),m_paths.database(branch,repo).string()+".tar.xz", m_paths.package(branch,repo,package.m_file_name).string(),
                               bp::std_err > bp::null, bp::std_out > bp::null);
     }
 }
@@ -135,10 +139,10 @@ void package_repository::download_pkgs(branch_t branch, repo_t repo, package_sou
 void package_repository::update_entries(const branch_t& br,const repo_t& repo)
 {
     m_table.emplace(br,repo, std::set<package>());
-    if (std::filesystem::exists(br+"/"+repo)){
-        if(std::filesystem::exists("./"+br+"/"+repo+"/"+repo+".db.tar.gz")){
+    if (std::filesystem::exists(m_paths.terminal(br,repo))){
+        if(std::filesystem::exists(m_paths.database(br,repo).string()+".tar.xz")){
 
-            moor::ArchiveReader reader("./"+br+"/"+repo+"/"+repo+".db.tar.gz");
+            moor::ArchiveReader reader(m_paths.database(br,repo).string()+".tar.xz");
             auto data = reader.ExtractNext();
 
             while(data.first.length() > 0)
@@ -156,7 +160,7 @@ void package_repository::update_entries(const branch_t& br,const repo_t& repo)
             }
         }
     } else {
-        std::filesystem::create_directories(br+"/"+repo);
+        std::filesystem::create_directories(m_paths.terminal(br,repo));
     }
 }
 
