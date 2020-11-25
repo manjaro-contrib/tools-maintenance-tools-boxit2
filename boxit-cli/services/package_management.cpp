@@ -6,7 +6,7 @@ package_management::package_management()
 
 }
 
-void package_management::sync(const std::string &repo)
+bool package_management::sync(const std::string &repo)
 {
     SyncRequest rq;
 
@@ -14,11 +14,11 @@ void package_management::sync(const std::string &repo)
 
     SyncReply rep = service_base::send_data<SyncRequest, SyncReply>(MessageType::Sync, rq);
 
-    return;
+    return rep.ok();
 
 }
 
-void package_management::snap(const std::string &source_branch, const std::string &target_branch)
+bool package_management::snap(const std::string &source_branch, const std::string &target_branch)
 {
     SnapshotRequest rq;
 
@@ -27,7 +27,7 @@ void package_management::snap(const std::string &source_branch, const std::strin
 
     SnapshotReply repl = service_base::send_data<SnapshotRequest, SnapshotReply>(MessageType::Snap, rq);
 
-    return;
+    return repl.ok();
 }
 
 std::map<std::string, std::vector<std::string> > package_management::pull(const std::string &branch)

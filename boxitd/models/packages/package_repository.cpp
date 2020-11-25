@@ -8,55 +8,74 @@
 #include <utils/pacman_db_parser.h>
 #include "global.h"
 
-package_repository::package_repository()
+package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
     :m_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"))
 {
     if(!std::filesystem::exists(m_paths.pool())){
         std::filesystem::create_directories(m_paths.pool());
     }
-}
 
-void package_repository::sync()
+    load_from_yaml(repository_name);
+}
+bool package_repository::sync()
 {
-    for (auto& branch : m_syncable_branches){
+    if(!m_lock.try_lock()){
+        return false;
+    }
+    std::thread thread([=](){
+        std::lock_guard<std::mutex> guard(m_lock);
+        for (auto& branch : m_syncable_branches){
 
 #pragma omp parallel for
-        for( std::size_t i = 0; i < m_sources.size(); i++){
+            for( std::size_t i = 0; i < m_sources.size(); i++){
 
-            auto it = m_sources.begin();
-            std::advance(it, i);
+                auto it = m_sources.begin();
+                std::advance(it, i);
 
-            auto& [repo, sources] = *it;
+                auto& [repo, sources] = *it;
 
-                    BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
-                    for( auto& source : sources){
+                        BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
+                        for( auto& source : sources){
+                    download_pkgs(branch, repo, source.get());
+                }
+                BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
+            }
+        }});
+    thread.detach();
+    return true;
+}
+
+bool package_repository::sync(const std::string &repo)
+{
+    if(!m_lock.try_lock()){
+        return false;
+    }
+    if(!m_repos.contains(repo)){
+        throw std::invalid_argument("No such repository");
+    }
+    std::thread thread([=](){
+        std::lock_guard<std::mutex> guard(m_lock);
+        for (auto& branch : m_syncable_branches){
+            auto& sources = m_sources[repo];
+            for( auto& source : sources){
                 download_pkgs(branch, repo, source.get());
             }
-            BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
         }
-    }
+
+    });
+    thread.detach();
+    return true;
 }
 
-void package_repository::sync(const std::string &repo)
-{
-    if(!m_repos.contains(repo)){
-        return;
-    }
-    for (auto& branch : m_syncable_branches){
-        auto& sources = m_sources[repo];
-        for( auto& source : sources){
-            download_pkgs(branch, repo, source.get());
-        }
-    }
-}
-
-void package_repository::snap(const branch_t &source_branch,
+bool package_repository::snap(const branch_t &source_branch,
                               const branch_t &target_branch,
                               const repo_t &repo,
                               const std::vector<std::string> &ignore_pkg_names)
 {
+
+
     if(!m_branches.contains(source_branch)){
-        return;
+        throw std::invalid_argument("No such source branch");
     }
 
     for(auto& file : boost::make_iterator_range(std::filesystem::directory_iterator(m_paths.terminal(target_branch,repo)),{})){
@@ -71,6 +90,8 @@ void package_repository::snap(const branch_t &source_branch,
 
     }
     update_entries(target_branch, repo);
+
+    return true;
 
 }
 
@@ -105,10 +126,18 @@ std::set<package> package_repository::get_pkgs(const branch_t &branch, const rep
     if(m_branches.contains(branch) && m_repos.contains(repo)){
         return {m_table[branch][repo].begin(), m_table[branch][repo].end()};
     } else {
-        return {};
+        throw std::invalid_argument("No such branch or repository");
     }
 
 }
+
+void package_repository::reload(const std::filesystem::__cxx11::path &repository_name)
+{
+    m_paths = repository_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"));
+    load_from_yaml(repository_name);
+}
+
+
 void package_repository::download_pkgs(const branch_t &branch, const repo_t &repo, package_source *source)
 {
     using namespace std::chrono_literals;
@@ -164,33 +193,36 @@ void package_repository::update_entries(const branch_t& br,const repo_t& repo)
     }
 }
 
-package_repository load_from_yaml(const std::filesystem::path &filename)
+void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &filename)
 {
-    package_repository result;
+    m_branches.clear();
+    m_repos.clear();
+
+    m_table.clear();
+
     auto node = YAML::LoadFile(filename);
 
     auto branches = global::settings_manager.get<std::vector<std::string>>("branches");
 
     for(auto branch : branches.value_or(std::vector<std::string>())){
         if(branch=="unstable"){
-            result.add_branch(branch,true);
+            add_branch(branch,true);
         }
-        result.add_branch(branch);
+        add_branch(branch);
     }
 
     for (const auto &repo : node){
 
-        result.add_repo(repo.first.as<std::string>());
+        add_repo(repo.first.as<std::string>());
 
         for (const auto& source : repo.second["sources"]){
             if(source["type"].as<std::string>()=="repository"){
-                result.add_source(repo.first.as<std::string>(),
-                                  std::unique_ptr<package_source>(repo_source_factory().create_from_node(source)));
+                add_source(repo.first.as<std::string>(),
+                           std::unique_ptr<package_source>(repo_source_factory().create_from_node(source)));
             }
         }
     }
-    if(result.repos().size()==0 || result.branches().size()==0){
+    if(m_repos.size()==0 || m_branches.size()==0){
         BOOST_LOG_TRIVIAL(warning) << "No branches or repositories are configured, boxit server will be malfunctioned. Check your settings.";
     }
-    return result;
 }

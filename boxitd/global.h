@@ -18,6 +18,6 @@ namespace global {
 
     inline const std::filesystem::path pool_path = "pool/";
 
-    inline package_repository repository(load_from_yaml("repositories.yml"));
+    inline package_repository repository("repositories.yml");
 
 }

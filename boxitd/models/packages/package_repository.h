@@ -8,15 +8,17 @@
 #include <filesystem>
 #include <types.h>
 #include <utils/repository_paths.h>
+#include <mutex>
+
+
 class package_repository
 {
 public:
-    package_repository();
+    package_repository(const std::filesystem::path& repository_name);
+    bool sync(const repo_t& repo);
+    bool sync();
 
-    void sync(const repo_t& repo);
-    void sync();
-
-    void snap(const branch_t& source_branch,
+    bool snap(const branch_t& source_branch,
               const branch_t& target_branch,
               const repo_t& repo,
               const std::vector<std::string>& ignore_pkg_names);
@@ -36,6 +38,8 @@ public:
     {
         return m_repos;
     }
+
+   void reload(const std::filesystem::path& repository_name);
 
 private:
 
@@ -61,8 +65,12 @@ private:
 
     void download_pkgs(const branch_t& br,const repo_t& repo, package_source*);
     void update_entries(const branch_t& br,const repo_t& repo);
+    void load_from_yaml(const std::filesystem::path& filename);
 
     repository_paths m_paths;
 
+    std::mutex m_lock;
+
+
+
 };
-package_repository load_from_yaml(const std::filesystem::path& filename);

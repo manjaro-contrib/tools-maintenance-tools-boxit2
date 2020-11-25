@@ -17,19 +17,19 @@ bool package_service::sync(const std::string &repo)
 {
 
     if(repo.empty()){
-        global::repository.sync();
+        return global::repository.sync();
     } else {
-        global::repository.sync(repo);
+        return global::repository.sync(repo);
     }
-    return true;
 }
 
 bool package_service::snap(const branch_t &from, const branch_t &to)
 {
+    bool result = true;
     for(const auto& repo:global::repository.repos()){
-        global::repository.snap(from,to,repo,{});
+        result &= global::repository.snap(from,to,repo,{});
     }
-    return true;;
+    return result;
 }
 
 std::set<branch_t> package_service::branches()

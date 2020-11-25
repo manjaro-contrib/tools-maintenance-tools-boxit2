@@ -18,7 +18,7 @@ void setupwatcher(file_watcher& watcher){
 
             global::settings_manager.reload();
 
-            global::repository = load_from_yaml("./repositories.yml");
+            global::repository.reload("./repositories.yml");
         }
     });
 
@@ -26,7 +26,7 @@ void setupwatcher(file_watcher& watcher){
         if(e->mask & IN_MODIFY){
             BOOST_LOG_TRIVIAL(info) << "Reloading repositories...";
 
-            global::repository = load_from_yaml("./repositories.yml");
+            global::repository.reload("./repositories.yml");
         }
     });
 }

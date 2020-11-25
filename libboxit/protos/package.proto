@@ -31,11 +31,11 @@ message PullReply{
 }
 
 message PushReply{
-
+	bool ok = 1;
 }
 
 message SnapshotReply {
-
+	bool ok = 1;
 }
 message SyncReply {
     bool ok = 1;

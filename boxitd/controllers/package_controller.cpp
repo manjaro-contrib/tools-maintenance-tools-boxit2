@@ -7,22 +7,22 @@ PullReply package_controller::pull(const PullRequest &req)
     PullReply reply;
 
     if ( !req.branch().empty() ) {
-    auto map = package_service::pull(req.branch());
+        auto map = package_service::pull(req.branch());
 
 
-    for (auto& [key, value]: map){
-        PackageRepository repo;
+        for (auto& [key, value]: map){
+            PackageRepository repo;
 
 
 
-        for(auto& pkg: value){
-            auto proto_pkg = repo.add_package_list();
-            proto_pkg->set_name(pkg.m_file_name);
+            for(auto& pkg: value){
+                auto proto_pkg = repo.add_package_list();
+                proto_pkg->set_name(pkg.m_file_name);
+            }
+
+
+            (*reply.mutable_package_tree()).insert(google::protobuf::MapPair<std::string, PackageRepository>(key,repo));
         }
-
-
-       (*reply.mutable_package_tree()).insert(google::protobuf::MapPair<std::string, PackageRepository>(key,repo));
-    }
     } else {
 
     }
@@ -42,9 +42,11 @@ SnapshotReply package_controller::snap(const SnapshotRequest &req)
     branch_t source = req.source_branch();
     branch_t target = req.target_branch();
 
-    package_service::snap(source,target);
+    bool result = package_service::snap(source,target);
+    SnapshotReply repl;
+    repl.set_ok(result);
 
-    return {};
+    return repl;
 }
 
 PullBranchesReply package_controller::pull_branches([[maybe_unused]] const PullBranchesRequest &rq)

@@ -17,17 +17,22 @@ std::ofstream fout("config.yml");
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
     {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], utils::sha256(parameters[2]));}},
     {"sync", []([[maybe_unused]] const std::vector<std::string>& parameters){
-            package_management::sync(parameters.size()>1?parameters[1]:"");
+            bool result = package_management::sync(parameters.size()>1?parameters[1]:"");
+            if(result){
+            std::cout<<"Successfully started synchronization\n";
+            }
         }},
     {"snap", []([[maybe_unused]] const std::vector<std::string>& parameters){
-            package_management::snap(parameters[1], parameters[2]);
+            bool result = package_management::snap(parameters[1], parameters[2]);
+            if(result){
+                std::cout<<"Successfully started snapshot from " << parameters[1] << " to " << parameters[2] << "\n";
+            }
         }},
     {"mount", [](const std::vector<std::string>& parameters){
             namespace bp = boost::process;
             boost::process::spawn("./boxit-fuse-app", parameters[1], bp::std_out > bp::null );
+        }},
 
-
-        }}
 };
 
 

@@ -45,6 +45,12 @@ protected:
         return repl;
 
     }
+    template<class TRequest>
+    static void connect(MessageType type,
+                        const TRequest& request,
+                        std::function<void(std::istream&)> callback)
+    {
 
+    }
 
 };

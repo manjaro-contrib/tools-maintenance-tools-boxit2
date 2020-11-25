@@ -8,4 +8,5 @@ public:
     client();
 
     static int send(boost::asio::streambuf& ibuffer, boost::asio::streambuf& obuffer);
+
 };
