@@ -39,6 +39,11 @@ int main()
                 boost::log::keywords::format = "[%TimeStamp%][%Severity%]: %Message%",
                 boost::log::keywords::auto_flush = true
             );
+    boost::log::add_file_log(
+                "journal.log",
+                boost::log::keywords::format = "[%TimeStamp%][%Severity%]: %Message%",
+                boost::log::keywords::auto_flush = true);
+
     try
     {
 
