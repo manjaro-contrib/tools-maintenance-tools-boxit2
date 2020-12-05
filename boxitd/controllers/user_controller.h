@@ -1,7 +1,8 @@
 #pragma once
 #include <protos/user.pb.h>
+#include <controllers/base_controller.h>
 
-class user_controller
+class user_controller: public base_controller
 {
 public:
     user_controller();

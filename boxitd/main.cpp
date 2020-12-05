@@ -6,9 +6,22 @@
 #include "global.h"
 #include <filesystem>
 #include <utils/file_watcher.h>
+#include <utils.h>
+#include <services/user_service.h>
+#include <services/permissions_service.h>
 void initdb(SQLite::Database& db){
     db.exec(
-                "CREATE TABLE IF NOT EXISTS users (name string, password string);");
+                "CREATE TABLE IF NOT EXISTS users (name string PRIMARY KEY, password string);"
+                "CREATE TABLE IF NOT EXISTS permissions (name string PRIMARY KEY REFERENCES users(name), "
+                                                        "permission string);");
+
+    SQLite::Statement st(db, "select count(*) from users");
+    if(st.executeStep()){
+        if(st.getColumn(0).getInt()==0){
+            user_service::add_user("BoxItAdmin", utils::sha256("ILikeCookies"));
+            permissions_service::add_permission("BoxItAdmin", {"*"});
+        }
+    }
 }
 
 void setupwatcher(file_watcher& watcher){
@@ -55,10 +68,6 @@ int main()
 
 
         setupwatcher(global::watcher);
-
-
-
-
 
         boost::asio::io_context io_context;
         server server(io_context);

@@ -40,4 +40,4 @@ target_link_libraries(${PROJECT_NAME}
     ${SECRET_LIBRARIES}
     )
 
-add_subdirectory(boxit-fuse)
+#add_subdirectory(boxit-fuse)

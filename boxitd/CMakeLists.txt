@@ -16,16 +16,20 @@ add_executable(${PROJECT_NAME}
     ./controllers/auth_controller.h
     ./controllers/package_controller.h
     ./controllers/user_controller.h
+    ./controllers/base_controller.h
     ./controllers/router.h
     ./services/auth_service.h
     ./services/package_service.h
     ./services/user_service.h
+    ./services/permissions_service.h
+    ./services/base_service.h
     ./utils/pacman_db_parser.h
     ./utils/settings_manager.h
     ./models/packages/sources/ci_source.h
     ./models/packages/sources/package_source.h
     ./models/packages/sources/repo_source.h
     ./models/packages/package_repository.h
+    ./models/permission.h
     ./utils/file_watcher.h
     ./utils/repository_paths.h
     ./server.h
@@ -34,16 +38,20 @@ add_executable(${PROJECT_NAME}
     ./controllers/auth_controller.cpp
     ./controllers/package_controller.cpp
     ./controllers/user_controller.cpp
+    ./controllers/base_controller.cpp
     ./controllers/router.cpp
     ./services/auth_service.cpp
     ./services/package_service.cpp
     ./services/user_service.cpp
+    ./services/permissions_service.cpp
+    ./services/base_service.cpp
     ./utils/pacman_db_parser.cpp
     ./utils/settings_manager.cpp
     ./models/packages/sources/ci_source.cpp
     ./models/packages/sources/package_source.cpp
     ./models/packages/sources/repo_source.cpp
     ./models/packages/package_repository.cpp
+    ./models/permission.cpp
     ./utils/file_watcher.cpp
     ./utils/repository_paths.cpp
     ./server.cpp

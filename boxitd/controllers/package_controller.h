@@ -1,10 +1,11 @@
 #pragma once
 #include <protos/package.pb.h>
-class package_controller
+#include <controllers/base_controller.h>
+class package_controller: public base_controller
 {
 public:
-    static PullReply pull(const PullRequest&);
-    static SyncReply sync(const SyncRequest&);
-    static PullBranchesReply pull_branches(const PullBranchesRequest&);
-    static SnapshotReply snap(const SnapshotRequest&);
+    PullReply pull(const PullRequest&);
+    SyncReply sync(const SyncRequest&);
+    PullBranchesReply pull_branches(const PullBranchesRequest&);
+    SnapshotReply snap(const SnapshotRequest&);
 };

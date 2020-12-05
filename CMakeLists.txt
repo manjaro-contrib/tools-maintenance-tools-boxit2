@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.5)
 project(BoxIt2)
 
+set(SQLITECPP_INTERNAL_SQLITE OFF)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/thirdparty/SQLiteCpp)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/thirdparty/moor/moor)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/thirdparty/url)
@@ -21,7 +22,7 @@ include_directories(
   ${CMAKE_CURRENT_LIST_DIR}/thirdparty/moor/moor
   ${CMAKE_CURRENT_LIST_DIR}/thirdparty/url/src
 )
-add_definitions(-DBOOST_ASIO_DISABLE_CONCEPTS -fopenmp -fopenmp-version=50)
+add_definitions(-DBOOST_ASIO_DISABLE_CONCEPTS -fopenmp)
 
 add_subdirectory(libboxit)
 add_subdirectory(boxit-cli)

@@ -10,7 +10,6 @@
 #include <boost/process.hpp>
 #include <utils.h>
 #include <unistd.h>
-#include <utils/secret.h>
 
 std::ofstream fout("config.yml");
 
@@ -92,28 +91,6 @@ int main(int argc, char** argv){
 
     fout<<Global::settings;
     fout.flush();
-    std::string password;
-    secret sct = secret::lookup(Global::settings["username"].as<std::string>());
-    if(sct.m_name.empty()){
-        std::string password = getpass((Global::settings["username"].as<std::string>()+" password: ").c_str());
-        sct.m_name = Global::settings["username"].as<std::string>();
-        sct.m_password = password;
-        if(!sct.store()){
-            std::cout<<"Can't store secret in a keychain\n";
-        }
-    } else {
-        password = sct.m_password;
-    }
-
-
-    auto hashed = utils::sha256(password);
-
-    if(authorizer::authorize(Global::settings["username"].as<std::string>(),hashed).empty()){
-        std::cout<<"Username or password is incorrect\n";
-        return 0;
-    }
-
-
 
     if(version==BOXIT_VERSION){
 

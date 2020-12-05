@@ -1,16 +1,25 @@
 #include "package_controller.h"
 #include <services/package_service.h>
 #include <algorithm>
+#include <services/permissions_service.h>
 #include "global.h"
 PullReply package_controller::pull(const PullRequest &req)
 {
+
+
     PullReply reply;
 
     if ( !req.branch().empty() ) {
+        if(!permissions_service::check(user_name(), "packages.pull."+req.branch()+".*")){
+            return reply;
+        }
         auto map = package_service::pull(req.branch());
 
 
         for (auto& [key, value]: map){
+            if(!permissions_service::check(user_name(), "packages.pull."+req.branch()+"."+key)){
+                continue;
+            }
             PackageRepository repo;
 
 
@@ -32,6 +41,10 @@ PullReply package_controller::pull(const PullRequest &req)
 SyncReply package_controller::sync(const SyncRequest &req)
 {
     SyncReply repl;
+
+    if(!permissions_service::check(user_name(), "packages.sync."+req.repo())){
+        return repl;
+    }
     bool result = package_service::sync(req.repo());
     repl.set_ok(result);
     return repl;
@@ -41,9 +54,14 @@ SnapshotReply package_controller::snap(const SnapshotRequest &req)
 {
     branch_t source = req.source_branch();
     branch_t target = req.target_branch();
+    SnapshotReply repl;
+
+    if(!permissions_service::check(user_name(), "packages.snap."+source+"."+target)){
+        repl.set_ok(false);
+        return repl;
+    }
 
     bool result = package_service::snap(source,target);
-    SnapshotReply repl;
     repl.set_ok(result);
 
     return repl;
@@ -54,7 +72,9 @@ PullBranchesReply package_controller::pull_branches([[maybe_unused]] const PullB
     PullBranchesReply reply;
 
     for(auto& br : package_service::branches()){
-
+        if(!permissions_service::check(user_name(), "packages.pull."+br+".*")){
+            return reply;
+        }
         reply.add_branches(br);
 
     }
