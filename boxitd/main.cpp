@@ -9,7 +9,7 @@
 #include <utils.h>
 #include <services/user_service.h>
 #include <services/permissions_service.h>
-void initdb(SQLite::Database& db){
+void setup_db(SQLite::Database& db){
     db.exec(
                 "CREATE TABLE IF NOT EXISTS users (name string PRIMARY KEY, password string);"
                 "CREATE TABLE IF NOT EXISTS permissions (name string PRIMARY KEY REFERENCES users(name), "
@@ -24,7 +24,7 @@ void initdb(SQLite::Database& db){
     }
 }
 
-void setupwatcher(file_watcher& watcher){
+void setup_watcher(file_watcher& watcher){
     watcher.add_watch(std::filesystem::absolute("config.yml"),[](inotify_event* e){
         if(e->mask & IN_MODIFY){
             BOOST_LOG_TRIVIAL(info) << "Reloading config...";
@@ -44,8 +44,7 @@ void setupwatcher(file_watcher& watcher){
     });
 }
 
-int main()
-{
+void setup_logger(){
     boost::log::add_common_attributes();
     boost::log::add_console_log(
                 std::cout,
@@ -57,17 +56,15 @@ int main()
                 boost::log::keywords::format = "[%TimeStamp%][%Severity%]: %Message%",
                 boost::log::keywords::auto_flush = true);
 
+}
+int main()
+{
+
     try
     {
-
-        initdb(global::database);
-
-        global::repository.add_branch("unstable",true);
-        global::repository.add_branch("testing");
-        global::repository.add_branch("stable");
-
-
-        setupwatcher(global::watcher);
+        setup_logger();
+        setup_db(global::database);
+        setup_watcher(global::watcher);
 
         boost::asio::io_context io_context;
         server server(io_context);
