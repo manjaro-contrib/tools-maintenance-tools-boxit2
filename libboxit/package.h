@@ -47,10 +47,4 @@ public:
 
 private:
     std::string m_file_name;
-
-
 };
-inline bool operator<(const package& lh, const package& rh){
-    return package::compare(lh.filename(),rh.filename())==-1;
-}
-
