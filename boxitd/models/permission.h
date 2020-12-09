@@ -2,12 +2,13 @@
 #include <vector>
 #include <string>
 #include <boost/algorithm/string.hpp>
-
+#include <initializer_list>
 
 class permission
 {
 public:
     permission(const std::string& permission_string);
+    permission(const std::initializer_list<std::string>& list);
 
     std::string part(std::size_t index)const{return m_parts[index];};
     std::size_t parts_count()const{return m_parts.size();}

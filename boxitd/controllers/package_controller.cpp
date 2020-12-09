@@ -26,7 +26,7 @@ PullReply package_controller::pull(const PullRequest &req)
 
             for(auto& pkg: value){
                 auto proto_pkg = repo.add_package_list();
-                proto_pkg->set_name(pkg.m_file_name);
+                proto_pkg->set_name(pkg.filename());
             }
 
 

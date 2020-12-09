@@ -147,18 +147,33 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
     auto packages = source->get_avaiable_packages();
 
     for(auto& package : packages){
+
+        //we already have this package in repository; skipping...
+        if(m_table[branch][repo].contains(package)){
+            continue;
+        }
+
         std::this_thread::sleep_for(2s);
 
-        if(!std::filesystem::exists(relative_pool / package.m_file_name)){
-            source->download_to_pool(package.m_file_name, m_paths.pool());
+
+        if(!std::filesystem::exists(relative_pool / package.filename())){
+            source->download_to_pool(package.filename(), m_paths.pool());
         }
 
-        if(!std::filesystem::exists(m_paths.package(branch,repo,package.m_file_name))){
-            std::filesystem::create_symlink(relative_pool / package.m_file_name,
-                                            m_paths.package(branch, repo, package.m_file_name));
+        if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
+            std::filesystem::create_symlink(relative_pool / package.filename(),
+                                            m_paths.package(branch, repo, package.filename()));
         }
+
+        auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
+                               [=](auto& pkg){
+            return pkg.filename()==package.filename();
+        });
+
         m_table[branch][repo].emplace(package);
-        boost::process::spawn(bp::search_path("repo-add"),m_paths.database(branch,repo).string()+".tar.xz", m_paths.package(branch,repo,package.m_file_name).string(),
+
+        boost::process::spawn(bp::search_path("repo-add"),m_paths.database(branch,repo).string()+".tar.xz",
+                              m_paths.package(branch,repo,package.filename()).string(),
                               bp::std_err > bp::null, bp::std_out > bp::null);
     }
 }
@@ -167,6 +182,7 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
 
 void package_repository::update_entries(const branch_t& br,const repo_t& repo)
 {
+
     m_table.emplace(br,repo, std::set<package>());
     if (std::filesystem::exists(m_paths.terminal(br,repo))){
         if(std::filesystem::exists(m_paths.database(br,repo).string()+".tar.xz")){
@@ -207,8 +223,9 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
     for(auto branch : branches.value_or(std::vector<std::string>())){
         if(branch=="unstable"){
             add_branch(branch,true);
+        } else {
+            add_branch(branch);
         }
-        add_branch(branch);
     }
 
     for (const auto &repo : node){

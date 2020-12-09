@@ -11,18 +11,46 @@ struct evr{
 
 };
 
-struct package
+class package
 {
 
+public:
     evr version();
+    std::string filename() const {return m_file_name;};
 
-    std::string m_file_name;
+    package(const std::string& fname):m_file_name(fname){}
 
-    bool operator<(const package& other){
-        return other.m_file_name < m_file_name;
+    static int compare(const std::string& lh, const std::string& rh);
+
+    bool operator<(const package& other)const{
+        return compare(this->m_file_name, other.m_file_name)==-1;
     }
 
+    bool operator>(const package& other)const{
+        return compare(this->m_file_name, other.m_file_name)==1;
+    }
+
+    bool operator==(const package& other)const{
+        return compare(this->m_file_name, other.m_file_name)==0;
+    }
+
+    bool operator<=(const package& other)const{
+        auto ret = compare(this->m_file_name, other.m_file_name);
+
+        return ret==-1 || ret==0;
+    }
+    bool operator>=(const package& other)const {
+        auto ret = compare(this->m_file_name, other.m_file_name);
+
+        return ret==1 || ret==0;
+    }
+
+private:
+    std::string m_file_name;
+
+
 };
-inline bool operator< (const package &left, const package &right){
-    return left.m_file_name < right.m_file_name;
+inline bool operator<(const package& lh, const package& rh){
+    return package::compare(lh.filename(),rh.filename())==-1;
 }
+
