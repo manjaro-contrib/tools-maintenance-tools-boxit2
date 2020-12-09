@@ -45,7 +45,7 @@ int main(int argc, char** argv){
         return 0;
     }
 
-    if(!Global::settings["host"].IsDefined()){
+    if(!global::settings["host"].IsDefined()){
         std::string hostname;
         std::cout<< "Host: ";
         std::cin >> hostname;
@@ -53,24 +53,24 @@ int main(int argc, char** argv){
         std::size_t colonIndex;
         if((colonIndex = hostname.find(":"))!=std::string::npos){
 
-            Global::settings["host"] = hostname.substr(0,colonIndex-1);
-            Global::settings["port"] = hostname.substr(colonIndex+1, hostname.size()-colonIndex);
+            global::settings["host"] = hostname.substr(0,colonIndex-1);
+            global::settings["port"] = hostname.substr(colonIndex+1, hostname.size()-colonIndex);
 
         } else {
 
-            Global::settings["host"] = hostname;
+            global::settings["host"] = hostname;
 
 
 
         }
     }
 
-    if(!Global::settings["port"].IsDefined()){
+    if(!global::settings["port"].IsDefined()){
         std::string port;
         std::cout<< "Port: ";
         std::cin >> port;
 
-        Global::settings["port"] = port;
+        global::settings["port"] = port;
     }
 
     //check for version
@@ -79,17 +79,17 @@ int main(int argc, char** argv){
         return 0;
     }
 
-    if(!Global::settings["username"].IsDefined()){
+    if(!global::settings["username"].IsDefined()){
         std::string username;
 
         std::cout<<"Username: ";
         std::cin>>username;
 
-        Global::settings["username"] = username;
+        global::settings["username"] = username;
 
     }
 
-    fout<<Global::settings;
+    fout<<global::settings;
     fout.flush();
 
     if(version==BOXIT_VERSION){

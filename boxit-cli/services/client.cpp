@@ -14,8 +14,8 @@ int client::send(boost::asio::streambuf &ibuffer, boost::asio::streambuf &obuffe
         boost::asio::ip::tcp::socket socket(ctx);
 
         tcp::resolver resolver(ctx);
-        auto resolved = resolver.resolve(Global::settings["host"].as<std::string>(),
-                std::to_string(Global::settings["port"].as<int>(Global::defaultPort)));
+        auto resolved = resolver.resolve(global::settings["host"].as<std::string>(),
+                std::to_string(global::settings["port"].as<int>(global::defaultPort)));
 
         boost::asio::connect(socket, resolved);
 

@@ -7,13 +7,14 @@
 #include <boost/asio.hpp>
 #include <string>
 #include <utils/secret.h>
+#include <utils.h>
 
 static inline std::string get_password(){
     std::string password;
-    secret sct = secret::lookup(Global::settings["username"].as<std::string>());
+    secret sct = secret::lookup(global::settings["username"].as<std::string>());
     if(sct.m_name.empty()){
-        std::string password = getpass(("["+Global::settings["username"].as<std::string>()+"] password: ").c_str());
-        sct.m_name = Global::settings["username"].as<std::string>();
+        std::string password = getpass(("["+global::settings["username"].as<std::string>()+"] password: ").c_str());
+        sct.m_name = global::settings["username"].as<std::string>();
         sct.m_password = password;
         if(!sct.store()){
             std::cout<<"Can't store secret in a keychain\n";
@@ -56,8 +57,8 @@ protected:
 
         AuthRequest auth_rq;
 
-        auth_rq.set_name(Global::settings["username"].as<std::string>());
-        auth_rq.set_password(get_password());
+        auth_rq.set_name(global::settings["username"].as<std::string>());
+        auth_rq.set_password(utils::sha256(get_password()));
 
         auth_rq.SerializeToOstream(&output);
         req.SerializeToOstream(&output);
