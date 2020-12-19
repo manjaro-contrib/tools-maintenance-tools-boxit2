@@ -220,7 +220,7 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
 
     auto branches = global::settings_manager.get<std::vector<std::string>>("branches");
 
-    for(auto branch : branches.value_or(std::vector<std::string>())){
+    for(const auto &branch : branches.value_or(std::vector<std::string>())){
         if(branch=="unstable"){
             add_branch(branch,true);
         } else {

@@ -35,7 +35,7 @@ file_watcher::file_watcher():
 
 file_watcher::~file_watcher()
 {
-    for(auto el : m_watch_handlers){
+    for(const auto &el : m_watch_handlers){
         inotify_rm_watch( m_inotify_handle_fd, el.first );
     }
     close(m_inotify_handle_fd);

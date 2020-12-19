@@ -8,6 +8,8 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 pkg_check_modules(OPENSSL REQUIRED openssl)
 pkg_check_modules(FUSE REQUIRED fuse3)
+pkg_check_modules(SECRET REQUIRED libsecret-1 gio-2.0)
+
 add_definitions(-D_FILE_OFFSET_BITS=64)
 
 add_executable(${PROJECT_NAME}
@@ -17,9 +19,19 @@ add_executable(${PROJECT_NAME}
     ../services/client.h
     ../services/service_base.cpp
     ../services/service_base.h
+    node.cpp
+    node.h
+    boxitfs_fuse_operations.cpp
+    boxitfs_fuse_operations.h
+    boxitfs.cpp
+    boxitfs.h
+    fs_tree.cpp
+    fs_tree.h
     main.cpp
+    global.h
     )
 
+target_include_directories(${PROJECT_NAME} PRIVATE ${SECRET_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME}
     libboxit
     ${FUSE_LIBRARIES}
@@ -27,4 +39,5 @@ target_link_libraries(${PROJECT_NAME}
     ${Threads_LIBRARIES}
     ${OPENSSL_LIBRARIES}
     ${YAML_CPP_LIBRARIES}
+    ${SECRET_LIBRARIES}
     )
