@@ -19,7 +19,7 @@ private:
     struct node
     {
         std::string m_name;
-        node_data m_data;
+//        node_data m_data;
 
         std::vector<std::unique_ptr<node>> m_children;
     };
