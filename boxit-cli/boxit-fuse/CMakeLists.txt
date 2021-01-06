@@ -10,17 +10,18 @@ pkg_check_modules(OPENSSL REQUIRED openssl)
 pkg_check_modules(FUSE REQUIRED fuse3)
 pkg_check_modules(SECRET REQUIRED libsecret-1 gio-2.0)
 
-add_definitions(-D_FILE_OFFSET_BITS=64)
+add_definitions(-D_FILE_OFFSET_BITS=64 -DFUSE_USE_VERSION=30)
 
 add_executable(${PROJECT_NAME}
+    ../utils/secret.cpp
+    ../utils/secret.h
     ../services/package_management.cpp
     ../services/package_management.h
     ../services/client.cpp
     ../services/client.h
     ../services/service_base.cpp
     ../services/service_base.h
-    node.cpp
-    node.h
+    node_data.h
     boxitfs_fuse_operations.cpp
     boxitfs_fuse_operations.h
     boxitfs.cpp
