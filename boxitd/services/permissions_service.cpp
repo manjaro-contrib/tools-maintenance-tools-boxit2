@@ -25,7 +25,7 @@ void permissions_service::add_permission(const std::string &name, const permissi
         SQLite::Transaction transaction(global::database);
 
         SQLite::Statement query(global::database, "INSERT INTO permissions (name,permission)"
-                                                  "VALUES ?,?");
+                                                  "VALUES (?,?)");
 
         query.bind(1, name);
         query.bind(2, perm.string());
