@@ -96,7 +96,7 @@ void repo_source::download_to_pool(const std::string &package_name, const std::f
     std::ofstream package_file_stream;
     package_file_stream.open (pool / package_name, std::ios::out | std::ios::binary);
 
-    BOOST_LOG_TRIVIAL(info) <<"Downloading "<<m_ep.target+package_name<<"... ";
+    BOOST_LOG_TRIVIAL(info) <<"Downloading "<<m_ep.target+"/"+package_name<<"... ";
 
 
     while(!res.is_done()){
