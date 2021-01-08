@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.5)
  
 project(boxit-cli)
 
-find_package(Boost 1.72.0 COMPONENTS date_time filesystem system thread program_options)
+find_package(Boost 1.66.0 COMPONENTS date_time filesystem system thread program_options)
 find_package(PkgConfig REQUIRED)
 
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)

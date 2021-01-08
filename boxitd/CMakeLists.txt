@@ -2,16 +2,16 @@ cmake_minimum_required(VERSION 3.5)
 project(boxitd LANGUAGES CXX)
 
 
-find_package(Boost 1.72.0 REQUIRED COMPONENTS date_time filesystem system thread log log_setup)
+find_package(Boost 1.66.0 REQUIRED COMPONENTS date_time filesystem system thread log log_setup)
 find_package(OpenSSL REQUIRED)
-find_package(SQLite3 REQUIRED)
+#find_package(SQLite3 REQUIRED)
 find_package(LibArchive REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
+pkg_check_modules(SQLite3 REQUIRED sqlite3)
 
-
+set(CMAKE_CXX_FLAGS "-Wall -Wextra -fPIC -fopenmp  -DBOOST_LOG_DYN_LINK")
 set(SQLITECPP_INTERNAL_SQLITE OFF)
-
 
 find_package(OpenMP REQUIRED)
 
