@@ -30,13 +30,13 @@ namespace net = boost::asio;
 namespace ssl = net::ssl;
 using tcp = net::ip::tcp;
 
-repo_source::repo_source(const std::string& name, const repo_source::endpoint &ep):m_ep(ep),m_name(name),m_ctx(ssl::context::tlsv13_client)
+repo_source::repo_source(const std::string& name, const repo_source::endpoint &ep):m_ep(ep),m_name(name),m_ctx(ssl::context::tlsv12_client)
 {
     m_ctx.set_default_verify_paths();
     m_ctx.set_verify_mode(ssl::verify_peer);
 }
 
-repo_source::repo_source():m_ctx(ssl::context::tlsv13_client)
+repo_source::repo_source():m_ctx(ssl::context::tlsv12_client)
 {
     m_ctx.set_default_verify_paths();
     m_ctx.set_verify_mode(ssl::verify_peer);
