@@ -166,7 +166,7 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
         }
 
         auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
-                               [=](auto& pkg){
+                                  [=](auto& pkg){
             return pkg.filename()==package.filename();
         });
 
@@ -216,28 +216,32 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
 
     m_table.clear();
 
-    auto node = YAML::LoadFile(filename);
+    try{
+        auto node = YAML::LoadFile(filename);
 
-    auto branches = global::settings_manager.get<std::vector<std::string>>("branches");
+        auto branches = global::settings_manager.get<std::vector<std::string>>("branches");
 
-    for(const auto &branch : branches.value_or(std::vector<std::string>())){
-        if(branch=="unstable"){
-            add_branch(branch,true);
-        } else {
-            add_branch(branch);
-        }
-    }
-
-    for (const auto &repo : node){
-
-        add_repo(repo.first.as<std::string>());
-
-        for (const auto& source : repo.second["sources"]){
-            if(source["type"].as<std::string>()=="repository"){
-                add_source(repo.first.as<std::string>(),
-                           std::unique_ptr<package_source>(repo_source_factory().create_from_node(source)));
+        for(const auto &branch : branches.value_or(std::vector<std::string>())){
+            if(branch=="unstable"){
+                add_branch(branch,true);
+            } else {
+                add_branch(branch);
             }
         }
+
+        for (const auto &repo : node){
+
+            add_repo(repo.first.as<std::string>());
+
+            for (const auto& source : repo.second["sources"]){
+                if(source["type"].as<std::string>()=="repository"){
+                    add_source(repo.first.as<std::string>(),
+                               std::unique_ptr<package_source>(repo_source_factory().create_from_node(source)));
+                }
+            }
+        }
+    } catch (YAML::BadFile& exception){
+
     }
     if(m_repos.size()==0 || m_branches.size()==0){
         BOOST_LOG_TRIVIAL(warning) << "No branches or repositories are configured, boxit server will be malfunctioned. Check your settings.";
