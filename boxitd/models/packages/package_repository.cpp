@@ -23,7 +23,7 @@ bool package_repository::sync()
         return false;
     }
     std::thread thread([=](){
-        std::lock_guard<std::mutex> guard(m_lock);
+//        std::lock_guard<std::mutex> guard(m_lock);
         for (auto& branch : m_syncable_branches){
 
 #pragma omp parallel for

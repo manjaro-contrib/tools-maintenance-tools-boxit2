@@ -139,7 +139,7 @@ std::vector<package> repo_source::get_avaiable_packages()
     http::request<http::string_body> req
     {
         http::verb::get,
-                m_ep.target+m_name+".db",
+                m_ep.target + "/" + m_name+".db",
                 10
     };
     req.set(http::field::host, m_ep.host);
@@ -152,6 +152,7 @@ std::vector<package> repo_source::get_avaiable_packages()
     http::response<http::vector_body<uint8_t>> res;
 
     http::read(stream, buffer, res);
+    BOOST_LOG_TRIVIAL(info) << "Getting database file " << (m_ep.target + "/" + m_name+".db") << "...";
 
     beast::error_code ec;
     stream.shutdown(ec);
