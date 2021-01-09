@@ -146,6 +146,8 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
     auto relative_pool = std::filesystem::relative(m_paths.pool(), m_paths.terminal(branch,repo));
     auto packages = source->get_avaiable_packages();
 
+    BOOST_LOG_TRIVIAL(info) << "Source has " << packages.size() << " packages";
+
     for(auto& package : packages){
 
         //we already have this package in repository; skipping...

@@ -7,7 +7,6 @@
 #include <boost/asio.hpp>
 #include <boost/beast/ssl.hpp>
 
-
 class repo_source: public package_source
 {
 public:
@@ -15,6 +14,7 @@ public:
         std::string host;
         int port;
         std::string target;
+        std::string string(){return host+":"+std::to_string(port)+"/"+target;}
     };
 
     repo_source(const std::string& name, const endpoint& ep);
@@ -30,6 +30,7 @@ private:
     struct endpoint m_ep;
     std::string m_name;
     boost::asio::ssl::context m_ctx;
+    void download(const std::string& req_path, const std::filesystem::path& path);
 
     // package_source interface
 public:

@@ -62,8 +62,7 @@ void repo_source::set_endpoint(const endpoint &ep)
     m_ep = ep;
 }
 
-void repo_source::download_to_pool(const std::string &package_name, const std::filesystem::path &pool)
-{
+void repo_source::download(const std::string &req_path, const std::filesystem::path& path){
     net::io_context ioc;
 
     tcp::resolver resolver(ioc);
@@ -79,7 +78,7 @@ void repo_source::download_to_pool(const std::string &package_name, const std::f
     http::request<http::string_body> req
     {
         http::verb::get,
-                m_ep.target+package_name,
+                req_path,
                 10
     };
     req.set(http::field::host, m_ep.host);
@@ -89,32 +88,34 @@ void repo_source::download_to_pool(const std::string &package_name, const std::f
 
     beast::flat_buffer buffer;
 
-    http::response_parser<http::vector_body<char>> res;
+    http::response_parser<http::file_body> res;
 
     res.body_limit(std::numeric_limits<uint64_t>::max());
-
-    std::ofstream package_file_stream;
-    package_file_stream.open (pool / package_name, std::ios::out | std::ios::binary);
-
-    BOOST_LOG_TRIVIAL(info) <<"Downloading "<<m_ep.target+"/"+package_name<<"... ";
-
-
-    while(!res.is_done()){
-
-
-        http::read_some(stream, buffer, res);
-    }
-    BOOST_LOG_TRIVIAL(info) <<"Downloaded "<<m_ep.target+package_name;
     beast::error_code ec;
+    res.get().body().open(path.c_str(),beast::file_mode::write,ec);
+
+    BOOST_LOG_TRIVIAL(info) <<"Downloading "<<req_path<<"... ";
+
+
+    http::read(stream, buffer, res);
+
+    BOOST_LOG_TRIVIAL(info) <<"Downloaded "<<req_path << " as " << path;
     stream.shutdown(ec);
 
     if(ec && ec != beast::errc::not_connected)
         throw beast::system_error{ec};
 
-    package_file_stream.write(res.get().body().data(),res.get().body().size());
+    res.get().body().close();
+}
 
-    package_file_stream.flush();
-    package_file_stream.close();
+void repo_source::download_to_pool(const std::string &package_name, const std::filesystem::path &pool)
+{
+    BOOST_LOG_TRIVIAL(info) << "Getting package " << package_name << " from repository " << m_ep.string();
+    download(m_ep.target+"/"+package_name,pool/package_name);
+
+    BOOST_LOG_TRIVIAL(info) << "Trying to get .sig file " << (package_name + ".sig") << " from repository " << m_ep.string();
+
+    download(m_ep.target+"/"+package_name+".sig", pool/(package_name+".sig"));
 }
 
 std::vector<package> repo_source::get_avaiable_packages()
