@@ -7,6 +7,8 @@
 #include <archive_reader.hpp>
 #include <utils/pacman_db_parser.h>
 #include "global.h"
+#include <utils/mail/boxit_message.h>
+#include <mailio/smtp.hpp>
 
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
     :m_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"))
@@ -23,7 +25,7 @@ bool package_repository::sync()
         return false;
     }
     std::thread thread([=](){
-//        std::lock_guard<std::mutex> guard(m_lock);
+        //        std::lock_guard<std::mutex> guard(m_lock);
         for (auto& branch : m_syncable_branches){
 
 #pragma omp parallel for
@@ -32,13 +34,37 @@ bool package_repository::sync()
                 auto it = m_sources.begin();
                 std::advance(it, i);
 
-                auto& [repo, sources] = *it;
+                auto& repo = it->first;
+                auto& sources = it->second;
 
-                        BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
-                        for( auto& source : sources){
+                std::vector<boxit_message> msgs;
+
+                BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
+
+                for( auto& source : sources){
                     download_pkgs(branch, repo, source.get());
+
+
+                    boxit_message msg;
+                    msg.branch("unstable");
+                    msg.repository("core");
+                    msg.arch(package_arch::x86_64);
+                    msg.user("BoxItAdmin");
+
+                    msgs.emplace_back(msg);
+
+
                 }
                 BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
+
+                using namespace std::chrono_literals;
+
+                mailio::smtp smtp("localhost", 25);
+                smtp.authenticate("","",mailio::smtp::auth_method_t::NONE);
+                for(const auto& msg : msgs){
+                    std::this_thread::sleep_for(2s);
+                    smtp.submit(msg);
+                }
             }
         }});
     thread.detach();

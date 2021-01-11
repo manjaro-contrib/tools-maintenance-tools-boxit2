@@ -23,11 +23,13 @@ if (NOT DEFINED NO_SERVER)
     add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/SQLiteCpp)
     add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/moor/moor)
     add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/url)
+    add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/mailio)
 
     include_directories(
       ${CMAKE_SOURCE_DIR}/thirdparty/SQLiteCpp/include
       ${CMAKE_SOURCE_DIR}/thirdparty/moor/moor
       ${CMAKE_SOURCE_DIR}/thirdparty/url/src
+      ${CMAKE_SOURCE_DIR}/thirdparty/mailio/include
     )
 
     add_subdirectory(boxitd)

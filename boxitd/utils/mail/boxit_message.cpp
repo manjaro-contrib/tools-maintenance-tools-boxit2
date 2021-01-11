@@ -1,0 +1,58 @@
+#include "boxit_message.h"
+#include <fmt/format.h>
+#include <mailio/quoted_printable.hpp>
+auto constexpr content_header_template = "### BoxIt2 Memo ### \r\n"
+                                         "User {} commited following changes: \r\n"
+                                         "- {} {} {}:  {} new and {} removed package(s)";
+boxit_message::boxit_message()
+{
+
+}
+
+void boxit_message::repository(const repo_t &repo)
+{
+    m_repo = repo;
+}
+
+void boxit_message::branch(const branch_t &branch)
+{
+    m_branch = branch;
+}
+
+void boxit_message::user(const std::string &user)
+{
+    m_user = user;
+}
+
+void boxit_message::arch(package_arch arch)
+{
+    m_arch = arch;
+}
+
+void boxit_message::new_packages(std::initializer_list<package> &pkgs)
+{
+    std::copy(pkgs.begin(), pkgs.end(), std::inserter(m_new_packages, m_new_packages.begin()));
+}
+
+void boxit_message::removed_packages(std::initializer_list<package> &pkgs)
+{
+    std::copy(pkgs.begin(), pkgs.end(), std::inserter(m_removed_packages, m_removed_packages.begin()));
+}
+
+mailio::message boxit_message::construct() const
+{
+    using namespace mailio;
+    message msg;
+    msg.from(mail_address("BoxIt2", "boxit@manjaro.org"));
+    msg.add_recipient(mail_address("Manjaro Packages", "agrinev98@gmail.com"));
+    msg.subject(fmt::format("[manjaro-packages] [BoxIt2] Memo {}", m_arch==package_arch::x86_64?"x86_64":"arm"));
+    auto content = fmt::format(content_header_template,
+                               m_user, m_repo, m_branch, m_arch==package_arch::x86_64?"x86_64":"arm", m_new_packages.size(), m_removed_packages.size());
+
+    msg.content_transfer_encoding(mime::content_transfer_encoding_t::QUOTED_PRINTABLE);
+
+    msg.content(content);
+
+
+    return msg;
+}

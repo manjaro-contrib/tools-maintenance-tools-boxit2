@@ -5,6 +5,7 @@ project(boxitd LANGUAGES CXX)
 find_package(Boost 1.66.0 REQUIRED COMPONENTS date_time filesystem system thread log log_setup)
 find_package(OpenSSL REQUIRED)
 #find_package(SQLite3 REQUIRED)
+find_package(fmt REQUIRED)
 find_package(LibArchive REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
@@ -36,6 +37,7 @@ add_executable(${PROJECT_NAME}
     ./models/permission.h
     ./utils/file_watcher.h
     ./utils/repository_paths.h
+    ./utils/mail/boxit_message.h
     ./server.h
     ./global.cpp
     ./main.cpp
@@ -58,6 +60,7 @@ add_executable(${PROJECT_NAME}
     ./models/permission.cpp
     ./utils/file_watcher.cpp
     ./utils/repository_paths.cpp
+    ./utils/mail/boxit_message.cpp
     ./server.cpp
     ../thirdparty/url/src/Url.cc
 )
@@ -72,7 +75,9 @@ target_link_libraries(${PROJECT_NAME}
     ${Threads_LIBRARIES}
     ${SQLite3_LIBRARIES}
     ${LibArchive_LIBRARIES}
+    fmt::fmt
     OpenMP::OpenMP_CXX
     SQLiteCpp
     moor
+    mailio
     )

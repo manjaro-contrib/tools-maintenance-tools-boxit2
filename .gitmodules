@@ -7,3 +7,6 @@
 [submodule "thirdparty/url"]
 	path = thirdparty/url
 	url = https://github.com/homer6/url
+[submodule "thirdparty/mailio"]
+	path = thirdparty/mailio
+	url = https://github.com/karastojko/mailio.git
