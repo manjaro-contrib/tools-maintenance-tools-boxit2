@@ -30,7 +30,7 @@ void permissions_service::add_permission(const std::string &name, const permissi
         query.bind(1, name);
         query.bind(2, perm.string());
 
-
+        query.exec();
         transaction.commit();
 
     } catch(SQLite::Exception e){
@@ -52,7 +52,7 @@ void permissions_service::remove_permission(const std::string &name, const permi
         query.bind(2, perm.string());
         query.bind(3, perm.string());
 
-
+        query.exec();
         transaction.commit();
 
     } catch(SQLite::Exception e){
