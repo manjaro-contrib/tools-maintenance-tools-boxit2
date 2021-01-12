@@ -192,6 +192,10 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
             std::filesystem::create_symlink(relative_pool / package.filename(),
                                             m_paths.package(branch, repo, package.filename()));
         }
+        if(!std::filesystem::exists(m_paths.signature(branch,repo,package.filename()))){
+            std::filesystem::create_symlink(relative_pool / (package.filename()+".sig"),
+                                            m_paths.signature(branch, repo, package.filename()));
+        }
 
         auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
                                   [=](auto& pkg){

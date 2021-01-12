@@ -6,27 +6,32 @@ repository_paths::repository_paths(const std::filesystem::path &root)
 
 }
 
-std::filesystem::path repository_paths::pool()
+std::filesystem::path repository_paths::pool() const
 {
     return m_root_path / global::pool_path;
 }
 
-std::filesystem::path repository_paths::terminal(const branch_t &branch, const repo_t &repository)
+std::filesystem::path repository_paths::terminal(const branch_t &branch, const repo_t &repository) const
 {
     return m_root_path / branch / repository;
 }
 
-std::filesystem::path repository_paths::pool_package(const std::string &package_name)
+std::filesystem::path repository_paths::pool_package(const std::string &package_name) const
 {
     return pool() / package_name;
 }
 
-std::filesystem::path repository_paths::package(const branch_t &branch, const repo_t &repository, const std::string &package_name)
+std::filesystem::path repository_paths::package(const branch_t &branch, const repo_t &repository, const std::string &package_name) const
 {
     return terminal(branch, repository) / package_name;
 }
 
-std::filesystem::path repository_paths::database(const branch_t &branch, const repo_t &repository)
+std::filesystem::path repository_paths::database(const branch_t &branch, const repo_t &repository) const
 {
     return terminal(branch,repository) / (repository + ".db");
+}
+
+std::filesystem::path repository_paths::signature(const branch_t &branch, const repo_t &repository, const std::string &package_name) const
+{
+    return terminal(branch, repository) / (package_name+".sig");
 }
