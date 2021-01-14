@@ -11,6 +11,7 @@
 #include <mailio/smtp.hpp>
 #include <fmt/format.h>
 
+
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
     :m_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"))
 {
@@ -40,7 +41,7 @@ bool package_repository::sync(const user &usr)
                 BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
 
                 for( auto& source : sources){
-                    download_pkgs(branch, repo, source.get());
+                   auto summary = download_pkgs(branch, repo, source.get());
 
 
                     boxit_message msg;
@@ -48,6 +49,9 @@ bool package_repository::sync(const user &usr)
                     msg.repository(repo);
                     msg.arch(package_arch::x86_64); ///TODO: architecture support
                     msg.user(usr.name);
+
+                    msg.new_packages(summary.added);
+                    msg.removed_packages(summary.removed);
 
 
                     msgs.emplace_back(msg);
@@ -163,8 +167,11 @@ void package_repository::reload(const std::filesystem::__cxx11::path &repository
 }
 
 
-void package_repository::download_pkgs(const branch_t &branch, const repo_t &repo, package_source *source)
+package_repository::summary package_repository::download_pkgs(const branch_t &branch, const repo_t &repo, package_source *source)
 {
+
+    summary result;
+
     using namespace std::chrono_literals;
     namespace bp = boost::process;
 
@@ -194,10 +201,12 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
 
         if(found!=m_table[branch][repo].end()){
 
-            BOOST_LOG_TRIVIAL(info) << fmt::format("Changing {} version ({} over {})", package.filename(), package.version().string(), found->version().string());
+            BOOST_LOG_TRIVIAL(info) << fmt::format("Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
 
             std::filesystem::remove(m_paths.package(branch, repo, found->filename()));
             std::filesystem::remove(relative_pool / found->filename());
+
+            result.removed.emplace_back(*found);
         }
 
 
@@ -212,6 +221,7 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
         }
 
 
+        result.added.emplace_back(package);
 
         m_table[branch][repo].emplace(package);
 
@@ -219,6 +229,7 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
                               m_paths.package(branch,repo,package.filename()).string(),
                               bp::std_err > bp::null, bp::std_out > bp::null);
     }
+    return result;
 }
 
 

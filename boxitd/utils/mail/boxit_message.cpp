@@ -30,16 +30,6 @@ void boxit_message::arch(package_arch arch)
     m_arch = arch;
 }
 
-void boxit_message::new_packages(std::initializer_list<package> &pkgs)
-{
-    std::copy(pkgs.begin(), pkgs.end(), std::inserter(m_new_packages, m_new_packages.begin()));
-}
-
-void boxit_message::removed_packages(std::initializer_list<package> &pkgs)
-{
-    std::copy(pkgs.begin(), pkgs.end(), std::inserter(m_removed_packages, m_removed_packages.begin()));
-}
-
 mailio::message boxit_message::construct() const
 {
     using namespace mailio;
@@ -53,6 +43,24 @@ mailio::message boxit_message::construct() const
     msg.content_transfer_encoding(mime::content_transfer_encoding_t::QUOTED_PRINTABLE);
 
     msg.content(content);
+
+    std::stringstream added,
+            removed;
+
+
+    added << "[New Packages]\n";
+    for(const auto& new_pkg : m_new_packages){
+        added << new_pkg.filename() << "\n";
+    }
+    removed << "[Removed Packages]\n";
+    for(const auto& removed_pkg : m_removed_packages){
+        removed << removed_pkg.filename() << "\n";
+    }
+
+    msg.attach({
+                   {added, "added", {mime::media_type_t::TEXT, "plain"}},
+                   {removed, "removed", {message::media_type_t::TEXT,"plain"}}
+               });
 
 
     return msg;

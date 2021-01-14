@@ -13,8 +13,16 @@ public:
     void user(const std::string& user);
     void arch(package_arch arch);
 
-    void new_packages(std::initializer_list<package>&);
-    void removed_packages(std::initializer_list<package>&);
+    template<class TIterable>
+    void new_packages(const TIterable& pkgs)
+    {
+        std::copy(pkgs.begin(), pkgs.end(), std::inserter(m_new_packages, m_new_packages.begin()));
+    }
+    template<class TIterable>
+    void removed_packages(const TIterable& pkgs)
+    {
+        std::copy(pkgs.begin(), pkgs.end(), std::inserter(m_removed_packages, m_removed_packages.begin()));
+    }
 
     operator mailio::message() const{
         return construct();
