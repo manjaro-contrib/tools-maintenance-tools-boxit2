@@ -9,6 +9,7 @@
 #include "global.h"
 #include <utils/mail/boxit_message.h>
 #include <mailio/smtp.hpp>
+#include <fmt/format.h>
 
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
     :m_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"))
@@ -188,6 +189,21 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
             source->download_to_pool(package.filename(), m_paths.pool());
         }
 
+        auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
+                                  [=](auto& pkg){
+            return pkg.name()==package.name();
+        });
+
+        if(found!=m_table[branch][repo].end()){
+
+            BOOST_LOG_TRIVIAL(info) << fmt::format("Changing {} version ({} over {})", package.filename(), package.version().string(), found->version().string());
+
+            std::filesystem::remove(m_paths.package(branch, repo, found->filename()));
+            std::filesystem::remove(relative_pool / found->filename());
+        }
+
+
+
         if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
             std::filesystem::create_symlink(relative_pool / package.filename(),
                                             m_paths.package(branch, repo, package.filename()));
@@ -197,10 +213,7 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
                                             m_paths.signature(branch, repo, package.filename()));
         }
 
-        auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
-                                  [=](auto& pkg){
-            return pkg.filename()==package.filename();
-        });
+
 
         m_table[branch][repo].emplace(package);
 

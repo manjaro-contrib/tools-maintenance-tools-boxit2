@@ -8,15 +8,16 @@ struct evr{
     std::string version;
     std::string release;
 
-
+    std::string string() const;
 };
 
 class package
 {
 
 public:
-    evr version();
-    std::string filename() const {return m_file_name;};
+    evr version() const;
+    std::string filename() const {return m_file_name;}
+    std::string name() const;
 
     package(const std::string& fname):m_file_name(fname){}
 

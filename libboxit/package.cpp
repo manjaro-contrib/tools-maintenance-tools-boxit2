@@ -1,6 +1,7 @@
 #include "package.h"
 #include <algorithm>
 #include <cstring>
+#include <fmt/format.h>
 
 evr evr::parse(const std::string& evr_string)
 {
@@ -27,13 +28,27 @@ evr evr::parse(const std::string& evr_string)
     return result;
 }
 
+std::string evr::string() const
+{
+    return fmt::format("{}:{}-{}", epoch, version, release);
+}
 
-evr package::version(){
+
+evr package::version() const{
     auto last_dash = m_file_name.find_last_of("-");
     auto pre_last_dash = m_file_name.find_last_of("-", last_dash-1);
     auto pre_pre_last_dash = m_file_name.find_last_of("-", pre_last_dash-1);
 
     return evr::parse(m_file_name.substr(pre_pre_last_dash+1, last_dash-pre_pre_last_dash-1));
+}
+
+std::string package::name() const
+{
+    auto last_dash = m_file_name.find_last_of("-");
+    auto pre_last_dash = m_file_name.find_last_of("-", last_dash-1);
+    auto pre_pre_last_dash = m_file_name.find_last_of("-", pre_last_dash-1);
+
+    return m_file_name.substr(0, pre_pre_last_dash);
 }
 
 //naive rewrite of original rpmvercmp from alpm
