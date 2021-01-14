@@ -20,13 +20,10 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
 
     load_from_yaml(repository_name);
 }
-bool package_repository::sync()
+bool package_repository::sync(const user &usr)
 {
-    if(!m_lock.try_lock()){
-        return false;
-    }
     std::thread thread([=](){
-        //        std::lock_guard<std::mutex> guard(m_lock);
+        std::lock_guard<std::mutex> guard(m_lock);
         for (auto& branch : m_syncable_branches){
 
 #pragma omp parallel for
@@ -47,10 +44,11 @@ bool package_repository::sync()
 
 
                     boxit_message msg;
-                    msg.branch("unstable");
-                    msg.repository("core");
-                    msg.arch(package_arch::x86_64);
-                    msg.user("BoxItAdmin");
+                    msg.branch(branch);
+                    msg.repository(repo);
+                    msg.arch(package_arch::x86_64); ///TODO: architecture support
+                    msg.user(usr.name);
+
 
                     msgs.emplace_back(msg);
 
@@ -74,9 +72,6 @@ bool package_repository::sync()
 
 bool package_repository::sync(const std::string &repo)
 {
-    if(!m_lock.try_lock()){
-        return false;
-    }
     if(!m_repos.contains(repo)){
         throw std::invalid_argument("No such repository");
     }
@@ -160,6 +155,9 @@ std::set<package> package_repository::get_pkgs(const branch_t &branch, const rep
 
 void package_repository::reload(const std::filesystem::__cxx11::path &repository_name)
 {
+
+    std::lock_guard<std::mutex> guard(m_lock);
+
     m_paths = repository_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"));
     load_from_yaml(repository_name);
 }
@@ -173,7 +171,7 @@ void package_repository::download_pkgs(const branch_t &branch, const repo_t &rep
     auto relative_pool = std::filesystem::relative(m_paths.pool(), m_paths.terminal(branch,repo));
     auto packages = source->get_avaiable_packages();
 
-    BOOST_LOG_TRIVIAL(info) << "Source has " << packages.size() << " packages";
+    BOOST_LOG_TRIVIAL(info) << "[" << repo <<"]"<<" Source has " << packages.size() << " packages";
 
     for(auto& package : packages){
 
@@ -289,6 +287,6 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
 
     }
     if(m_repos.size()==0 || m_branches.size()==0){
-        BOOST_LOG_TRIVIAL(warning) << "No branches or repositories are configured, boxit server will be malfunctioned. Check your settings.";
+        BOOST_LOG_TRIVIAL(warning) << "No branches or repositories are configured, BoxIt2 server will be malfunctioned. Check your settings.";
     }
 }
