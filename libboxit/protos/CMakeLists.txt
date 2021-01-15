@@ -8,7 +8,8 @@ include_directories(${CMAKE_CURRENT_BINARY_DIR})
 set(PROTOS
     auth.proto
     user.proto
-    package.proto)
+    package.proto
+    filesystem.proto)
 
 protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS ${PROTOS})
 

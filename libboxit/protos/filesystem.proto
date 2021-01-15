@@ -1,0 +1,19 @@
+syntax = 'proto3';
+
+enum Operations {
+    ReadDir = 0;
+    Read = 1;
+}
+
+message Data {
+    int64 size = 1;
+    bytes data = 2;
+}
+
+message Stat {
+    int32 mode = 1;
+}
+
+message Dirs {
+    repeated string directories = 1;
+}
