@@ -8,6 +8,6 @@ public:
 
     void start();
 private:
-    boost::asio::ip::tcp::acceptor acceptor_;
-    boost::asio::thread_pool pool_;
+    boost::asio::ip::tcp::acceptor m_acceptor;
+    boost::asio::thread_pool m_pool;
 };

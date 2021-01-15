@@ -8,7 +8,7 @@
 #include <utils.h>
 
 server::server(boost::asio::io_context& context, int port):
-   acceptor_(context, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), port)),pool_(20)
+   m_acceptor(context, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), port)),m_pool(20)
 {
 
 }
@@ -17,13 +17,13 @@ void server::start()
 {
     BOOST_LOG_TRIVIAL(info) << "\n" << utils::box;
 
-    BOOST_LOG_TRIVIAL(info) << "Started BoxIt2 server at " << acceptor_.local_endpoint();
+    BOOST_LOG_TRIVIAL(info) << "Started BoxIt2 server at " << m_acceptor.local_endpoint();
 
     while(true){
 
-        auto socket = std::make_unique<boost::asio::ip::tcp::socket>(acceptor_.accept());
+        auto socket = std::make_unique<boost::asio::ip::tcp::socket>(m_acceptor.accept());
         BOOST_LOG_TRIVIAL(info) << "Incoming connection from: "<<socket->remote_endpoint();
-        boost::asio::post(pool_, [socket{std::move(socket)}](){
+        boost::asio::post(m_pool, [socket{std::move(socket)}](){
 
 
 
