@@ -1,0 +1,17 @@
+#pragma once
+#include <types.h>
+#include <vector>
+#include <set>
+#include <package.h>
+
+class fs_service
+{
+public:
+    fs_service();
+
+    static std::set<branch_t> get_branches();
+    static std::set<repo_t> get_repos(const branch_t& branch);
+    static bool write(const package& pkg, const std::istream& data);
+    static std::ostream read(const package& pkg);
+
+};

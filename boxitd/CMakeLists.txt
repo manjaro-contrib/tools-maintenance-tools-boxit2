@@ -23,11 +23,13 @@ add_executable(${PROJECT_NAME}
     ./controllers/user_controller.h
     ./controllers/base_controller.h
     ./controllers/router.h
+    ./controllers/fs_controller.h
     ./services/auth_service.h
     ./services/package_service.h
     ./services/user_service.h
     ./services/permissions_service.h
     ./services/base_service.h
+    ./services/fs_service.h
     ./utils/pacman_db_parser.h
     ./utils/settings_manager.h
     ./models/packages/sources/ci_source.h
@@ -46,11 +48,13 @@ add_executable(${PROJECT_NAME}
     ./controllers/user_controller.cpp
     ./controllers/base_controller.cpp
     ./controllers/router.cpp
+    ./controllers/fs_controller.cpp
     ./services/auth_service.cpp
     ./services/package_service.cpp
     ./services/user_service.cpp
     ./services/permissions_service.cpp
     ./services/base_service.cpp
+    ./services/fs_service.cpp
     ./utils/pacman_db_parser.cpp
     ./utils/settings_manager.cpp
     ./models/packages/sources/ci_source.cpp

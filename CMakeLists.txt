@@ -20,6 +20,9 @@ endif (NOT DEFINED NO_CLIENT)
 
 if (NOT DEFINED NO_SERVER)
 
+    set(MAILIO_BUILD_EXAMPLES OFF)
+    set(MAILIO_BUILD_DOCUMENTATION OFF)
+
     add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/SQLiteCpp)
     add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/moor/moor)
     add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/url)

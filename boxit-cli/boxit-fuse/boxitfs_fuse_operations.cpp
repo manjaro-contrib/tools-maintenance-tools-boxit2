@@ -1,14 +1,14 @@
 #include "boxitfs_fuse_operations.h"
 #include "boxitfs.h"
 
-int readdir(const char *path, void * buffer, fuse_fill_dir_t filler, off_t offset, fuse_file_info *fi, fuse_readdir_flags flags)
+int readdir(const char *path, void * buffer, fuse_fill_dir_t filler, off_t offset, [[maybe_unused]] fuse_file_info *fi, [[maybe_unused]] fuse_readdir_flags flags)
 {
     return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->readdir(path, buffer, filler, offset);
 }
 
-int getattr(const char * name,struct stat * stat, fuse_file_info *fi)
+int getattr(const char * path,struct stat * stat, [[maybe_unused]] fuse_file_info *fi)
 {
-
+    return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->getattr(path, *stat);
 }
 
 

@@ -1,8 +1,11 @@
 syntax = 'proto3';
 
-enum Operations {
-    ReadDir = 0;
-    Read = 1;
+enum Operation {
+    GetBranches = 0;
+    GetRepos = 1;
+    GetPackages = 2;
+    Read = 3;
+    Write = 4;
 }
 
 message Data {
@@ -10,10 +13,18 @@ message Data {
     bytes data = 2;
 }
 
-message Stat {
-    int32 mode = 1;
+message FsRequest {
+    Operation op = 1;
+    string branch = 2;
+    string repo = 3;
+    string package = 4;
+    Data data_block = 5;
 }
 
-message Dirs {
-    repeated string directories = 1;
+message FsReply {
+    Operation op = 1;
+    repeated string branches = 2;
+    repeated string repos = 3;
+    repeated string packages = 4;
+    Data data_block = 5;
 }

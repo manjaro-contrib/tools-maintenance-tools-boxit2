@@ -4,6 +4,7 @@
 #include "auth_controller.h"
 #include "user_controller.h"
 #include "package_controller.h"
+#include "fs_controller.h"
 #include "routes.h"
 
 class router {
@@ -53,8 +54,8 @@ public:
             //    {MessageType::RemoveUser, streamify(&user_controller::remove_user)},
     {MessageType::Pull, wrap(&package_controller::pull)},
     {MessageType::Sync, wrap(&package_controller::sync)},
-            //    {MessageType::PullBranches, streamify(&package_controller::pull_branches)},
-            //    {MessageType::Snap, streamify(&package_controller::snap)}
+            //    {MessageType::Snap, streamify(&package_controller::snap)},
+    {MessageType::Fs, wrap(&fs_controller::fs)}
 };
 
 };

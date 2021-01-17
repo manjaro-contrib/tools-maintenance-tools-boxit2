@@ -28,6 +28,8 @@ add_executable(${PROJECT_NAME}
     boxitfs.h
     fs_tree.cpp
     fs_tree.h
+    fs_accessor.cpp
+    fs_accessor.h
     main.cpp
     global.h
     )

@@ -11,4 +11,5 @@ enum MessageType{
     Sync,
     PullBranches,
     Snap,
+    Fs
 };

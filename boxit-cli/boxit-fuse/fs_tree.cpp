@@ -1,6 +1,6 @@
 #include "fs_tree.h"
 
-node_data fs_tree::get_node(const std::filesystem::path &path)
+std::unique_ptr<node_data> fs_tree::get_node(const std::filesystem::path &path)
 {
    std::vector<std::string> path_parts;
     for(auto& part : path){
@@ -9,15 +9,14 @@ node_data fs_tree::get_node(const std::filesystem::path &path)
 
 
     switch (path_parts.size()) {
-    case 0:
-
-        break;
     case 1:
-
-        break;
+        return std::make_unique<node_data_root>(node_data_root());
     case 2:
-
-        break;
+        return std::make_unique<node_data_branch>(node_data_branch(path.filename()));
+    case 3:
+        return std::make_unique<node_data_repo>(node_data_repo(path.filename()));
     }
+
+    return nullptr;
 
 }
