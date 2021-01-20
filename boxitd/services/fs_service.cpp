@@ -15,6 +15,11 @@ std::set<repo_t> fs_service::get_repos(const branch_t &branch) ///TODO: check pe
     return global::repository.repos();
 }
 
+std::set<package> fs_service::get_packages(const branch_t &branch, const repo_t &repo)
+{
+    return global::repository.get_pkgs(branch,repo);
+}
+
 bool fs_service::write(const package &pkg, const std::istream &data)
 {
 

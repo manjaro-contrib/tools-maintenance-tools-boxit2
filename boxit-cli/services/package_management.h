@@ -3,13 +3,16 @@
 #include <map>
 #include <set>
 #include "service_base.h"
-class package_management: public service_base
+#include <protos/package.grpc.pb.h>
+class package_management
 {
 public:
-    package_management();
+    package_management(std::shared_ptr<grpc::ChannelInterface> channelIf)
+    :m_stub(PackageController::NewStub(channelIf)){}
 
-    static bool sync(const std::string &repo);
-    static bool snap(const std::string &source_branch, const std::string &target_branch);
-    static std::map<std::string, std::vector<std::string>> pull(const std::string& branch);
-    static std::set<std::string> pull_branches();
+    bool sync(const std::string &repo);
+    bool snap(const std::string &source_branch, const std::string &target_branch);
+    
+private:
+    std::unique_ptr<PackageController::Stub> m_stub;
 };

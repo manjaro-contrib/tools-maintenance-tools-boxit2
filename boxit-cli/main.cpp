@@ -11,18 +11,19 @@
 #include <utils.h>
 #include <unistd.h>
 
-std::ofstream fout("config.yml");
+#include <grpc++/grpc++.h>
+static std::shared_ptr<grpc::Channel> channel;
 
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
     {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], utils::sha256(parameters[2]));}},
     {"sync", []([[maybe_unused]] const std::vector<std::string>& parameters){
-            bool result = package_management::sync(parameters.size()>1?parameters[1]:"");
+            bool result = package_management(channel).sync(parameters.size()>1?parameters[1]:"");
             if(result){
             std::cout<<"Successfully started synchronization\n";
             }
         }},
     {"snap", []([[maybe_unused]] const std::vector<std::string>& parameters){
-            bool result = package_management::snap(parameters[1], parameters[2]);
+            bool result = package_management(channel).snap(parameters[1], parameters[2]);
             if(result){
                 std::cout<<"Successfully started snapshot from " << parameters[1] << " to " << parameters[2] << "\n";
             }
@@ -45,7 +46,7 @@ int main(int argc, char** argv){
         return 0;
     }
 
-    if(!global::settings["host"].IsDefined()){
+    if(!global::settings.get<std::string>("host").has_value()){
         std::string hostname;
         std::cout<< "Host: ";
         std::cin >> hostname;
@@ -53,53 +54,59 @@ int main(int argc, char** argv){
         std::size_t colonIndex;
         if((colonIndex = hostname.find(":"))!=std::string::npos){
 
-            global::settings["host"] = hostname.substr(0,colonIndex-1);
-            global::settings["port"] = hostname.substr(colonIndex+1, hostname.size()-colonIndex);
+            global::settings.set("host", hostname.substr(0,colonIndex-1));
+            global::settings.set("port", hostname.substr(colonIndex+1, hostname.size()-colonIndex));
 
         } else {
 
-            global::settings["host"] = hostname;
-
-
-
+            global::settings.set("host", std::string(hostname));
         }
-    }
+        global::settings.save();
 
-    if(!global::settings["port"].IsDefined()){
+    }
+    if(!global::settings.get<std::string>("port").has_value()){
         std::string port;
         std::cout<< "Port: ";
         std::cin >> port;
 
-        global::settings["port"] = port;
+        global::settings.set("port", std::string(port));
+
+        global::settings.save();
     }
 
+
+
+    auto host = global::settings.get<std::string>("host").value_or("localhost");
+    auto port = global::settings.get<std::string>("port").value_or(std::to_string(global::defaultPort));
+    channel = grpc::CreateChannel(host+":"+port,
+                          grpc::InsecureChannelCredentials());
+    
     //check for version
-    auto version = service_base::get_version();
-    if(version.empty()){
-        return 0;
-    }
-
-    if(!global::settings["username"].IsDefined()){
-        std::string username;
-
-        std::cout<<"Username: ";
-        std::cin>>username;
-
-        global::settings["username"] = username;
-
-    }
-
-    fout<<global::settings;
-    fout.flush();
-
-    if(version==BOXIT_VERSION){
-
-        if(argc>1){
+//     auto version = service_base::get_version();
+//     if(version.empty()){
+//         return 0;
+//     }
+// 
+//     if(!global::settings["username"].IsDefined()){
+//         std::string username;
+// 
+//         std::cout<<"Username: ";
+//         std::cin>>username;
+// 
+//         global::settings["username"] = username;
+// 
+//     }
+//     
+//        if(version==BOXIT_VERSION){
+//     } else {
+//         std::cout << "Version mismatch" << version << "(server) vs " << BOXIT_VERSION << "(client)!\nPlease update your cli tool\n";
+//     }
+    
+       if(argc>1){
             commands.at(argv[1])(args);
         }
 
-    } else {
-        std::cout << "Version mismatch" << version << "(server) vs " << BOXIT_VERSION << "(client)!\nPlease update your cli tool\n";
-    }
+
+ 
 
 }

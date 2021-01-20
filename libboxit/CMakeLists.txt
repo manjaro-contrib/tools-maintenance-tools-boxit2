@@ -8,6 +8,8 @@ find_package(fmt REQUIRED)
 add_subdirectory(protos)
 
 add_library(${PROJECT_NAME} SHARED
+    settings_manager.h
+    settings_manager.cpp
     user.h
     user.cpp
     routes.h

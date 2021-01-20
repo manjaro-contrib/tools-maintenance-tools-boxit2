@@ -24,3 +24,12 @@ void settings_manager::reload()
         m_settings_node = YAML::LoadFile(m_path);
     }
 }
+
+void settings_manager::save()
+{
+
+    std::ofstream fout("config.yml");
+    fout<<m_settings_node;
+    fout.flush();
+
+}

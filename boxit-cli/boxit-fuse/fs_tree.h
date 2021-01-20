@@ -1,7 +1,6 @@
 #pragma once
 #include <memory>
 #include "node_data.h"
-#include "node.h"
 #include <filesystem>
 class fs_tree
 {

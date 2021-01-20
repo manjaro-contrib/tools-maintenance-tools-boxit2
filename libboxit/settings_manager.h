@@ -28,6 +28,7 @@ public:
     }
 
     void reload();
+    void save();
 
 
 

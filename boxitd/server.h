@@ -1,13 +1,13 @@
-#include <boost/asio/ip/tcp.hpp>
-#include <boost/asio/thread_pool.hpp>
+#pragma once
+
 class server{
 
 public:
-    server(boost::asio::io_context& context, int port = 5000);
+    server(int port = 5000)
+    :m_port(port){}
 
 
     void start();
 private:
-    boost::asio::ip::tcp::acceptor m_acceptor;
-    boost::asio::thread_pool m_pool;
+    int m_port;
 };

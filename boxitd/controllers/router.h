@@ -49,13 +49,13 @@ private:
 
 public:
     inline static const std::map<int, std::function<void (std::istream&,std::ostream&)>> routes = {
-    {MessageType::Auth, wrap(&auth_controller::authorize)},
+//     {MessageType::Auth, wrap(&auth_controller::authorize)},
             //    {MessageType::AddUser, streamify(&user_controller::add_user)},
             //    {MessageType::RemoveUser, streamify(&user_controller::remove_user)},
-    {MessageType::Pull, wrap(&package_controller::pull)},
-    {MessageType::Sync, wrap(&package_controller::sync)},
+//     {MessageType::Pull, wrap(&package_controller::pull)},
+//     {MessageType::Sync, wrap(&package_controller::sync)},
             //    {MessageType::Snap, streamify(&package_controller::snap)},
-    {MessageType::Fs, wrap(&fs_controller::fs)}
+//     {MessageType::Fs, wrap(&fs_controller::fs)}
 };
 
 };

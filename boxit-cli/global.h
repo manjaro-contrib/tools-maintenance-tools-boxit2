@@ -1,8 +1,8 @@
 #pragma once
-#include <yaml-cpp/yaml.h>
+#include <settings_manager.h>
 #include <string>
 namespace global {
- inline YAML::Node settings = YAML::LoadFile("config.yml");
+ inline settings_manager settings("config.yml");
  const int defaultPort = 5000;
 
 

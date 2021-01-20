@@ -1,5 +1,11 @@
 syntax = 'proto3';
 
+
+service PackageController {
+    rpc Sync(SyncRequest) returns (SyncReply) {}
+    rpc Snap (SnapshotRequest) returns (SnapshotReply) {}
+}
+
 message Package {
     string name = 1;
 }

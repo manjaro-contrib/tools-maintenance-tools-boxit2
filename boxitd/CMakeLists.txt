@@ -31,7 +31,6 @@ add_executable(${PROJECT_NAME}
     ./services/base_service.h
     ./services/fs_service.h
     ./utils/pacman_db_parser.h
-    ./utils/settings_manager.h
     ./models/packages/sources/ci_source.h
     ./models/packages/sources/package_source.h
     ./models/packages/sources/repo_source.h
@@ -56,7 +55,6 @@ add_executable(${PROJECT_NAME}
     ./services/base_service.cpp
     ./services/fs_service.cpp
     ./utils/pacman_db_parser.cpp
-    ./utils/settings_manager.cpp
     ./models/packages/sources/ci_source.cpp
     ./models/packages/sources/package_source.cpp
     ./models/packages/sources/repo_source.cpp

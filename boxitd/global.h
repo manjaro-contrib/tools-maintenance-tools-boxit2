@@ -4,7 +4,7 @@
 #include <map>
 #include <models/packages/package_repository.h>
 #include <models/packages/sources/repo_source.h>
-#include <utils/settings_manager.h>
+#include <settings_manager.h>
 #include <utils/file_watcher.h>
 #include <filesystem>
 

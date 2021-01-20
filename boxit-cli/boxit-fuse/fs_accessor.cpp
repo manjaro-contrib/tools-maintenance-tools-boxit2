@@ -1,28 +1,57 @@
 #include "fs_accessor.h"
 #include <protos/filesystem.pb.h>
-fs_accessor::fs_accessor()
+std::set<branch_t> fs_accessor::get_root()
 {
+    RootRequest rq;
+    RootReply rp;
+    grpc::ClientContext ctx;
 
+    auto status = m_stub->GetRoot(&ctx,rq,&rp);
+    if(!status.ok()){
+        return {};
+    }
+
+    return {rp.mutable_branches()->begin(),rp.mutable_branches()->end()};
+
+
+
+//    FsRequest rq;
+//    rq.set_op(Operation::GetBranches);
+
+//    FsReply repl = send_data<FsRequest,FsReply>(MessageType::Fs, rq);
+
+//    return {repl.mutable_branches()->begin(), repl.mutable_branches()->end()};
 }
 
-std::vector<branch_t> fs_accessor::get_branches()
+std::set<repo_t> fs_accessor::get_branch(const branch_t &branch)
 {
-    FsRequest rq;
-    rq.set_op(Operation::GetBranches);
+    BranchRequest rq;
+    BranchReply rp;
+    grpc::ClientContext ctx;
 
-    FsReply repl = send_data<FsRequest,FsReply>(MessageType::Fs, rq);
+    rq.set_name(branch);
 
-    return {repl.mutable_branches()->begin(), repl.mutable_branches()->end()};
+    auto status = m_stub->GetBranch(&ctx, rq, &rp);
+
+    if(!status.ok()){
+        return {};
+    }
+    return {rp.mutable_repos()->begin(), rp.mutable_repos()->end()};
 }
 
-std::vector<repo_t> fs_accessor::get_repos(const branch_t &branch)
+std::set<std::string> fs_accessor::get_repo_packages(const branch_t &branch, const repo_t &repo)
 {
+    PackagesRequest rq;
+    PackagesReply rp;
+    grpc::ClientContext ctx;
 
-    FsRequest rq;
-    rq.set_op(Operation::GetRepos);
     rq.set_branch(branch);
+    rq.set_repo(repo);
 
-    FsReply repl = send_data<FsRequest,FsReply>(MessageType::Fs, rq);
+    auto status = m_stub->GetRepoPackages(&ctx,rq,&rp);
 
-    return {repl.mutable_repos()->begin(), repl.mutable_repos()->end()};
+    if(!status.ok()){
+        return {};
+    }
+    return {rp.mutable_packages()->begin(), rp.mutable_packages()->end()};
 }

@@ -1,12 +1,17 @@
 #pragma once
-#include <services/service_base.h>
+#include <protos/filesystem.grpc.pb.h>
 #include <types.h>
+#include <package.h>
 
-class fs_accessor : public service_base
+class fs_accessor
 {
 public:
-    fs_accessor();
+    fs_accessor(std::shared_ptr<grpc::ChannelInterface> channelIf)
+        :m_stub(FileSystem::NewStub(channelIf)){}
 
-    static std::vector<branch_t> get_branches();
-    static std::vector<repo_t> get_repos(const branch_t& branch);
+    std::set<branch_t> get_root();
+    std::set<repo_t> get_branch(const branch_t& branch);
+    std::set<std::string> get_repo_packages(const branch_t& branch, const repo_t& repo);
+private:
+    std::unique_ptr<FileSystem::Stub> m_stub;
 };

@@ -11,6 +11,7 @@ public:
 
     static std::set<branch_t> get_branches();
     static std::set<repo_t> get_repos(const branch_t& branch);
+    static std::set<package> get_packages(const branch_t& branch, const repo_t& repo);
     static bool write(const package& pkg, const std::istream& data);
     static std::ostream read(const package& pkg);
 

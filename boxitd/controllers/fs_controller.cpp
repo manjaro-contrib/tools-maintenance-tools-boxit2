@@ -1,43 +1,37 @@
 #include "fs_controller.h"
 #include <global.h>
 #include <services/fs_service.h>
-fs_controller::fs_controller()
-{
 
+grpc::Status fs_controller::GetRoot(grpc::ServerContext* context,[[maybe_unused]] const RootRequest* request, RootReply* response)
+{
+    auto branches = fs_service::get_branches();
+    *response->mutable_branches() = {branches.begin(), branches.end()};
+
+    return grpc::Status::OK;
 }
 
-FsReply fs_controller::fs(const FsRequest &rq)
+grpc::Status fs_controller::GetBranch(grpc::ServerContext *context, const BranchRequest *request, BranchReply *response)
 {
-    FsReply repl;
-    ///TODO permissions support
-    switch(rq.op()){
-    case GetBranches:
+    auto repos = fs_service::get_repos(request->name());
 
-        for(const auto& branch : fs_service::get_branches()){
-            repl.add_branches(branch);
-        }
+    *response->mutable_repos() = {repos.begin(), repos.end()};
 
-        break;
-    case GetRepos:
+    return grpc::Status::OK;
+}
 
+grpc::Status fs_controller::GetRepoPackages(grpc::ServerContext *context, const PackagesRequest *request, PackagesReply *response)
+{
+    auto pkgs = fs_service::get_packages(request->branch(), request->repo());
 
-        for(const auto& repo : fs_service::get_repos(rq.branch())){
-            std::cout<<repo<<"\n";
-            repl.add_repos(repo);
-        }
-
-        break;
-    case Read:
-
-
-
-        break;
-    case Write:
-
-
-
-        break;
+    for(const auto& pkg : pkgs){
+        response->add_packages(pkg.filename());
     }
-    return repl;
+
+
+    return grpc::Status::OK;
+}
+
+grpc::Status fs_controller::GetPackage(grpc::ServerContext *context, const PackageRequest *request, PackageReply *response)
+{
 
 }
