@@ -23,6 +23,9 @@ public:
               const repo_t& repo,
               const std::vector<std::string>& ignore_pkg_names);
 
+    branch_comparison_t compare(const branch_t& source_branch,
+                                const branch_t& target_branch);
+
     void add_branch(const std::string& name, bool syncable = false);
     void add_repo(const std::string& name);
     void add_source(const repo_t& repo,package_source_ptr ptr);

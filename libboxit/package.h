@@ -9,6 +9,7 @@ struct evr{
     std::string release;
 
     std::string string() const;
+    bool empty() const {return epoch.empty() && version.empty() && release.empty();}
 };
 
 class package

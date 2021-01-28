@@ -35,6 +35,8 @@ bool user_service::add_user(const std::string &name, const std::string &password
 
 bool user_service::remove_user(const std::string &name)
 {
+    BOOST_LOG_TRIVIAL(info) << "Trying to remove user: "<<name;
+
     try{
         SQLite::Transaction transaction(global::database);
 
@@ -45,6 +47,8 @@ bool user_service::remove_user(const std::string &name)
         bool result = query.exec()==1;
 
         transaction.commit();
+        BOOST_LOG_TRIVIAL(info)<<"User "<< name << " removed";
+
         return result;
     } catch(SQLite::Exception e){
         std::cout<<"SQL Error: "<<e.what()<<"\n";

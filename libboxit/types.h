@@ -1,5 +1,7 @@
 #pragma once
 #include <string>
+#include <map>
+#include <package.h>
 
 enum package_arch {
     x86_64,
@@ -8,4 +10,6 @@ enum package_arch {
 
 using branch_t = std::string;
 using repo_t = std::string;
+
+using branch_comparison_t = std::map<std::string, std::pair<evr,evr>>;
 

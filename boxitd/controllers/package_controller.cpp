@@ -3,83 +3,7 @@
 #include <algorithm>
 #include <services/permissions_service.h>
 #include "global.h"
-// PullReply package_controller::pull(const PullRequest &req)
-// {
-// 
-// 
-//     PullReply reply;
-// 
-//     if ( !req.branch().empty() ) {
-//         if(!permissions_service::check(user_name(), "packages.pull."+req.branch()+".*")){
-//             return reply;
-//         }
-//         auto map = package_service::pull(req.branch());
-// 
-// 
-//         for (auto& [key, value]: map){
-//             if(!permissions_service::check(user_name(), "packages.pull."+req.branch()+"."+key)){
-//                 continue;
-//             }
-//             PackageRepository repo;
-// 
-// 
-// 
-//             for(auto& pkg: value){
-//                 auto proto_pkg = repo.add_package_list();
-//                 proto_pkg->set_name(pkg.filename());
-//             }
-// 
-// 
-//             (*reply.mutable_package_tree()).insert(google::protobuf::MapPair<std::string, PackageRepository>(key,repo));
-//         }
-//     } else {
-// 
-//     }
-//     return reply;
-// }
-// 
-// SyncReply package_controller::sync(const SyncRequest &req)
-// {
-//     SyncReply repl;
-// 
-//     if(!permissions_service::check(user_name(), "packages.sync."+req.repo())){
-//         return repl;
-//     }
-//     bool result = package_service::sync(req.repo());
-//     repl.set_ok(result);
-//     return repl;
-// }
-// 
-// SnapshotReply package_controller::snap(const SnapshotRequest &req)
-// {
-//     branch_t source = req.source_branch();
-//     branch_t target = req.target_branch();
-//     SnapshotReply repl;
-// 
-//     if(!permissions_service::check(user_name(), "packages.snap."+source+"."+target)){
-//         repl.set_ok(false);
-//         return repl;
-//     }
-// 
-//     bool result = package_service::snap(source,target);
-//     repl.set_ok(result);
-// 
-//     return repl;
-// }
-// 
-// PullBranchesReply package_controller::pull_branches([[maybe_unused]] const PullBranchesRequest &rq)
-// {
-//     PullBranchesReply reply;
-// 
-//     for(auto& br : package_service::branches()){
-//         if(!permissions_service::check(user_name(), "packages.pull."+br+".*")){
-//             return reply;
-//         }
-//         reply.add_branches(br);
-// 
-//     }
-//     return reply;
-// }
+
 ::grpc::Status package_controller::Snap(::grpc::ServerContext* context, const ::SnapshotRequest* request, ::SnapshotReply* response)
 {
     branch_t source = request->source_branch();
@@ -106,4 +30,31 @@
  
     
     return grpc::Status::OK;
+}
+
+grpc::Status package_controller::Compare(grpc::ServerContext *context, const CompareRequest *request, CompareReply *response)
+{
+
+    auto branch_comparison = package_service::compare(request->source_branch(), request->target_branch());
+
+    for(const auto& el : branch_comparison) {
+
+        EVRPair pair;
+
+       EVR &first = *pair.mutable_first(),
+                &second = *pair.mutable_second();
+       first.set_epoch(el.second.first.epoch);
+       first.set_revision(el.second.first.release);
+       first.set_version(el.second.first.version);
+
+       second.set_epoch(el.second.second.epoch);
+       second.set_revision(el.second.second.release);
+       second.set_version(el.second.second.version);
+
+
+
+        (*response->mutable_comparison())[el.first] = pair;
+    }
+    return grpc::Status::OK;
+
 }

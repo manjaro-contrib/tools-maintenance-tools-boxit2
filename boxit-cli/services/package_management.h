@@ -4,15 +4,15 @@
 #include <set>
 #include "service_base.h"
 #include <protos/package.grpc.pb.h>
-class package_management
+#include <types.h>
+class package_management : public service_base<PackageController>
 {
 public:
     package_management(std::shared_ptr<grpc::ChannelInterface> channelIf)
-    :m_stub(PackageController::NewStub(channelIf)){}
+    :service_base<PackageController>(channelIf){}
 
     bool sync(const std::string &repo);
     bool snap(const std::string &source_branch, const std::string &target_branch);
-    
-private:
-    std::unique_ptr<PackageController::Stub> m_stub;
+    branch_comparison_t compare(const branch_t& source_branch, const branch_t& target_branch) const;
+
 };

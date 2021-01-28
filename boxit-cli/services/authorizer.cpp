@@ -13,8 +13,8 @@ std::string authorizer::authorize(const std::string &name, const std::string &pw
     rq.set_name(name);
     rq.set_password(pwdHash);
 
-    AuthReply repl = service_base::send_data<AuthRequest, AuthReply>(Auth,rq);
+//    AuthReply repl = service_base::send_data<AuthRequest, AuthReply>(Auth,rq);
 
     ///TODO
-    return repl.ok()?"true":"";
+//    return repl.ok()?"true":"";
 }

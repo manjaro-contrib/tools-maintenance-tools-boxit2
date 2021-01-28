@@ -15,7 +15,8 @@ set(PROTOS
     auth.proto
     user.proto
     package.proto
-    filesystem.proto)
+    filesystem.proto
+    log.proto)
 
 
 
@@ -27,9 +28,10 @@ add_library(${PROJECT_NAME} ${PROTO_HDRS} ${PROTO_SRCS} ${GRPC_HDRS} ${GRPC_SRCS
 
 add_definitions(-Dprotobuf_BUILD_SHARED_LIBS=ON)
 
-
+message(${Protobuf_LIBRARY})
 target_link_libraries(${PROJECT_NAME} PUBLIC
-    protobuf::libprotobuf
-            gRPC::grpc
-            gRPC::grpc++)
+    gRPC::grpc
+    gRPC::grpc++
+    ${Protobuf_LIBRARIES}
+    )
 target_compile_options(${PROJECT_NAME} PUBLIC "-fPIC")

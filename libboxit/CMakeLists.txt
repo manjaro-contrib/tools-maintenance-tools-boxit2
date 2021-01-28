@@ -28,9 +28,15 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_BINARY_DIR} ./)
 target_link_libraries(${PROJECT_NAME}
-    protobuf::libprotobuf
+    PUBLIC
+    "/usr/lib/libprotobuf.so"
     fmt::fmt
     protos
 )
 
 SET_TARGET_PROPERTIES(${PROJECT_NAME} PROPERTIES PREFIX "")
+
+
+
+get_target_property(OUT ${PROJECT_NAME} LINK_LIBRARIES)
+message(STATUS ${OUT})

@@ -10,12 +10,13 @@
 #include <boost/process.hpp>
 #include <utils.h>
 #include <unistd.h>
-
+#include <fmt/printf.h>
 #include <grpc++/grpc++.h>
 static std::shared_ptr<grpc::Channel> channel;
 
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
-    {"useradd", [](const std::vector<std::string>& parameters){user_management::add_user(parameters[1], utils::sha256(parameters[2]));}},
+    {"useradd", [](const std::vector<std::string>& parameters){user_management(channel).add_user(parameters[1], utils::sha256(parameters[2]));}},
+    {"userdel", [](const std::vector<std::string>& parameters){user_management(channel).remove_user(parameters[1]);}},
     {"sync", []([[maybe_unused]] const std::vector<std::string>& parameters){
             bool result = package_management(channel).sync(parameters.size()>1?parameters[1]:"");
             if(result){
@@ -32,6 +33,23 @@ std::map< std::string, std::function< void(const std::vector<std::string>& param
             namespace bp = boost::process;
             boost::process::spawn("./boxit-fuse-app", parameters[1], bp::std_out > bp::null );
         }},
+    {"compare", [](const std::vector<std::string>& parameters){
+            auto comparison = package_management(channel).compare(parameters[1], parameters[2]);
+            std::cout <<fmt::format("┌{0:─^30}┬{0:─^30}┬{0:─^30}┐\n","");
+            std::cout <<fmt::format("│{:^30}│{:^30}│{:^30}│\n", "Package",parameters[1], parameters[2]);
+            std::cout <<fmt::format("├{0:─^30}┼{0:─^30}┼{0:─^30}┤\n","");
+
+            for(const auto& [name, evrs] : comparison){
+                auto first_evr = evrs.first;
+                auto second_evr = evrs.second;
+                if(first_evr.string()!=second_evr.string()){
+                    std::cout << fmt::format("│{:^30}│{:^30}│{:^30}│\n", name, first_evr.string(), second_evr.string());
+                }
+            }
+
+            std::cout <<fmt::format("└{0:─^30}┴{0:─^30}┴{0:─^30}┘\n","");
+        }}
+
 
 };
 

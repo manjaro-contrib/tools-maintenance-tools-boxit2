@@ -121,6 +121,27 @@ bool package_repository::snap(const branch_t &source_branch,
 
 }
 
+branch_comparison_t package_repository::compare(const branch_t &source_branch, const branch_t &target_branch)
+{
+
+    branch_comparison_t result;
+
+    for(const auto& repo_name : m_repos) {
+        auto source_repository = m_table[source_branch][repo_name];
+        auto target_repository = m_table[target_branch][repo_name];
+
+
+        for(const auto& package : source_repository){
+            result[package.name()].first = package.version();
+        }
+        for(const auto& package : target_repository){
+            result[package.name()].second = package.version();
+        }
+    }
+
+    return result;
+}
+
 
 void package_repository::add_branch(const std::string &name, bool syncable)
 {

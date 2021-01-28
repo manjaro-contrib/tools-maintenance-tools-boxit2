@@ -15,6 +15,8 @@ set(CMAKE_CXX_FLAGS "-Wall -Wextra -fPIC -fopenmp  -DBOOST_LOG_DYN_LINK")
 set(SQLITECPP_INTERNAL_SQLITE OFF)
 
 find_package(OpenMP REQUIRED)
+find_package(Protobuf REQUIRED)
+
 
 add_executable(${PROJECT_NAME}
     ./global.h
@@ -22,6 +24,7 @@ add_executable(${PROJECT_NAME}
     ./controllers/package_controller.h
     ./controllers/user_controller.h
     ./controllers/base_controller.h
+    ./controllers/log_controller.h
     ./controllers/router.h
     ./controllers/fs_controller.h
     ./services/auth_service.h
@@ -46,6 +49,7 @@ add_executable(${PROJECT_NAME}
     ./controllers/package_controller.cpp
     ./controllers/user_controller.cpp
     ./controllers/base_controller.cpp
+    ./controllers/log_controller.cpp
     ./controllers/router.cpp
     ./controllers/fs_controller.cpp
     ./services/auth_service.cpp
@@ -67,7 +71,10 @@ add_executable(${PROJECT_NAME}
     ../thirdparty/url/src/Url.cc
 )
 include_directories(./)
+
+
 target_link_libraries(${PROJECT_NAME}
+    "/usr/lib/libprotobuf.so"
     libboxit
     crypto
     ssl

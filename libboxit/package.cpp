@@ -30,6 +30,12 @@ evr evr::parse(const std::string& evr_string)
 
 std::string evr::string() const
 {
+    if(empty()){
+        return "-";
+    }
+    if(epoch == "0"){
+        return fmt::format("{}-{}", version, release);
+    }
     return fmt::format("{}:{}-{}", epoch, version, release);
 }
 

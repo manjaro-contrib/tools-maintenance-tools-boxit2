@@ -4,6 +4,7 @@ project(boxit-fuse)
 
 find_package(Boost 1.72.0 COMPONENTS date_time filesystem system thread program_options asio)
 find_package(PkgConfig REQUIRED)
+find_package(Protobuf REQUIRED)
 
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 pkg_check_modules(OPENSSL REQUIRED openssl)
@@ -36,6 +37,7 @@ add_executable(${PROJECT_NAME}
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${SECRET_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME}
+    "/usr/lib/libprotobuf.so"
     libboxit
     ${FUSE_LIBRARIES}
     ${Boost_LIBRARIES}

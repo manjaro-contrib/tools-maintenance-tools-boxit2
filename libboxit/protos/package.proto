@@ -4,40 +4,18 @@ syntax = 'proto3';
 service PackageController {
     rpc Sync(SyncRequest) returns (SyncReply) {}
     rpc Snap (SnapshotRequest) returns (SnapshotReply) {}
+    rpc Compare(CompareRequest) returns (CompareReply) {}
 }
 
 message Package {
     string name = 1;
 }
-message PackageRepository{
-    repeated Package package_list = 1;
-}
-
-message PullRequest {
-    string branch = 1;
-}
-
-message PushRequest{
-}
-
 message SnapshotRequest {
     string source_branch = 1;
     string target_branch = 2;
 }
 message SyncRequest {
     string repo = 1;
-}
-
-message PullBranchesRequest {
-
-}
-
-message PullReply{
-    map < string, PackageRepository > package_tree = 1; 
-}
-
-message PushReply{
-	bool ok = 1;
 }
 
 message SnapshotReply {
@@ -47,6 +25,22 @@ message SyncReply {
     bool ok = 1;
 }
 
-message PullBranchesReply {
-    repeated string branches = 1;
+message CompareRequest {
+    string source_branch = 1;
+    string target_branch = 2;
+}
+
+message EVR {
+    string epoch = 1;
+    string version = 2;
+    string revision = 3;
+}
+
+message EVRPair {
+    EVR first = 1;
+    EVR second = 2;
+}
+
+message CompareReply {
+    map<string,EVRPair> comparison = 1;
 }

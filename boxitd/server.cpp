@@ -20,9 +20,13 @@ void server::start()
     builder.AddListeningPort(endpoint,grpc::InsecureServerCredentials());
     builder.RegisterService(new package_controller);
     builder.RegisterService(new fs_controller);
-    
+    builder.RegisterService(new user_controller);
+    builder.RegisterService(new log_controller);
+
+
     auto server = builder.BuildAndStart();
     
+
     server->Wait();
     
 //     while(true){

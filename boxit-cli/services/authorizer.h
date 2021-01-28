@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include <services/service_base.h>
-class authorizer: public service_base
+class authorizer
 {
 
     authorizer();

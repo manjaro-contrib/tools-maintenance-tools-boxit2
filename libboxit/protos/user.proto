@@ -1,5 +1,10 @@
 syntax = 'proto3';
 
+service UserController {
+    rpc AddUser(AddUserRequest) returns(Empty) {}
+    rpc RemoveUser(RemoveUserRequest) returns (Empty) {}
+}
+
 message AddUserRequest {
     string name = 1;
     string password = 2;
@@ -9,7 +14,4 @@ message AddUserRequest {
 message RemoveUserRequest {
     string name = 1;
 }
-
-message OkReply {
-    bool ok = 1;
-}
+message Empty{}
