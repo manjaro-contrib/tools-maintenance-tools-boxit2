@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <services/permissions_service.h>
 #include "global.h"
+#include <boost/log/trivial.hpp>
 
 ::grpc::Status package_controller::Snap(::grpc::ServerContext* context, const ::SnapshotRequest* request, ::SnapshotReply* response)
 {
@@ -25,6 +26,7 @@
 //     if(!permissions_service::check(user_name(), "packages.sync."+req.repo())){
 //         return repl;
 //     }
+
     bool result = package_service::sync(request->repo());
     response->set_ok(result);
  

@@ -10,9 +10,7 @@ bool package_management::sync(const std::string &repo)
 
     SyncReply rep;
     
-    grpc::ClientContext ctx;
-    
-    m_stub->Sync(&ctx,rq,&rep);
+    m_stub->Sync(context().get(),rq,&rep);
 
     return rep.ok();
 
@@ -29,7 +27,7 @@ bool package_management::snap(const std::string &source_branch, const std::strin
     
     grpc::ClientContext ctx;
 
-    m_stub->Snap(&ctx, rq, &repl);
+    m_stub->Snap(context().get(), rq, &repl);
 
     return repl.ok();
 }
@@ -44,7 +42,7 @@ branch_comparison_t package_management::compare(const branch_t &source_branch, c
     CompareReply repl;
     grpc::ClientContext ctx;
 
-    m_stub->Compare(&ctx,rq,&repl);
+    m_stub->Compare(context().get(),rq,&repl);
 
     branch_comparison_t result;
 

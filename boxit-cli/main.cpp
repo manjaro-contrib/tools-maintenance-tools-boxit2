@@ -14,6 +14,17 @@
 #include <grpc++/grpc++.h>
 static std::shared_ptr<grpc::Channel> channel;
 
+
+inline std::string load_cert(const std::string& key_cert_file){
+
+    auto path = global::settings.get<std::string>("certs_path").value_or("certs") + "/" + key_cert_file;
+    std::ifstream cert_file(path);
+
+    return {std::istreambuf_iterator<char>(cert_file), std::istreambuf_iterator<char>()};
+
+}
+
+
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
     {"useradd", [](const std::vector<std::string>& parameters){user_management(channel).add_user(parameters[1], utils::sha256(parameters[2]));}},
     {"userdel", [](const std::vector<std::string>& parameters){user_management(channel).remove_user(parameters[1]);}},
@@ -96,33 +107,43 @@ int main(int argc, char** argv){
 
     auto host = global::settings.get<std::string>("host").value_or("localhost");
     auto port = global::settings.get<std::string>("port").value_or(std::to_string(global::defaultPort));
+
+    std::string cert = load_cert("server.crt");
+
+    grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
+
+    auto creds = grpc::SslCredentials(ssl_opts);
+
     channel = grpc::CreateChannel(host+":"+port,
-                          grpc::InsecureChannelCredentials());
+                          creds);
     
-    //check for version
-//     auto version = service_base::get_version();
-//     if(version.empty()){
-//         return 0;
-//     }
-// 
-//     if(!global::settings["username"].IsDefined()){
-//         std::string username;
-// 
-//         std::cout<<"Username: ";
-//         std::cin>>username;
-// 
-//         global::settings["username"] = username;
-// 
-//     }
-//     
-//        if(version==BOXIT_VERSION){
-//     } else {
-//         std::cout << "Version mismatch" << version << "(server) vs " << BOXIT_VERSION << "(client)!\nPlease update your cli tool\n";
-//     }
+
+     if(!global::settings.get<std::string>("username").has_value()){
+         std::string username;
+
+         std::cout<<"Username: ";
+         std::cin>>username;
+
+         global::settings.set("username", std::string(username));
+
+         global::settings.save();
+
+     }
+     if(!global::settings.get<std::string>("password").has_value()){
+         std::string password;
+
+         std::cout<<fmt::format("[{}] password: ",global::settings.get<std::string>("username").value());
+         password = get_password();
+
+         global::settings.set("password", std::string(password));
+
+         global::settings.save();
+
+     }
     
-       if(argc>1){
-            commands.at(argv[1])(args);
-        }
+     if(argc>1){
+         commands.at(argv[1])(args);
+     }
 
 
  
