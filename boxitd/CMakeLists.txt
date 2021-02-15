@@ -75,7 +75,6 @@ include_directories(./)
 
 
 target_link_libraries(${PROJECT_NAME}
-    "/usr/lib/libprotobuf.so"
     libboxit
     crypto
     ssl
