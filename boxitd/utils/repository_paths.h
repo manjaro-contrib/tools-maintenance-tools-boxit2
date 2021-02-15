@@ -19,6 +19,11 @@ public:
 
     std::filesystem::path signature(const branch_t &branch, const repo_t &repository, const std::string &package_name) const;
 
+    std::filesystem::path overlay() const;
+
+    std::filesystem::path overlay_package(const std::string& package_name) const;
+
+
 private:
     std::filesystem::path m_root_path;
 };

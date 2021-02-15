@@ -187,6 +187,20 @@ void package_repository::reload(const std::filesystem::__cxx11::path &repository
     load_from_yaml(repository_name);
 }
 
+std::ofstream package_repository::package_stream(const branch_t &branch, const repo_t &repo, const package &package)
+{
+    std::ofstream result(m_paths.overlay_package(package.filename()), std::ios::out);
+
+    auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
+
+    if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
+        std::filesystem::create_symlink(relative_overlay / package.filename(),
+                                        m_paths.package(branch, repo, package.filename()));
+    }
+
+    return result;
+}
+
 
 package_repository::summary package_repository::download_pkgs(const branch_t &branch, const repo_t &repo, package_source *source)
 {

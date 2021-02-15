@@ -5,6 +5,7 @@ service FileSystem {
     rpc GetBranch(BranchRequest) returns (BranchReply){}
     rpc GetRepoPackages(PackagesRequest) returns (PackagesReply){}
     rpc GetPackage(PackageRequest) returns (PackageReply){}
+    rpc WritePackage(stream WriteRequest) returns (WriteReply){}
 }
 
 message Data {
@@ -26,6 +27,20 @@ message PackageRequest {
     string package_name = 1;
 }
 
+message WriteMetadata {
+    string branch = 1;
+    string repo = 2;
+    string package_name = 3;
+    int64 offset = 4;
+}
+
+message WriteRequest {
+    oneof content {
+        WriteMetadata metadata = 1;
+        Data data_block = 2;
+    }
+}
+
 message RootReply {
         repeated string branches = 1;
 }
@@ -37,4 +52,7 @@ message PackagesReply {
 }
 message PackageReply {
     Data data_block = 1;
+}
+message WriteReply {
+    
 }

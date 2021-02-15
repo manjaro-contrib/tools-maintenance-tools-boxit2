@@ -10,10 +10,7 @@
 #include <grpc++/grpc++.h>
 #include <sys/types.h>
 #include <unistd.h>
-inline auto host = global::settings.get<std::string>("host").value_or("localhost");
-inline auto port = global::settings.get<std::string>("port").value_or(std::to_string(global::defaultPort));
-inline static std::shared_ptr<grpc::Channel> channel = grpc::CreateChannel(host+":"+port,
-                                                                    grpc::InsecureChannelCredentials());
+
 
 
 class node_data {
@@ -22,6 +19,14 @@ public:
     virtual struct stat getattr() = 0;
     virtual std::any read() = 0;
     virtual std::set<std::string> readdir() = 0;
+    virtual void write(std::istream& data, off_t offset){}
+
+    void set_channel(std::shared_ptr<grpc::Channel> channel){
+        m_channel = channel;
+    }
+
+protected:
+    std::shared_ptr<grpc::Channel> m_channel;
 };
 
 class node_data_root : public node_data {
@@ -41,7 +46,7 @@ public:
     }
     virtual std::set<std::string> readdir() override
     {
-        return fs_accessor(channel).get_root();
+        return fs_accessor(m_channel).get_root();
     }
 };
 
@@ -65,7 +70,7 @@ public:
     }
     virtual std::set<std::string> readdir() override
     {
-        return fs_accessor(channel).get_branch(m_name);
+        return fs_accessor(m_channel).get_branch(m_name);
     }
 
 private:
@@ -91,7 +96,7 @@ public:
     }
     virtual std::set<std::string> readdir() override
     {
-        return fs_accessor(channel).get_repo_packages(m_branch,m_repo);
+        return fs_accessor(m_channel).get_repo_packages(m_branch,m_repo);
 
     }
 private:
@@ -100,6 +105,9 @@ private:
 };
 
 class node_data_package : public node_data {
+public:
+    explicit node_data_package(const branch_t& branch_name, const repo_t& repo_name, const package& pkg):m_branch(branch_name),m_repo(repo_name), m_pkg(pkg){}
+
     virtual struct stat getattr() override
     {
         struct stat result;
@@ -117,7 +125,13 @@ class node_data_package : public node_data {
     {
         return {};
     }
+    virtual void write(std::istream& data, off_t offset) override
+    {
+        fs_accessor(m_channel).write(m_branch, m_repo, m_pkg, offset, data);
+    }
 
 private:
+    branch_t m_branch;
+    repo_t m_repo;
     package m_pkg;
 };

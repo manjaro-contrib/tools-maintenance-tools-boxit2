@@ -14,7 +14,11 @@ class boxitfs
 public:
     int getattr(const std::filesystem::path& path, struct stat& st);
     int readdir(const std::filesystem::path& path, std::any buffer, fuse_fill_dir_t filler, off_t offset);
+    int write(const std::filesystem::path& path, std::any buffer, size_t size, off_t offset);
+
+    void set_сhannel(const std::shared_ptr<grpc::Channel> &channel);
 
 private:
-    fs_tree m_tree;
+    std::unique_ptr<node_data> get_node(const std::filesystem::path& path);
+    std::shared_ptr<grpc::Channel> m_channel;
 };

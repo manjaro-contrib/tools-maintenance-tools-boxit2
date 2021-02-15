@@ -1,8 +1,8 @@
 #include "boxitfs.h"
-
+#include <iostream>
 int boxitfs::getattr(const std::filesystem::path &path, struct stat &st)
 {
-    auto node = m_tree.get_node(path);
+    auto node = get_node(path);
 
     if(node){
         st = node->getattr();
@@ -15,12 +15,9 @@ int boxitfs::getattr(const std::filesystem::path &path, struct stat &st)
 
 int boxitfs::readdir(const std::filesystem::path &path, std::any buffer, fuse_fill_dir_t filler, off_t offset)
 {
-    auto node = m_tree.get_node(path);
+    auto node = get_node(path);
     if(node){
         auto dirs = node->readdir();
-
-
-
         for (const auto& dir : dirs)
         {
             printf("dir: %s\n", dir.c_str());
@@ -30,4 +27,60 @@ int boxitfs::readdir(const std::filesystem::path &path, std::any buffer, fuse_fi
     } else {
         return 1;
     }
+}
+
+int boxitfs::write(const std::filesystem::__cxx11::path &path, std::any buffer, size_t size, off_t offset)
+{
+    std::stringstream str;
+
+    str.write(std::any_cast<const char*>(buffer), size);
+
+    auto node = get_node(path);
+
+    if(!node){
+        return -1;
+    }
+    node->write(str, offset);
+
+
+    return size;
+}
+
+std::unique_ptr<node_data> boxitfs::get_node(const std::filesystem::__cxx11::path &path)
+{
+    std::vector<std::string> path_parts;
+     for(auto& part : path){
+         path_parts.emplace_back(part);
+     }
+
+     std::unique_ptr<node_data> node;
+
+
+     switch (path_parts.size()) {
+     case 1:
+         node = std::make_unique<node_data_root>(node_data_root());
+         break;
+     case 2:
+         node = std::make_unique<node_data_branch>(node_data_branch(path_parts[1]));
+         break;
+     case 3:
+         node = std::make_unique<node_data_repo>(node_data_repo(path_parts[1],path_parts[2]));
+         break;
+    case 4:
+         node = std::make_unique<node_data_package>(node_data_package(path_parts[1],path_parts[2],path_parts[3]));
+         break;
+     default:
+         return nullptr;
+     }
+     node->set_channel(m_channel);
+
+
+
+     return node;
+
+}
+
+void boxitfs::set_сhannel(const std::shared_ptr<grpc::Channel> &channel)
+{
+    m_channel = channel;
 }

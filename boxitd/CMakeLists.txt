@@ -34,6 +34,7 @@ add_executable(${PROJECT_NAME}
     ./services/base_service.h
     ./services/fs_service.h
     ./utils/pacman_db_parser.h
+    ./utils/grpc_streambuf.h
     ./models/packages/sources/ci_source.h
     ./models/packages/sources/package_source.h
     ./models/packages/sources/repo_source.h

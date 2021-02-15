@@ -1,5 +1,7 @@
 #include "fs_service.h"
 #include <global.h>
+#include <fstream>
+#include <boost/log/trivial.hpp>
 fs_service::fs_service()
 {
 
@@ -20,9 +22,26 @@ std::set<package> fs_service::get_packages(const branch_t &branch, const repo_t 
     return global::repository.get_pkgs(branch,repo);
 }
 
-bool fs_service::write(const package &pkg, const std::istream &data)
+bool fs_service::write(const branch_t &branch, const repo_t &repo, const package &pkg, off_t offset, std::istream &data)
 {
+    BOOST_LOG_TRIVIAL(info) << "Started writing " << pkg.filename();
+    auto stream = global::repository.package_stream(branch,repo, pkg);
 
+    stream.seekp(offset);
+
+    for(char c; data.get(c); ){
+        stream << c;
+
+
+
+
+    }
+
+
+
+
+
+    return true;
 }
 
 std::ostream fs_service::read(const package &pkg)

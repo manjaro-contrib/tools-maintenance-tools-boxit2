@@ -35,3 +35,13 @@ std::filesystem::path repository_paths::signature(const branch_t &branch, const 
 {
     return terminal(branch, repository) / (package_name+".sig");
 }
+
+std::filesystem::path repository_paths::overlay() const
+{
+    return m_root_path / global::overlay_path;
+}
+
+std::filesystem::path repository_paths::overlay_package(const std::string &package_name) const
+{
+    return m_root_path / global::overlay_path / package_name;
+}
