@@ -1,0 +1,22 @@
+syntax = 'proto3';
+
+service LogController {
+    rpc GetLog(GetLogRequest) returns (GetLogResponse){}
+    rpc GetErrors(GetErrorsRequest) returns (GetErrorsResponse){}
+}
+
+message GetLogRequest {
+    string types = 1;
+}
+
+message GetLogResponse {
+    repeated string lines = 1;
+}
+
+message GetErrorsRequest {
+    
+}
+
+message GetErrorsResponse {
+    repeated string lines = 1;
+}
