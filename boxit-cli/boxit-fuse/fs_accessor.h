@@ -3,7 +3,7 @@
 #include <types.h>
 #include <package.h>
 #include <services/service_base.h>
-
+#include <utils.h>
 class fs_accessor : public service_base<FileSystem>
 {
 public:
@@ -48,7 +48,6 @@ public:
             writer->Write(rq1);
 
         }
-        printf("Writes done");
 
 
         writer->WritesDone();

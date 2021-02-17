@@ -189,7 +189,7 @@ void package_repository::reload(const std::filesystem::__cxx11::path &repository
 
 std::ofstream package_repository::package_stream(const branch_t &branch, const repo_t &repo, const package &package)
 {
-    std::ofstream result(m_paths.overlay_package(package.filename()), std::ios::out);
+    std::ofstream result(m_paths.overlay_package(package.filename()), std::ios::binary | std::ios::out | std::ios::app);
 
     auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
 

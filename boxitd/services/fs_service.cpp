@@ -22,21 +22,32 @@ std::set<package> fs_service::get_packages(const branch_t &branch, const repo_t 
     return global::repository.get_pkgs(branch,repo);
 }
 
-bool fs_service::write(const branch_t &branch, const repo_t &repo, const package &pkg, off_t offset, std::istream &data)
+bool fs_service::write(const branch_t &branch, const repo_t &repo, const package &pkg, off_t offset, ::grpc::ServerReader<WriteRequest> *reader)
 {
-    BOOST_LOG_TRIVIAL(info) << "Started writing " << pkg.filename();
+    BOOST_LOG_TRIVIAL(info) << "Started writing " << pkg.filename() << " at 0x" << std::hex << offset;
     auto stream = global::repository.package_stream(branch,repo, pkg);
 
-    stream.seekp(offset);
 
-    for(char c; data.get(c); ){
-        stream << c;
+    stream.seekp(offset, std::ios::beg);
 
+    int64_t size = 0;
 
+    WriteRequest rq;
+    while(reader->Read(&rq)){
 
+        if(rq.content_case()!=WriteRequest::ContentCase::kDataBlock){
+            BOOST_LOG_TRIVIAL(info) << "You should read metadata first";
+            return false;
+        }
 
+        stream.write(rq.data_block().data().data(),rq.data_block().size());
+
+        size+=rq.data_block().size();
+
+        BOOST_LOG_TRIVIAL(info) << "0x" << std::hex << size;
     }
 
+    stream.close();
 
 
 

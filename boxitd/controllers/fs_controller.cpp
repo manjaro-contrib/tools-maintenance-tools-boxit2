@@ -49,14 +49,11 @@ grpc::Status fs_controller::WritePackage(grpc::ServerContext *context, ::grpc::S
         return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT, "Metadata should go first");
     }
 
-
-    BOOST_LOG_TRIVIAL(info) << "Reader: " << reader;
-
-    auto buffer = grpc_streambuf(reader);
-    auto stream = std::istream(&buffer);
+//    auto buffer = grpc_streambuf(reader);
+//    auto stream = std::istream(&buffer);
 
 
-    fs_service::write(rq.metadata().branch(), rq.metadata().repo(), rq.metadata().package_name(), rq.metadata().offset(), stream);
+    fs_service::write(rq.metadata().branch(), rq.metadata().repo(), rq.metadata().package_name(), rq.metadata().offset(),reader);
 
     return grpc::Status::OK;
 
