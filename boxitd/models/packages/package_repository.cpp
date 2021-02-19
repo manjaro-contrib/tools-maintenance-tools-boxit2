@@ -293,6 +293,7 @@ void package_repository::update_entries(const branch_t& br,const repo_t& repo)
                 data = reader.ExtractNext();
             }
         }
+        BOOST_LOG_TRIVIAL(info) << fmt::format("[{}][{}] has {} packages", br, repo, m_table[br][repo].size());
     } else {
         std::filesystem::create_directories(m_paths.terminal(br,repo));
     }

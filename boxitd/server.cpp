@@ -17,9 +17,7 @@ class Auth : public grpc::AuthMetadataProcessor {
 public:
     virtual grpc::Status Process(const InputMetadata &auth_metadata, grpc::AuthContext *context, OutputMetadata *consumed_auth_metadata, OutputMetadata *response_metadata) override
     {
-        for(const auto& el : auth_metadata){
-        BOOST_LOG_TRIVIAL(info) << el.first << " " << el.second;
-        }
+
         auto username_it = auth_metadata.find("username");
         auto password_it = auth_metadata.find("password");
         if (username_it == auth_metadata.end() || password_it == auth_metadata.end()){
@@ -38,7 +36,6 @@ public:
         consumed_auth_metadata->insert({"username", username});
         consumed_auth_metadata->insert({"password", password});
 
-        BOOST_LOG_TRIVIAL(info) << "Processed ok";
 
         return grpc::Status::OK;
     }

@@ -44,7 +44,6 @@ bool fs_service::write(const branch_t &branch, const repo_t &repo, const package
 
         size+=rq.data_block().size();
 
-        BOOST_LOG_TRIVIAL(info) << "0x" << std::hex << size;
     }
 
     stream.close();
