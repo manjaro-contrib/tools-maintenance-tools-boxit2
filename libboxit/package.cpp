@@ -154,25 +154,9 @@ int rpmvercmp(const std::string& a_orig,const std::string& b_orig)
 
 }
 
-int package::compare(const std::string& a, const std::string& b)
+int evr::compare(const evr& evr1, const evr& evr2)
 {
     int ret;
-
-    /* ensure our strings are not null */
-    if(a.length()==0 && b.length()==0) {
-        return 0;
-    } else if(a.length()==0) {
-        return -1;
-    } else if(b.length()==0) {
-        return 1;
-    }
-
-    if(a==b) {
-        return 0;
-    }
-
-   auto evr1 = evr::parse(a);
-   auto evr2 = evr::parse(b);
 
     ret = rpmvercmp(evr1.epoch, evr2.epoch);
     if(ret == 0) {

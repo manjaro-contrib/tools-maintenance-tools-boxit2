@@ -10,6 +10,31 @@ struct evr{
 
     std::string string() const;
     bool empty() const {return epoch.empty() && version.empty() && release.empty();}
+
+    static int compare(const evr& lh, const evr& rh);
+
+    bool operator<(const evr& other)const{
+        return compare(*this, other)==-1;
+    }
+
+    bool operator>(const evr& other)const{
+        return compare(*this, other)==1;
+    }
+
+    bool operator==(const evr& other)const{
+        return compare(*this, other)==0;
+    }
+
+    bool operator<=(const evr& other)const{
+        auto ret = compare(*this, other);
+
+        return ret==-1 || ret==0;
+    }
+    bool operator>=(const evr& other)const {
+        auto ret = compare(*this, other);
+
+        return ret==1 || ret==0;
+    }
 };
 
 class package
@@ -22,30 +47,11 @@ public:
 
     package(const std::string& fname):m_file_name(fname){}
 
-    static int compare(const std::string& lh, const std::string& rh);
+    bool operator < (const package& other) const {
+        return this->filename()<other.filename();
 
-    bool operator<(const package& other)const{
-        return compare(this->m_file_name, other.m_file_name)==-1;
     }
 
-    bool operator>(const package& other)const{
-        return compare(this->m_file_name, other.m_file_name)==1;
-    }
-
-    bool operator==(const package& other)const{
-        return compare(this->m_file_name, other.m_file_name)==0;
-    }
-
-    bool operator<=(const package& other)const{
-        auto ret = compare(this->m_file_name, other.m_file_name);
-
-        return ret==-1 || ret==0;
-    }
-    bool operator>=(const package& other)const {
-        auto ret = compare(this->m_file_name, other.m_file_name);
-
-        return ret==1 || ret==0;
-    }
 
 private:
     std::string m_file_name;
