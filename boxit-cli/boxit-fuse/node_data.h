@@ -17,9 +17,10 @@ class node_data {
 public:
     virtual ~node_data() = default;
     virtual struct stat getattr() = 0;
-    virtual std::any read() = 0;
-    virtual std::set<std::string> readdir() = 0;
+    virtual std::any read(){return {};}
+    virtual std::set<std::string> readdir(){return {};};
     virtual void write(std::istream& data, off_t offset){}
+    virtual bool unlink(){return false;}
 
     void set_channel(std::shared_ptr<grpc::Channel> channel){
         m_channel = channel;
@@ -41,9 +42,6 @@ public:
 
         return result;
     }
-    virtual std::any read() override
-    {
-    }
     virtual std::set<std::string> readdir() override
     {
         return fs_accessor(m_channel).get_root();
@@ -64,10 +62,7 @@ public:
 
         return result;
     }
-    virtual std::any read() override
-    {
 
-    }
     virtual std::set<std::string> readdir() override
     {
         return fs_accessor(m_channel).get_branch(m_name);
@@ -91,9 +86,7 @@ public:
 
         return result;
     }
-    virtual std::any read() override
-    {
-    }
+
     virtual std::set<std::string> readdir() override
     {
         return fs_accessor(m_channel).get_repo_packages(m_branch,m_repo);
@@ -120,14 +113,17 @@ public:
     }
     virtual std::any read() override
     {
+        ///TODO
     }
-    virtual std::set<std::string> readdir() override
-    {
-        return {};
-    }
+
     virtual void write(std::istream& data, off_t offset) override
     {
         fs_accessor(m_channel).write(m_branch, m_repo, m_pkg, offset, data);
+    }
+
+    virtual bool unlink() override
+    {
+        return fs_accessor(m_channel).remove(m_branch, m_repo, m_pkg);
     }
 
 private:

@@ -49,13 +49,17 @@ grpc::Status fs_controller::WritePackage(grpc::ServerContext *context, ::grpc::S
         return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT, "Metadata should go first");
     }
 
-//    auto buffer = grpc_streambuf(reader);
-//    auto stream = std::istream(&buffer);
-
 
     fs_service::write(rq.metadata().branch(), rq.metadata().repo(), rq.metadata().package_name(), rq.metadata().offset(),reader);
 
     return grpc::Status::OK;
 
+}
+
+grpc::Status fs_controller::RemovePackage(grpc::ServerContext *context, const RemoveRequest *request, RemoveReply *response)
+{
+    return fs_service::remove(request->branch(), request->repo(), request->package_name())
+           ?grpc::Status::OK
+           :grpc::Status(grpc::StatusCode::NOT_FOUND, "File cannot be removed");
 }
 

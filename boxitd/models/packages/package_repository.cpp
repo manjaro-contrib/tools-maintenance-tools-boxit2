@@ -171,6 +171,7 @@ void package_repository::add_source(const repo_t &repo,package_source_ptr ptr)
 std::set<package> package_repository::get_pkgs(const branch_t &branch, const repo_t &repo)
 {
     if(m_branches.contains(branch) && m_repos.contains(repo)){
+
         return {m_table[branch][repo].begin(), m_table[branch][repo].end()};
     } else {
         throw std::invalid_argument("No such branch or repository");
@@ -187,6 +188,21 @@ void package_repository::reload(const std::filesystem::__cxx11::path &repository
     load_from_yaml(repository_name);
 }
 
+bool package_repository::remove(const branch_t &branch, const repo_t &repo, const package &package)
+{
+    auto success = std::filesystem::remove(m_paths.package(branch, repo, package.filename()));
+    success |= std::filesystem::remove(m_paths.overlay_package(package.filename()));
+    success |= std::filesystem::remove(m_paths.pool_package(package.filename()));
+
+    namespace bp = boost::process;
+
+    bp::spawn(bp::search_path("repo-remove"),m_paths.database(branch,repo).string()+".tar.xz",
+                          m_paths.package(branch,repo,package.filename()).string(),
+                          bp::std_err > bp::null, bp::std_out > bp::null);
+
+    return success;
+}
+
 std::ofstream package_repository::package_stream(const branch_t &branch, const repo_t &repo, const package &package)
 {
     std::ofstream result(m_paths.overlay_package(package.filename()), std::ios::binary | std::ios::out | std::ios::app);
@@ -197,6 +213,32 @@ std::ofstream package_repository::package_stream(const branch_t &branch, const r
         std::filesystem::create_symlink(relative_overlay / package.filename(),
                                         m_paths.package(branch, repo, package.filename()));
     }
+    auto relative_pool = std::filesystem::relative(m_paths.pool(), m_paths.terminal(branch,repo));
+
+    auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
+                              [=](auto& pkg){
+        return pkg.name()==package.name();
+    });
+
+    if(found!=m_table[branch][repo].end()){
+
+        BOOST_LOG_TRIVIAL(info) << fmt::format("Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
+
+        std::filesystem::remove(m_paths.package(branch, repo, found->filename()));
+        std::filesystem::remove(m_paths.pool() / found->filename());
+
+        m_table[branch][repo].erase(found);
+
+    }
+
+    m_table[branch][repo].emplace(package);
+
+
+    namespace bp = boost::process;
+
+    bp::spawn(bp::search_path("repo-add"),m_paths.database(branch,repo).string()+".tar.xz",
+                          m_paths.package(branch,repo,package.filename()).string(),
+                          bp::std_err > bp::null, bp::std_out > bp::null);
 
     return result;
 }
@@ -239,9 +281,10 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
             BOOST_LOG_TRIVIAL(info) << fmt::format("Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
 
             std::filesystem::remove(m_paths.package(branch, repo, found->filename()));
-            std::filesystem::remove(relative_pool / found->filename());
+            std::filesystem::remove(m_paths.pool_package(m_paths.pool() / found->filename()));
 
             result.removed.emplace_back(*found);
+            m_table[branch][repo].erase(found);
         }
 
 

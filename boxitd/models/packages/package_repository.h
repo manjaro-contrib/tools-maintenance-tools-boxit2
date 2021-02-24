@@ -44,7 +44,10 @@ public:
 
    void reload(const std::filesystem::path& repository_name);
 
+   bool remove(const branch_t& branch, const repo_t& repo, const package& package);
+
    std::ofstream package_stream(const branch_t& branch, const repo_t& repo, const package& package);
+
 
 private:
 

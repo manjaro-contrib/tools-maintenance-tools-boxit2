@@ -16,5 +16,6 @@ public:
     static std::set<package> get_packages(const branch_t& branch, const repo_t& repo);
     static bool write(const branch_t& branch, const repo_t& repo, const package& pkg, off_t offset, ::grpc::ServerReader<WriteRequest> *reader);
     static std::ostream read(const package& pkg);
+    static bool remove(const branch_t& branch, const repo_t& repo, const package& pkg);
 
 };

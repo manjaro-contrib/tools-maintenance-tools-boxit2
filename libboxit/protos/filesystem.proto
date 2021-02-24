@@ -6,6 +6,7 @@ service FileSystem {
     rpc GetRepoPackages(PackagesRequest) returns (PackagesReply){}
     rpc GetPackage(PackageRequest) returns (PackageReply){}
     rpc WritePackage(stream WriteRequest) returns (WriteReply){}
+    rpc RemovePackage(RemoveRequest) returns (RemoveReply){}
 }
 
 message Data {
@@ -40,9 +41,14 @@ message WriteRequest {
         Data data_block = 2;
     }
 }
+message RemoveRequest {
+    string branch = 1;
+    string repo = 2;
+    string package_name = 3;
+}
 
 message RootReply {
-        repeated string branches = 1;
+    repeated string branches = 1;
 }
 message BranchReply {
     repeated string repos = 1;
@@ -55,4 +61,7 @@ message PackageReply {
 }
 message WriteReply {
     
+}
+message RemoveReply {
+
 }

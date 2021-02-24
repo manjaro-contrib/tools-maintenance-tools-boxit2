@@ -15,10 +15,15 @@ int write(const char* path, const char* buffer, size_t size, off_t offset, fuse_
 {
     return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->write(path, buffer, size, offset);
 }
+int unlink (const char *path)
+{
+    return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->unlink(path);
+}
 
 boxitfs_fuse_operations::boxitfs_fuse_operations()
 {
     fuse_operations::readdir = &::readdir;
     fuse_operations::getattr = &::getattr;
     fuse_operations::write = &::write;
+    fuse_operations::unlink = &::unlink;
 }

@@ -58,3 +58,12 @@ std::ostream fs_service::read(const package &pkg)
 {
 
 }
+
+bool fs_service::remove(const branch_t &branch, const repo_t &repo, const package &pkg)
+{
+    BOOST_LOG_TRIVIAL(info) << "Removing " << branch << "/" << repo << "/" << pkg.filename();
+
+    return global::repository.remove(branch, repo, pkg);
+
+
+}

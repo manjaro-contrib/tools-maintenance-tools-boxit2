@@ -10,4 +10,5 @@ public:
     ::grpc::Status GetRepoPackages(::grpc::ServerContext * context, const ::PackagesRequest * request, ::PackagesReply * response) override;
     ::grpc::Status GetPackage(::grpc::ServerContext * context, const ::PackageRequest * request, ::PackageReply * response) override;
     ::grpc::Status WritePackage(::grpc::ServerContext *context, ::grpc::ServerReader<WriteRequest> *reader, ::WriteReply *response) override;
+    ::grpc::Status RemovePackage(::grpc::ServerContext *context, const ::RemoveRequest *request, ::RemoveReply *response) override;
 };

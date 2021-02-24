@@ -55,4 +55,22 @@ public:
 
         return 0;
     }
+
+    bool remove(const branch_t& branch,const repo_t& repo, const package& pkg){
+
+        RemoveRequest rq;
+
+        rq.set_branch(branch);
+        rq.set_repo(repo);
+        rq.set_package_name(pkg.filename());
+
+        RemoveReply rp;
+
+        auto ctx = context();
+
+        auto status = m_stub->RemovePackage(ctx.get(), rq, &rp);
+
+
+        return status.ok();
+    }
 };

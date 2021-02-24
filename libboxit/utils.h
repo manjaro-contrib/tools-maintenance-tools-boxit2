@@ -4,7 +4,14 @@
 #include <string>
 #include <iomanip>
 #include <iostream>
+#include <grpc++/grpc++.h>
 namespace utils {
+
+inline std::string extract_metadata(::grpc::ServerContext* ctx,const std::string& key)
+{
+    auto it = ctx->auth_context()->FindPropertyValues(key)[0];
+    return {it.begin(), it.end()};
+}
 
  inline std::string sha256(const std::string& str)
 {

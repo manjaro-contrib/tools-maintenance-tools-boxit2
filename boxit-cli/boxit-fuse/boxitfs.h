@@ -15,6 +15,7 @@ public:
     int getattr(const std::filesystem::path& path, struct stat& st);
     int readdir(const std::filesystem::path& path, std::any buffer, fuse_fill_dir_t filler, off_t offset);
     int write(const std::filesystem::path& path, std::any buffer, size_t size, off_t offset);
+    int unlink(const std::filesystem::path& path);
 
     void set_сhannel(const std::shared_ptr<grpc::Channel> &channel);
 

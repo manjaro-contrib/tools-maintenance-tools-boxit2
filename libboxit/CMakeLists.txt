@@ -5,6 +5,7 @@ cmake_minimum_required(VERSION 3.5)
 find_package(Protobuf REQUIRED)
 find_package(fmt REQUIRED)
 
+
 add_subdirectory(protos)
 
 add_library(${PROJECT_NAME} SHARED

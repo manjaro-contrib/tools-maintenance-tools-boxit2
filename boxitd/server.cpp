@@ -36,6 +36,8 @@ public:
         consumed_auth_metadata->insert({"username", username});
         consumed_auth_metadata->insert({"password", password});
 
+        context->AddProperty("username", username);
+        context->SetPeerIdentityPropertyName("username"); 
 
         return grpc::Status::OK;
     }

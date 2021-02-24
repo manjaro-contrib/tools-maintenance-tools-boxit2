@@ -24,11 +24,11 @@ int boxitfs::readdir(const std::filesystem::path &path, std::any buffer, fuse_fi
         }
         return 0;
     } else {
-        return 1;
+        return -1;
     }
 }
 
-int boxitfs::write(const std::filesystem::__cxx11::path &path, std::any buffer, size_t size, off_t offset)
+int boxitfs::write(const std::filesystem::path &path, std::any buffer, size_t size, off_t offset)
 {
     std::stringstream str;
 
@@ -45,7 +45,17 @@ int boxitfs::write(const std::filesystem::__cxx11::path &path, std::any buffer, 
     return size;
 }
 
-std::unique_ptr<node_data> boxitfs::get_node(const std::filesystem::__cxx11::path &path)
+int boxitfs::unlink(const std::filesystem::path &path)
+{
+    auto node = get_node(path);
+
+    if(!node){
+        return -1;
+    }
+    return node->unlink()?0:-1;
+}
+
+std::unique_ptr<node_data> boxitfs::get_node(const std::filesystem::path &path)
 {
     std::vector<std::string> path_parts;
      for(auto& part : path){
