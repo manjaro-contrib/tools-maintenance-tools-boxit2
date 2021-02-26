@@ -41,6 +41,9 @@ public:
     {
         return m_repos;
     }
+    
+    bool repo_add(const branch_t& branch, const repo_t& repo, const package& pkg);
+    bool repo_remove(const branch_t& branch, const repo_t& repo, const package& pkg);
 
    void reload(const std::filesystem::path& repository_name);
 

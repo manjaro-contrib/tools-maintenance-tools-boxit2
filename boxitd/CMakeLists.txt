@@ -90,3 +90,6 @@ target_link_libraries(${PROJECT_NAME}
     moor
     mailio
     )
+
+file(COPY ../thirdparty/repo-add DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/scripts/)
+file(CREATE_LINK ${CMAKE_CURRENT_BINARY_DIR}/scripts/repo-add ${CMAKE_CURRENT_BINARY_DIR}/scripts/repo-remove SYMBOLIC)

@@ -13,12 +13,12 @@
 
 
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
-    :m_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"))
+:m_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"))
 {
     if(!std::filesystem::exists(m_paths.pool())){
         std::filesystem::create_directories(m_paths.pool());
     }
-
+    
     load_from_yaml(repository_name);
 }
 bool package_repository::sync(const user &usr)
@@ -26,42 +26,42 @@ bool package_repository::sync(const user &usr)
     std::thread thread([=](){
         std::lock_guard<std::mutex> guard(m_lock);
         for (auto& branch : m_syncable_branches){
-
-#pragma omp parallel for
+            
+            #pragma omp parallel for
             for( std::size_t i = 0; i < m_sources.size(); i++){
-
+                
                 auto it = m_sources.begin();
                 std::advance(it, i);
-
+                
                 auto& repo = it->first;
                 auto& sources = it->second;
-
+                
                 std::vector<boxit_message> msgs;
-
+                
                 BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
-
+                
                 for( auto& source : sources){
-                   auto summary = download_pkgs(branch, repo, source.get());
-
-
+                    auto summary = download_pkgs(branch, repo, source.get());
+                    
+                    
                     boxit_message msg;
                     msg.branch(branch);
                     msg.repository(repo);
                     msg.arch(package_arch::x86_64); ///TODO: architecture support
                     msg.user(usr.name);
-
+                    
                     msg.new_packages(summary.added);
                     msg.removed_packages(summary.removed);
-
-
+                    
+                    
                     msgs.emplace_back(msg);
-
-
+                    
+                    
                 }
                 BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
-
+                
                 using namespace std::chrono_literals;
-
+                
                 mailio::smtp smtp("localhost", 25);
                 smtp.authenticate("","",mailio::smtp::auth_method_t::NONE);
                 for(const auto& msg : msgs){
@@ -87,7 +87,7 @@ bool package_repository::sync(const std::string &repo)
                 download_pkgs(branch, repo, source.get());
             }
         }
-
+        
     });
     thread.detach();
     return true;
@@ -98,39 +98,39 @@ bool package_repository::snap(const branch_t &source_branch,
                               const repo_t &repo,
                               const std::vector<std::string> &ignore_pkg_names)
 {
-
-
+    
+    
     if(!m_branches.contains(source_branch)){
         throw std::invalid_argument("No such source branch");
     }
-
+    
     for(auto& file : boost::make_iterator_range(std::filesystem::directory_iterator(m_paths.terminal(target_branch,repo)),{})){
         std::filesystem::remove(file);
     }
-
-
+    
+    
     std::filesystem::copy(m_paths.terminal(source_branch,repo), m_paths.terminal(target_branch,repo),std::filesystem::copy_options::recursive|std::filesystem::copy_options::copy_symlinks);
-
+    
     if(m_branches.contains(target_branch)){
         m_table[target_branch][repo].clear();
-
+        
     }
     update_entries(target_branch, repo);
-
+    
     return true;
-
+    
 }
 
 branch_comparison_t package_repository::compare(const branch_t &source_branch, const branch_t &target_branch)
 {
-
+    
     branch_comparison_t result;
-
+    
     for(const auto& repo_name : m_repos) {
         auto source_repository = m_table[source_branch][repo_name];
         auto target_repository = m_table[target_branch][repo_name];
-
-
+        
+        
         for(const auto& package : source_repository){
             result[package.name()].first = package.version();
         }
@@ -138,7 +138,7 @@ branch_comparison_t package_repository::compare(const branch_t &source_branch, c
             result[package.name()].second = package.version();
         }
     }
-
+    
     return result;
 }
 
@@ -157,7 +157,7 @@ void package_repository::add_branch(const std::string &name, bool syncable)
 void package_repository::add_repo(const std::string &name)
 {
     m_repos.emplace(name);
-
+    
     for(auto& br : m_branches) {
         update_entries(br,name);
     }
@@ -171,19 +171,19 @@ void package_repository::add_source(const repo_t &repo,package_source_ptr ptr)
 std::set<package> package_repository::get_pkgs(const branch_t &branch, const repo_t &repo)
 {
     if(m_branches.contains(branch) && m_repos.contains(repo)){
-
+        
         return {m_table[branch][repo].begin(), m_table[branch][repo].end()};
     } else {
         throw std::invalid_argument("No such branch or repository");
     }
-
+    
 }
 
 void package_repository::reload(const std::filesystem::__cxx11::path &repository_name)
 {
-
+    
     std::lock_guard<std::mutex> guard(m_lock);
-
+    
     m_paths = repository_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"));
     load_from_yaml(repository_name);
 }
@@ -191,104 +191,109 @@ void package_repository::reload(const std::filesystem::__cxx11::path &repository
 bool package_repository::remove(const branch_t &branch, const repo_t &repo, const package &package)
 {
     auto success = std::filesystem::remove(m_paths.package(branch, repo, package.filename()));
+    success |= std::filesystem::remove(m_paths.signature(branch, repo, package.filename()));
     success |= std::filesystem::remove(m_paths.overlay_package(package.filename()));
     success |= std::filesystem::remove(m_paths.pool_package(package.filename()));
-
+    
     namespace bp = boost::process;
-
-    bp::spawn(bp::search_path("repo-remove"),m_paths.database(branch,repo).string()+".tar.xz",
-                          m_paths.package(branch,repo,package.filename()).string(),
-                          bp::std_err > bp::null, bp::std_out > bp::null);
-
+    
+    repo_remove(branch,repo,package);
+    auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
+                              [=](auto& pkg){
+                                  return pkg.name()==package.name();
+                              });
+    m_table[branch][repo].erase(found);
+    
+    
+    
     return success;
 }
 
 std::ofstream package_repository::package_stream(const branch_t &branch, const repo_t &repo, const package &package)
 {
     std::ofstream result(m_paths.overlay_package(package.filename()), std::ios::binary | std::ios::out | std::ios::app);
-
+    
     auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
-
+    
     if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
         std::filesystem::create_symlink(relative_overlay / package.filename(),
                                         m_paths.package(branch, repo, package.filename()));
     }
     auto relative_pool = std::filesystem::relative(m_paths.pool(), m_paths.terminal(branch,repo));
-
+    
     auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
                               [=](auto& pkg){
-        return pkg.name()==package.name();
-    });
-
+                                  return pkg.name()==package.name();
+                              });
+    
     if(found!=m_table[branch][repo].end()){
-
+        
         BOOST_LOG_TRIVIAL(info) << fmt::format("Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
-
+        
         std::filesystem::remove(m_paths.package(branch, repo, found->filename()));
         std::filesystem::remove(m_paths.pool() / found->filename());
-
+        
+        repo_remove(branch,repo,*found);
+        
         m_table[branch][repo].erase(found);
-
+        
     }
-
+    
     m_table[branch][repo].emplace(package);
-
-
+    
+    
     namespace bp = boost::process;
-
-    bp::spawn(bp::search_path("repo-add"),m_paths.database(branch,repo).string()+".tar.xz",
-                          m_paths.package(branch,repo,package.filename()).string(),
-                          bp::std_err > bp::null, bp::std_out > bp::null);
-
+    
+    repo_add(branch,repo,package);
+    
     return result;
 }
 
 
 package_repository::summary package_repository::download_pkgs(const branch_t &branch, const repo_t &repo, package_source *source)
 {
-
+    
     summary result;
-
+    
     using namespace std::chrono_literals;
-    namespace bp = boost::process;
-
+    
     auto relative_pool = std::filesystem::relative(m_paths.pool(), m_paths.terminal(branch,repo));
     auto packages = source->get_avaiable_packages();
-
-    BOOST_LOG_TRIVIAL(info) << "[" << repo <<"]"<<" Source has " << packages.size() << " packages";
-
+    
+    BOOST_LOG_TRIVIAL(info) << "\"" << repo <<"\":"<<" source has " << packages.size() << " packages";
+    
     for(auto& package : packages){
-
+        
         //we already have this package in repository; skipping...
         if(m_table[branch][repo].contains(package)){
             continue;
         }
-
+        
         std::this_thread::sleep_for(2s);
-
-
+        
+        
         if(!std::filesystem::exists(relative_pool / package.filename())){
             source->download_to_pool(package.filename(), m_paths.pool());
         }
-
+        
         auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
                                   [=](auto& pkg){
-            return pkg.name()==package.name();
-        });
-
+                                      return pkg.name()==package.name();
+                                  });
+        
         if(found!=m_table[branch][repo].end()){
-
+            
             BOOST_LOG_TRIVIAL(info) << fmt::format("Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
-
+            
             std::filesystem::remove(m_paths.package(branch, repo, found->filename()));
             std::filesystem::remove(m_paths.pool_package(m_paths.pool() / found->filename()));
-
+            
             result.removed.emplace_back(*found);
             m_table[branch][repo].erase(found);
         }
-
-
-
+        
+        
+        
         if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
             std::filesystem::create_symlink(relative_pool / package.filename(),
                                             m_paths.package(branch, repo, package.filename()));
@@ -297,15 +302,13 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
             std::filesystem::create_symlink(relative_pool / (package.filename()+".sig"),
                                             m_paths.signature(branch, repo, package.filename()));
         }
-
-
+        
+        
         result.added.emplace_back(package);
-
+        
         m_table[branch][repo].emplace(package);
-
-        boost::process::spawn(bp::search_path("repo-add"),m_paths.database(branch,repo).string()+".tar.xz",
-                              m_paths.package(branch,repo,package.filename()).string(),
-                              bp::std_err > bp::null, bp::std_out > bp::null);
+        
+        repo_add(branch,repo,package);
     }
     return result;
 }
@@ -314,24 +317,24 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
 
 void package_repository::update_entries(const branch_t& br,const repo_t& repo)
 {
-
+    
     m_table.emplace(br,repo, std::set<package>());
     if (std::filesystem::exists(m_paths.terminal(br,repo))){
         if(std::filesystem::exists(m_paths.database(br,repo).string()+".tar.xz")){
-
+            
             moor::ArchiveReader reader(m_paths.database(br,repo).string()+".tar.xz");
             auto data = reader.ExtractNext();
-
+            
             while(data.first.length() > 0)
             {
-
+                
                 if(boost::ends_with(data.first, "/desc")){
-
+                    
                     pacman_db_parser parser{{reinterpret_cast<char*>(data.second.data())}};
-
+                    
                     m_table[br][repo].emplace(package{
-                                                  parser["FILENAME"]
-                                              });
+                        parser["FILENAME"]
+                    });
                 }
                 data = reader.ExtractNext();
             }
@@ -346,14 +349,14 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
 {
     m_branches.clear();
     m_repos.clear();
-
+    
     m_table.clear();
-
+    
     try{
         auto node = YAML::LoadFile(filename);
-
+        
         auto branches = global::settings_manager.get<std::vector<std::string>>("branches");
-
+        
         for(const auto &branch : branches.value_or(std::vector<std::string>())){
             if(branch=="unstable"){
                 add_branch(branch,true);
@@ -361,11 +364,11 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
                 add_branch(branch);
             }
         }
-
+        
         for (const auto &repo : node){
-
+            
             add_repo(repo.first.as<std::string>());
-
+            
             for (const auto& source : repo.second["sources"]){
                 if(source["type"].as<std::string>()=="repository"){
                     add_source(repo.first.as<std::string>(),
@@ -374,9 +377,54 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
             }
         }
     } catch (YAML::BadFile& exception){
-
+        
     }
     if(m_repos.size()==0 || m_branches.size()==0){
         BOOST_LOG_TRIVIAL(warning) << "No branches or repositories are configured, BoxIt2 server will be malfunctioned. Check your settings.";
     }
+}
+
+std::optional<std::filesystem::path> get_script(const std::string& script)
+{
+    namespace bp = boost::process;
+    auto full_path = static_cast<std::filesystem::path>(bp::search_path(script).string());
+    
+    if(!full_path.empty()){
+        return std::make_optional(full_path);
+    }
+    full_path = std::filesystem::absolute(std::filesystem::path("scripts") / script);
+    if(std::filesystem::exists(full_path)){
+            return std::make_optional(full_path);
+    }
+    return {};
+}
+
+
+
+bool package_repository::repo_add(const branch_t& branch, const repo_t& repo, const package& pkg)
+{
+    namespace bp = boost::process;
+    
+    auto script = get_script("repo-add");
+    
+    if(!script.has_value()){return false;}
+    
+    BOOST_LOG_TRIVIAL(info) << fmt::format("Adding {2} to [{0}][{1}]", branch, repo, pkg.filename());
+    return bp::child(script.value().string(),m_paths.database(branch,repo).string()+".tar.xz",
+                                 m_paths.package(branch,repo,pkg.filename()).string(),
+                                 bp::std_err > bp::null, bp::std_out > bp::null) == 0;
+}
+
+bool package_repository::repo_remove(const branch_t& branch, const repo_t& repo, const package& pkg)
+{
+    namespace bp = boost::process;
+    
+    auto script = get_script("repo-remove");
+    
+    if(!script.has_value()){return false;}
+    
+    BOOST_LOG_TRIVIAL(info) << fmt::format("Removing {2} from [{0}][{1}]", branch, repo, pkg.filename());
+    return bp::child(script.value().string(),m_paths.database(branch,repo).string()+".tar.xz",
+                                 m_paths.package(branch,repo,pkg.filename()).string(),
+                                 bp::std_err > bp::null, bp::std_out > bp::null) == 0;
 }
