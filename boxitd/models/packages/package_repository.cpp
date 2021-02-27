@@ -242,7 +242,6 @@ std::ofstream package_repository::package_stream(const branch_t &branch, const r
     m_table[branch][repo].emplace(package);
     
     
-    namespace bp = boost::process;
     
     repo_add(branch,repo,package);
     
@@ -386,45 +385,57 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
 
 std::optional<std::filesystem::path> get_script(const std::string& script)
 {
-    namespace bp = boost::process;
-    auto full_path = static_cast<std::filesystem::path>(bp::search_path(script).string());
+    //cache found scripts
+    static std::map<std::string, std::optional<std::filesystem::path>> found_scripts;
     
-    if(!full_path.empty()){
-        return std::make_optional(full_path);
+    auto cached_path = found_scripts.find(script);
+    if(cached_path != found_scripts.end()){
+        return cached_path->second;
     }
-    full_path = std::filesystem::absolute(std::filesystem::path("scripts") / script);
-    if(std::filesystem::exists(full_path)){
-            return std::make_optional(full_path);
+    
+    namespace bp = boost::process;
+    std::optional<std::filesystem::path> full_path = bp::search_path(script).string();
+    
+    
+    if(full_path->empty()){
+        full_path = std::filesystem::absolute(std::filesystem::path("scripts") / script);
+        if(std::filesystem::exists(*full_path)){
+            full_path.reset();
+        }
     }
-    return {};
+    found_scripts[script] = full_path;
+    return full_path;
 }
+
+bool package_repository::repo_script(const std::string& script_path, const std::string& database, const std::string& package)
+{
+    namespace bp = boost::process;
+    
+    auto script = get_script(script_path);
+    
+    if(!script.has_value()){return false;}
+    
+    auto child = bp::child(script.value().string(),database, package, bp::std_out > bp::null, bp::std_err > bp::null);
+    child.wait();
+    
+    return child.exit_code() == 0;
+}
+
 
 
 
 bool package_repository::repo_add(const branch_t& branch, const repo_t& repo, const package& pkg)
 {
-    namespace bp = boost::process;
-    
-    auto script = get_script("repo-add");
-    
-    if(!script.has_value()){return false;}
-    
     BOOST_LOG_TRIVIAL(info) << fmt::format("Adding {2} to [{0}][{1}]", branch, repo, pkg.filename());
-    return bp::child(script.value().string(),m_paths.database(branch,repo).string()+".tar.xz",
-                                 m_paths.package(branch,repo,pkg.filename()).string(),
-                                 bp::std_err > bp::null, bp::std_out > bp::null) == 0;
+    return repo_script("repo-add", 
+                       m_paths.database(branch,repo).string()+".tar.xz",
+                       m_paths.package(branch,repo,pkg.filename()).string());
 }
 
 bool package_repository::repo_remove(const branch_t& branch, const repo_t& repo, const package& pkg)
 {
-    namespace bp = boost::process;
-    
-    auto script = get_script("repo-remove");
-    
-    if(!script.has_value()){return false;}
-    
-    BOOST_LOG_TRIVIAL(info) << fmt::format("Removing {2} from [{0}][{1}]", branch, repo, pkg.filename());
-    return bp::child(script.value().string(),m_paths.database(branch,repo).string()+".tar.xz",
-                                 m_paths.package(branch,repo,pkg.filename()).string(),
-                                 bp::std_err > bp::null, bp::std_out > bp::null) == 0;
+    BOOST_LOG_TRIVIAL(info) << fmt::format("Removing {2} from [{0}][{1}]", branch, repo, pkg.name());
+    return repo_script("repo-remove", 
+                       m_paths.database(branch,repo).string()+".tar.xz",
+                       pkg.name());
 }

@@ -42,8 +42,6 @@ public:
         return m_repos;
     }
     
-    bool repo_add(const branch_t& branch, const repo_t& repo, const package& pkg);
-    bool repo_remove(const branch_t& branch, const repo_t& repo, const package& pkg);
 
    void reload(const std::filesystem::path& repository_name);
 
@@ -53,6 +51,10 @@ public:
 
 
 private:
+    
+    bool repo_script(const std::string& script_path, const std::string& database, const std::string& package);
+    bool repo_add(const branch_t& branch, const repo_t& repo, const package& pkg);
+    bool repo_remove(const branch_t& branch, const repo_t& repo, const package& pkg);
 
    struct summary{
        std::vector<package> removed;
