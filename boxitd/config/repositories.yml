@@ -1,0 +1,6 @@
+core:
+    sources:
+    -
+        type: repository
+        name: core
+        url: https://mirror.chaoticum.net/arch/core/os/x86_64
