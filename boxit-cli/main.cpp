@@ -113,9 +113,15 @@ int main(int argc, char** argv){
     grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
 
     auto creds = grpc::SslCredentials(ssl_opts);
+    grpc::ChannelArguments chargs;
+    auto target_override = global::settings.get<std::string>("ssl-target");
+    if(target_override.has_value()){
+        chargs.SetSslTargetNameOverride(target_override.value());
+    }
+    
 
-    channel = grpc::CreateChannel(host+":"+port,
-                          creds);
+    channel = grpc::CreateCustomChannel(host+":"+port,
+                          creds, chargs);
     
 
      if(!global::settings.get<std::string>("username").has_value()){

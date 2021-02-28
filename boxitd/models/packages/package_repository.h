@@ -15,6 +15,7 @@ class package_repository
 {
 public:
     package_repository(const std::filesystem::path& repository_name);
+    
     bool sync(const repo_t& repo);
     bool sync(const user& usr = user());
 
@@ -76,6 +77,10 @@ private:
 
     std::map<repo_t, std::vector<package_source_ptr>> m_sources;
 
+    
+    std::map<repo_t, std::set<std::string>> m_ignores;
+    std::set<std::string> m_global_ignores;
+    
     std::set<branch_t> m_syncable_branches;
 
     std::set<branch_t> m_branches;
@@ -84,6 +89,7 @@ private:
     summary download_pkgs(const branch_t& br,const repo_t& repo, package_source*);
     void update_entries(const branch_t& br,const repo_t& repo);
     void load_from_yaml(const std::filesystem::path& filename);
+    void import_ignores(const YAML::Node& nd,const std::string& repo = "");
 
     repository_paths m_paths;
 

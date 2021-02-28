@@ -259,12 +259,22 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
     auto relative_pool = std::filesystem::relative(m_paths.pool(), m_paths.terminal(branch,repo));
     auto packages = source->get_avaiable_packages();
     
+    
+    
     BOOST_LOG_TRIVIAL(info) << "\"" << repo <<"\":"<<" source has " << packages.size() << " packages";
     
     for(auto& package : packages){
         
-        //we already have this package in repository; skipping...
-        if(m_table[branch][repo].contains(package)){
+       
+        if(m_table[branch][repo].contains(package))
+        {
+            BOOST_LOG_TRIVIAL(info) << fmt::format("{} is already in repository, skipping...", package.filename());
+            continue;
+        }
+        if(m_ignores[repo].contains(package.name()) ||
+            m_global_ignores.contains(package.name()))
+        {
+            BOOST_LOG_TRIVIAL(info) << fmt::format("{} is in ignore list, skipping...", package.name());
             continue;
         }
         
@@ -363,6 +373,11 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
                 add_branch(branch);
             }
         }
+        auto glob_ignores = global::settings_manager.get<YAML::Node>("ignores");
+        
+        for(const auto& ignores : glob_ignores.value_or(YAML::Node())) {
+            import_ignores(ignores);
+        }
         
         for (const auto &repo : node){
             
@@ -373,6 +388,9 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
                     add_source(repo.first.as<std::string>(),
                                std::unique_ptr<package_source>(repo_source_factory().create_from_node(source)));
                 }
+            }
+            for (const auto& ignores : repo.second["ignores"]){
+                import_ignores(ignores, repo.first.as<std::string>());
             }
         }
     } catch (YAML::BadFile& exception){
@@ -399,12 +417,48 @@ std::optional<std::filesystem::path> get_script(const std::string& script)
     
     if(full_path->empty()){
         full_path = std::filesystem::absolute(std::filesystem::path("scripts") / script);
-        if(std::filesystem::exists(*full_path)){
+        if(!std::filesystem::exists(*full_path)){
             full_path.reset();
         }
     }
     found_scripts[script] = full_path;
     return full_path;
+}
+
+void package_repository::import_ignores(const YAML::Node& nd, const std::string& repo)
+{
+    
+    auto& ignorelist = repo.empty()?m_global_ignores:m_ignores[repo];
+    try{
+        if(nd.IsMap()){
+            if(nd["type"].as<std::string>()!="file"){
+                return;
+            }
+            std::ifstream str(nd["path"].as<std::string>());
+            
+            std::string ignore;
+            int num_of_ignores = 0;
+            
+            while(std::getline(str,ignore)){
+                
+                boost::trim(ignore);
+                
+                if(ignore.empty() || ignore.starts_with("#")){
+                    continue;
+                }
+                
+                ignorelist.insert(ignore);
+                num_of_ignores++;
+            }
+            BOOST_LOG_TRIVIAL(info)<<fmt::format("Imported ignore list \"{}\" with {} ignored packages for {}", nd["path"].as<std::string>(), num_of_ignores, repo.empty()?"global":repo);
+        }
+        else if (nd.IsSequence()){
+            for(const auto& ignore : nd){
+                ignorelist.insert(ignore.as<std::string>());
+            }
+        }
+    } catch (std::exception& e){}
+    
 }
 
 bool package_repository::repo_script(const std::string& script_path, const std::string& database, const std::string& package)
