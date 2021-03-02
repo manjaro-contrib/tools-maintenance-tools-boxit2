@@ -20,10 +20,16 @@ int unlink (const char *path)
     return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->unlink(path);
 }
 
+int release(const char *path, struct fuse_file_info *fi)
+{
+    
+}    
+
 boxitfs_fuse_operations::boxitfs_fuse_operations()
 {
     fuse_operations::readdir = &::readdir;
     fuse_operations::getattr = &::getattr;
     fuse_operations::write = &::write;
     fuse_operations::unlink = &::unlink;
+    fuse_operations::release = &::release;
 }

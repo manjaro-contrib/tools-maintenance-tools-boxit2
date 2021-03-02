@@ -22,6 +22,8 @@ public:
     std::filesystem::path overlay() const;
 
     std::filesystem::path overlay_package(const std::string& package_name) const;
+    
+    std::filesystem::path root() const;
 
 
 private:

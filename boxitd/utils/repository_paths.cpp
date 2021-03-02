@@ -45,3 +45,7 @@ std::filesystem::path repository_paths::overlay_package(const std::string &packa
 {
     return m_root_path / global::overlay_path / package_name;
 }
+
+std::filesystem::__cxx11::path repository_paths::root() const{
+    return m_root_path;
+}

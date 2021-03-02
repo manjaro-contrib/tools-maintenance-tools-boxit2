@@ -12,14 +12,21 @@ std::set<branch_t> fs_service::get_branches()
     return global::repository.branches();
 }
 
-std::set<repo_t> fs_service::get_repos(const branch_t &branch) ///TODO: check permissions
+std::set<repo_t> fs_service::get_repos(const branch_t &branch)
 {
     return global::repository.repos();
 }
 
-std::set<package> fs_service::get_packages(const branch_t &branch, const repo_t &repo)
+std::set<std::string> fs_service::get_packages(const branch_t &branch, const repo_t &repo)
 {
-    return global::repository.get_pkgs(branch,repo);
+    //TODO maybe do as different grpc endpoints?
+    auto pkgs = global::repository.get_pkgs(branch,repo);
+    
+    auto files = global::repository.get_signatures(branch,repo);
+    
+    std::transform(pkgs.begin(), pkgs.end(), std::inserter(files,files.end()), [](const package& pkg){return pkg.filename();});
+    
+    return files;
 }
 
 bool fs_service::write(const branch_t &branch, const repo_t &repo, const package &pkg, off_t offset, ::grpc::ServerReader<WriteRequest> *reader)

@@ -32,6 +32,7 @@ public:
     void add_source(const repo_t& repo,package_source_ptr ptr);
 
     std::set<package> get_pkgs(const branch_t& branch, const repo_t& repo);
+    std::set<std::string> get_signatures(const branch_t& branch, const repo_t& repo);
 
     std::set<branch_t> branches() const
     {

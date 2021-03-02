@@ -76,8 +76,10 @@ std::unique_ptr<node_data> boxitfs::get_node(const std::filesystem::path &path)
          node = std::make_unique<node_data_repo>(node_data_repo(path_parts[1],path_parts[2]));
          break;
     case 4:
-         node = std::make_unique<node_data_package>(node_data_package(path_parts[1],path_parts[2],path_parts[3]));
-         break;
+        if(path_parts[3].ends_with(".sig") || path_parts[3].ends_with(".pkg.tar.zst")){
+            node = std::make_unique<node_data_package>(node_data_package(path_parts[1],path_parts[2],path_parts[3]));
+            break;
+        }
      default:
          return nullptr;
      }
@@ -92,4 +94,9 @@ std::unique_ptr<node_data> boxitfs::get_node(const std::filesystem::path &path)
 void boxitfs::set_сhannel(const std::shared_ptr<grpc::Channel> &channel)
 {
     m_channel = channel;
+}
+
+int boxitfs::release(const std::filesystem::path& path) 
+{
+    
 }

@@ -425,6 +425,17 @@ std::optional<std::filesystem::path> get_script(const std::string& script)
     return full_path;
 }
 
+std::set< std::string > package_repository::get_signatures(const branch_t& branch, const repo_t& repo)
+{
+    std::set<std::string> result;
+    for(const auto& package : m_table[branch][repo]){
+        if(std::filesystem::exists(m_paths.signature(branch,repo,package.filename()))){
+            result.insert(package.filename()+".sig");
+        }
+    }
+    return result;
+}
+
 void package_repository::import_ignores(const YAML::Node& nd, const std::string& repo)
 {
     

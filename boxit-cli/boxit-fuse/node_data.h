@@ -97,6 +97,8 @@ private:
     repo_t m_repo;
 };
 
+
+///TODO: For now handles signatures as well
 class node_data_package : public node_data {
 public:
     explicit node_data_package(const branch_t& branch_name, const repo_t& repo_name, const package& pkg):m_branch(branch_name),m_repo(repo_name), m_pkg(pkg){}
