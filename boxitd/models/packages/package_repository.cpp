@@ -18,6 +18,9 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
     if(!std::filesystem::exists(m_paths.pool())){
         std::filesystem::create_directories(m_paths.pool());
     }
+    if(!std::filesystem::exists(m_paths.overlay())){
+        std::filesystem::create_directories(m_paths.overlay());
+    }
     
     load_from_yaml(repository_name);
 }
