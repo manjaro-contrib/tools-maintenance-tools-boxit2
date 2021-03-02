@@ -3,6 +3,7 @@
 #include <string>
 #include <functional>
 #include <thread>
+#include <atomic>
 
 class file_watcher
 {
