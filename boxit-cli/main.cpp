@@ -135,17 +135,7 @@ int main(int argc, char** argv){
          global::settings.save();
 
      }
-     if(!global::settings.get<std::string>("password").has_value()){
-         std::string password;
-
-         std::cout<<fmt::format("[{}] password: ",global::settings.get<std::string>("username").value());
-         password = get_password();
-
-         global::settings.set("password", std::string(password));
-
-         global::settings.save();
-
-     }
+     get_password();
     
      if(argc>1){
          commands.at(argv[1])(args);
