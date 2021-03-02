@@ -13,7 +13,7 @@
 
 
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
-:m_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"))
+:m_paths(global::settings_manager.get<std::string>("root").value_or("repository"))
 {
     if(!std::filesystem::exists(m_paths.pool())){
         std::filesystem::create_directories(m_paths.pool());
