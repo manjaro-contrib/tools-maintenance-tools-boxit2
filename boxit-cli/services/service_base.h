@@ -3,12 +3,14 @@
 #include <grpc++/grpc++.h>
 #include <global.h>
 #include <utils/secret.h>
+#include <fmt/format.h>
 static inline std::string get_password(){
     std::string password;
     secret sct = secret::lookup(global::settings.get<std::string>("username").value_or(""));
     if(sct.m_name.empty()){
         sct.m_name = global::settings.get<std::string>("username").value();
-        sct.m_password = password;
+        sct.m_password = getpass(fmt::format("[{}] password: ", sct.m_name).c_str());
+        password = sct.m_password;
         if(!sct.store()){
             std::cout<<"Can't store secret in a keychain\n";
         }

@@ -10,9 +10,11 @@ bool package_management::sync(const std::string &repo)
 
     SyncReply rep;
     
-    m_stub->Sync(context().get(),rq,&rep);
+    auto status = m_stub->Sync(context().get(),rq,&rep);
 
-    return rep.ok();
+    std::cout<<status.error_message()<<"\n";
+    
+    return status.ok();
 
 }
 
