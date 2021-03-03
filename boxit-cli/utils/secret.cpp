@@ -16,22 +16,22 @@ bool secret::store()
 
 }
 
-secret secret::lookup(const std::string &name)
+std::optional<secret> secret::lookup(const std::string &name)
 {
     GError* err = nullptr;
 
     auto pwd = secret_password_lookup_sync(&PASSWORD_SCHEMA,nullptr, &err, "username", name.c_str(), nullptr);
 
     if(err!=nullptr){
-        return secret{};
+        return {};
     }
     if(pwd==nullptr){
-        return secret{};
+        return {};
     }
 
-    auto result =  secret{
+    return secret {
         .m_name=name,
-                .m_password=std::move(pwd)
+        .m_password=std::move(pwd)
     };
-    return result;
+    
 }

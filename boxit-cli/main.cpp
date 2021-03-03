@@ -46,10 +46,14 @@ std::map< std::string, std::function< void(const std::vector<std::string>& param
         }},
     {"compare", [](const std::vector<std::string>& parameters){
             auto comparison = package_management(channel).compare(parameters[1], parameters[2]);
+            if(comparison.empty()){
+                std::cout << "Repositories are equal\n";
+            }
             std::cout <<fmt::format("┌{0:─^30}┬{0:─^30}┬{0:─^30}┐\n","");
             std::cout <<fmt::format("│{:^30}│{:^30}│{:^30}│\n", "Package",parameters[1], parameters[2]);
             std::cout <<fmt::format("├{0:─^30}┼{0:─^30}┼{0:─^30}┤\n","");
 
+            
             for(const auto& [name, evrs] : comparison){
                 auto first_evr = evrs.first;
                 auto second_evr = evrs.second;
@@ -69,9 +73,20 @@ std::map< std::string, std::function< void(const std::vector<std::string>& param
 int main(int argc, char** argv){
     std::vector<std::string> args(argv+1, argv+argc);
 
-    if(args.empty()){
+    if(args.empty() || args[1]=="help"){
         utils::draw_logo();
-        std::cout<<"Usage: "<<argv[0]<<" OPERATION\n";
+        
+        std::cout<<fmt::format(
+            "Usage: {} OPERATION\n\n"
+            "OPERATION:\n\n"
+            "   sync [repo] - syncrhonize database [for a specific repo]\n"
+            "   compare source target - compare source repository to target\n"
+            "   mount folder - mounts boxitfs as a local filesystem\n"
+            "   snap source target - snapshot source repository to target\n"
+            "   useradd name - add a new user\n"
+            "   userdel name - delete an existing user\n\n",
+            argv[0]
+        );
         return 0;
     }
 
@@ -123,6 +138,12 @@ int main(int argc, char** argv){
     channel = grpc::CreateCustomChannel(host+":"+port,
                           creds, chargs);
     
+    if(channel->GetState(false)==grpc_connectivity_state::GRPC_CHANNEL_SHUTDOWN 
+        || channel->GetState(false)==grpc_connectivity_state::GRPC_CHANNEL_TRANSIENT_FAILURE){
+        std::cout<<fmt::format("Server {} connection failed", host+":"+port);
+        return 0;
+    }
+    
 
      if(!global::settings.get<std::string>("username").has_value()){
          std::string username;
@@ -140,8 +161,4 @@ int main(int argc, char** argv){
      if(argc>1){
          commands.at(argv[1])(args);
      }
-
-
- 
-
 }

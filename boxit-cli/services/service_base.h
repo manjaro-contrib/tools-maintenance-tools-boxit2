@@ -6,16 +6,17 @@
 #include <fmt/format.h>
 static inline std::string get_password(){
     std::string password;
-    secret sct = secret::lookup(global::settings.get<std::string>("username").value_or(""));
-    if(sct.m_name.empty()){
-        sct.m_name = global::settings.get<std::string>("username").value();
-        sct.m_password = getpass(fmt::format("[{}] password: ", sct.m_name).c_str());
-        password = sct.m_password;
-        if(!sct.store()){
+    auto sct = secret::lookup(global::settings.get<std::string>("username").value_or(""));
+    if(!sct.has_value()){
+        sct = std::make_optional(secret());
+        sct->m_name = global::settings.get<std::string>("username").value();
+        sct->m_password = getpass(fmt::format("[{}] password: ", sct->m_name).c_str());
+        password = sct->m_password;
+        if(!sct->store()){
             std::cout<<"Can't store secret in a keychain\n";
         }
     } else {
-        password = sct.m_password;
+        password = sct->m_password;
     }
     return password;
 }

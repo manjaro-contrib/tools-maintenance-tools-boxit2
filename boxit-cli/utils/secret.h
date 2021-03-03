@@ -1,6 +1,7 @@
 #pragma once
 #include <libsecret/secret.h>
 #include <string>
+#include <optional>
 struct secret
 {
 
@@ -8,7 +9,7 @@ struct secret
     std::string m_password;
 
     bool store();
-    static secret lookup(const std::string& name);
+    static std::optional<secret> lookup(const std::string& name);
 private:
     constexpr static const SecretSchema PASSWORD_SCHEMA = {
         .name = "org.manjaro.BoxIt2.Password",
