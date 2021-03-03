@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.5)
 
 project(boxit-fuse)
 
-find_package(Boost 1.72.0 COMPONENTS date_time filesystem system thread program_options asio)
+find_package(Boost 1.72.0 COMPONENTS date_time filesystem system thread program_options)
 find_package(PkgConfig REQUIRED)
 find_package(Protobuf REQUIRED)
 
