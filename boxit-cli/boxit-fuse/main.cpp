@@ -32,7 +32,13 @@ int main( int argc, char *argv[] )
     grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
 
     auto bfs = new boxitfs();
+    
+    grpc::ChannelArguments chargs;
+    auto target_override = global::settings.get<std::string>("ssl-target");
+    if(target_override.has_value()){
+        chargs.SetSslTargetNameOverride(target_override.value());
+    }
 
-    bfs->set_сhannel(grpc::CreateChannel(host+":"+port, grpc::SslCredentials(ssl_opts)));
+    bfs->set_сhannel(grpc::CreateCustomChannel(host+":"+port, grpc::SslCredentials(ssl_opts), chargs));
     return fuse_main( argc, argv, &operations, bfs);
 }
