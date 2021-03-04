@@ -10,6 +10,7 @@ struct secret
 
     bool store();
     static std::optional<secret> lookup(const std::string& name);
+    static bool remove(const std::string& name);
 private:
     constexpr static const SecretSchema PASSWORD_SCHEMA = {
         .name = "org.manjaro.BoxIt2.Password",

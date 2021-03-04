@@ -65,35 +65,70 @@ std::map< std::string, std::function< void(const std::vector<std::string>& param
             std::cout <<fmt::format("└{0:─^30}┴{0:─^30}┴{0:─^30}┘\n","");
         }}
 
-
 };
 
+std::string prompt_to_config(const std::string& key, const std::string& description, bool allow_empty = false){
+    auto value = global::settings.get<std::string>(key);
+    if(!value){
+        
+        do {
+            std::cout<< fmt::format("{}: ", description);
+            std::cin >> *value;
+        } while (!allow_empty && value == "");
 
+        global::settings.set(key, std::string(*value));
+
+        global::settings.save();
+        
+    }
+    return *value;
+}
+
+void passwd(){
+    auto username = global::settings.get<std::string>("username");
+    if(username && secret::remove(*username)){
+        std::cout << fmt::format("Successfully removed password for {}\n", *username);
+    } else {
+        prompt_to_config("username", "Username");
+    }
+    get_password();
+}
+        
 
 int main(int argc, char** argv){
     std::vector<std::string> args(argv+1, argv+argc);
 
-    if(args.empty() || args[1]=="help"){
+    if(args.empty() || args[0]=="help"){
         utils::draw_logo();
         
         std::cout<<fmt::format(
             "Usage: {} OPERATION\n\n"
             "OPERATION:\n\n"
-            "   sync [repo] - syncrhonize database [for a specific repo]\n"
-            "   compare source target - compare source repository to target\n"
-            "   mount folder - mounts boxitfs as a local filesystem\n"
-            "   snap source target - snapshot source repository to target\n"
-            "   useradd name - add a new user\n"
-            "   userdel name - delete an existing user\n\n",
+            "   sync [repo] - syncrhonize database [for a specific repository]\n"
+            "   compare [source] [target] - compare source branch and target branch\n"
+            "   mount [folder] - mounts boxitfs as a local filesystem\n"
+            "   snap [source] [target] - snapshot source branch to target branch\n"
+            "   useradd [name] - add a new user\n"
+            "   userdel [name] - delete an existing user\n\n",
             argv[0]
         );
+        return 0;
+    }
+    if(args[0] == "passwd"){
+        passwd();
+        return 0;
+    }
+    if(!commands.contains(args[0])){
+        std::cout<<"Invalid operation. Use help for a list of operations\n";
         return 0;
     }
 
     if(!global::settings.get<std::string>("host").has_value()){
         std::string hostname;
+        do {
         std::cout<< "Host: ";
         std::cin >> hostname;
+        } while (hostname.empty());
 
         std::size_t colonIndex;
         if((colonIndex = hostname.find(":"))!=std::string::npos){
@@ -102,26 +137,17 @@ int main(int argc, char** argv){
             global::settings.set("port", hostname.substr(colonIndex+1, hostname.size()-colonIndex));
 
         } else {
-
             global::settings.set("host", std::string(hostname));
         }
         global::settings.save();
 
     }
-    if(!global::settings.get<std::string>("port").has_value()){
-        std::string port;
-        std::cout<< "Port: ";
-        std::cin >> port;
-
-        global::settings.set("port", std::string(port));
-
-        global::settings.save();
-    }
-
+    
+    
 
 
     auto host = global::settings.get<std::string>("host").value_or("localhost");
-    auto port = global::settings.get<std::string>("port").value_or(std::to_string(global::defaultPort));
+    auto port = prompt_to_config("port", "Port");
 
     std::string cert = load_cert("server.crt");
 
@@ -145,20 +171,10 @@ int main(int argc, char** argv){
     }
     
 
-     if(!global::settings.get<std::string>("username").has_value()){
-         std::string username;
-
-         std::cout<<"Username: ";
-         std::cin>>username;
-
-         global::settings.set("username", std::string(username));
-
-         global::settings.save();
-
-     }
+     prompt_to_config("username", "Username");
+     
      get_password();
     
-     if(argc>1){
-         commands.at(argv[1])(args);
-     }
+     commands.at(argv[1])(args);
+    
 }

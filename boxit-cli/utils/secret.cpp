@@ -35,3 +35,12 @@ std::optional<secret> secret::lookup(const std::string &name)
     };
     
 }
+
+bool secret::remove(const std::string& name)
+{
+    GError* err = nullptr;
+
+    auto removed = secret_password_clear_sync(&PASSWORD_SCHEMA,nullptr, &err, "username", name.c_str(), nullptr);
+    
+    return err == nullptr && removed;
+}
