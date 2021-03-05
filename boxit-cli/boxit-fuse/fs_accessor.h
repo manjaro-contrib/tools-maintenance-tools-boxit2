@@ -14,17 +14,16 @@ public:
     std::set<branch_t> get_root();
     std::set<repo_t> get_branch(const branch_t& branch);
     std::set<std::string> get_repo_packages(const branch_t& branch, const repo_t& repo);
+    bool exists(const std::string& branch = "", const std::string& repo = "", const std::string& package = "");
 
-    int write(const branch_t& branch,const repo_t& repo, const package& pkg, off_t offset, std::istream& data){
+    int write_overlay(const std::string& filename, off_t offset, std::istream& data){
         WriteReply repl;
         auto ctx = context();
-        auto writer = m_stub->WritePackage(ctx.get(), &repl);
+        auto writer = m_stub->WriteOverlay(ctx.get(), &repl);
         WriteRequest rq;
 
         auto md = rq.mutable_metadata();
-        md->set_repo(repo);
-        md->set_branch(branch);
-        md->set_package_name(pkg.filename());
+        md->set_name(filename);
         md->set_offset(offset);
 
 
@@ -74,6 +73,22 @@ public:
 
 
         return status.ok();
+    }
+    
+    bool register_package(const branch_t& branch,const repo_t& repo, const package& pkg){
+        RegisterRequest rq;
+        RegisterReply rp;
+        
+        rq.set_branch(branch);
+        rq.set_repo(repo);
+        rq.set_package_name(pkg.filename());
+        
+        auto ctx = context();
+        
+        auto status = m_stub->RegisterPackage(ctx.get(), rq, &rp);
+        
+        return status.ok();
+        
     }
     
 };

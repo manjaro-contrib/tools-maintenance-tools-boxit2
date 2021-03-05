@@ -212,11 +212,16 @@ bool package_repository::remove(const branch_t &branch, const repo_t &repo, cons
     return success;
 }
 
-std::ofstream package_repository::package_stream(const branch_t &branch, const repo_t &repo, const package &package)
+
+std::ofstream package_repository::overlay_file_stream(const std::string& filename)
 {
-    std::ofstream result(m_paths.overlay_package(package.filename()), std::ios::binary | std::ios::out | std::ios::app);
-    
-    auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
+   return std::ofstream{m_paths.overlay() / filename, std::ios::binary | std::ios::out | std::ios::app};
+}
+
+
+bool package_repository::register_package(const branch_t& branch, const repo_t& repo, const package& package)
+{
+     auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
     
     if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
         std::filesystem::create_symlink(relative_overlay / package.filename(),
@@ -235,6 +240,8 @@ std::ofstream package_repository::package_stream(const branch_t &branch, const r
         
         std::filesystem::remove(m_paths.package(branch, repo, found->filename()));
         std::filesystem::remove(m_paths.pool() / found->filename());
+        std::filesystem::remove(m_paths.overlay() / found->filename());
+
         
         repo_remove(branch,repo,*found);
         
@@ -248,7 +255,7 @@ std::ofstream package_repository::package_stream(const branch_t &branch, const r
     
     repo_add(branch,repo,package);
     
-    return result;
+    return true;
 }
 
 

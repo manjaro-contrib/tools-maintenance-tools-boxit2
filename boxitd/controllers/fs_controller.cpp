@@ -52,7 +52,7 @@ grpc::Status fs_controller::GetPackage(grpc::ServerContext *context, const Packa
 
 }
 
-grpc::Status fs_controller::WritePackage(grpc::ServerContext *context, ::grpc::ServerReader<WriteRequest> *reader, WriteReply *response)
+grpc::Status fs_controller::WriteOverlay(grpc::ServerContext *context, ::grpc::ServerReader<WriteRequest> *reader, WriteReply *response)
 {
    
     WriteRequest rq;
@@ -62,15 +62,28 @@ grpc::Status fs_controller::WritePackage(grpc::ServerContext *context, ::grpc::S
     if(rq.content_case()!=WriteRequest::ContentCase::kMetadata){
         return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT, "Metadata should go first");
     }
-    if(!permissions_service::check(utils::extract_metadata(context, "username"), permission({"fs", "write", rq.metadata().branch(), rq.metadata().repo(), rq.metadata().package_name()}))){
+    if(!permissions_service::check(utils::extract_metadata(context, "username"), permission({"fs", "write", "*", "*", rq.metadata().name()}))){
         return grpc::Status(grpc::StatusCode::UNAUTHENTICATED, "User doesn't have a permission to write this");
     }
 
-    fs_service::write(rq.metadata().branch(), rq.metadata().repo(), rq.metadata().package_name(), rq.metadata().offset(),reader);
+    fs_service::write(rq.metadata().name(), rq.metadata().offset(),reader);
 
     return grpc::Status::OK;
 
 }
+
+grpc::Status fs_controller::RegisterPackage(grpc::ServerContext* context, const RegisterRequest* request, RegisterReply* response)
+{
+    if(!permissions_service::check(utils::extract_metadata(context, "username"), permission({"fs", "write", request->branch(), request->repo(), request->package_name()}))){
+        return grpc::Status(grpc::StatusCode::UNAUTHENTICATED, "User doesn't have a permission to write this");
+    }
+    
+    fs_service::register_package(request->branch(), request->repo(), request->package_name());
+    
+    return grpc::Status::OK;
+}
+
+
 
 grpc::Status fs_controller::RemovePackage(grpc::ServerContext *context, const RemoveRequest *request, RemoveReply *response)
 {
@@ -80,5 +93,25 @@ grpc::Status fs_controller::RemovePackage(grpc::ServerContext *context, const Re
     return fs_service::remove(request->branch(), request->repo(), request->package_name())
            ?grpc::Status::OK
            :grpc::Status(grpc::StatusCode::NOT_FOUND, "File cannot be removed");
+}
+
+grpc::Status fs_controller::Exists(grpc::ServerContext* context, const ExistsRequest* request, ExistsReply* response)
+{
+    auto perm = permission{
+        "fs",
+        "read",
+        request->branch().empty()?"*":request->branch(),
+        request->repo().empty()?"*":request->repo(),
+        request->package_name().empty()?"*":request->package_name()
+    };
+    
+    if(!permissions_service::check(utils::extract_metadata(context, "username"), perm)){
+        return grpc::Status(grpc::StatusCode::UNAUTHENTICATED, "User doesn't have a permission to read this");
+    }
+    
+    return fs_service::exists(request->branch(), request->repo(), request->package_name())
+           ?grpc::Status::OK
+           :grpc::Status(grpc::StatusCode::NOT_FOUND, "File doesn't exist");
+    
 }
 

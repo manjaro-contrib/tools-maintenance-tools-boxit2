@@ -3,12 +3,14 @@
 
 #include <unistd.h>
 #include <sys/stat.h>
+#include <grpc++/grpc++.h>
 
 #include <string>
 #include <filesystem>
 #include <any>
 
-#include "fs_tree.h"
+#include <nodes/node_base.h>
+
 class boxitfs
 {
 public:
@@ -21,6 +23,6 @@ public:
     void set_сhannel(const std::shared_ptr<grpc::Channel> &channel);
 
 private:
-    std::unique_ptr<node_data> get_node(const std::filesystem::path& path);
+    std::unique_ptr<node_base> get_node(const std::filesystem::path& path);
     std::shared_ptr<grpc::Channel> m_channel;
 };

@@ -49,10 +49,12 @@ public:
 
    bool remove(const branch_t& branch, const repo_t& repo, const package& package);
 
-   std::ofstream package_stream(const branch_t& branch, const repo_t& repo, const package& package);
+   std::ofstream overlay_file_stream(const std::string& filename);
+   bool register_package(const branch_t& branch, const repo_t& repo, const package& package);
 
 
 private:
+    
     
     bool repo_script(const std::string& script_path, const std::string& database, const std::string& package);
     bool repo_add(const branch_t& branch, const repo_t& repo, const package& pkg);

@@ -14,6 +14,18 @@ pkg_check_modules(SECRET REQUIRED libsecret-1 gio-2.0)
 add_definitions(-D_FILE_OFFSET_BITS=64 -DFUSE_USE_VERSION=30)
 
 add_executable(${PROJECT_NAME}
+    nodes/node_base.cpp
+    nodes/node_base.h
+    nodes/node_root.cpp
+    nodes/node_root.h
+    nodes/node_package.cpp
+    nodes/node_package.h
+    nodes/node_branch.cpp
+    nodes/node_branch.h
+    nodes/node_repo.cpp
+    nodes/node_repo.h
+    nodes/node_package.cpp
+    nodes/node_package.h
     ../utils/secret.cpp
     ../utils/secret.h
     ../services/package_management.cpp
@@ -22,18 +34,17 @@ add_executable(${PROJECT_NAME}
     ../services/client.h
     ../services/service_base.cpp
     ../services/service_base.h
-    node_data.h
     boxitfs_fuse_operations.cpp
     boxitfs_fuse_operations.h
     boxitfs.cpp
     boxitfs.h
-    fs_tree.cpp
-    fs_tree.h
     fs_accessor.cpp
     fs_accessor.h
     main.cpp
     global.h
     )
+    
+include_directories(./)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${SECRET_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME}

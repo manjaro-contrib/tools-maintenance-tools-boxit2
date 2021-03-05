@@ -1,16 +1,25 @@
 #include "boxitfs.h"
 #include <iostream>
+
+#include <nodes/node_root.h>
+#include <nodes/node_branch.h>
+#include <nodes/node_repo.h>
+#include <nodes/node_package.h>
+
 int boxitfs::getattr(const std::filesystem::path &path, struct stat &st)
 {
     auto node = get_node(path);
 
     if(node){
-        st = node->getattr();
-
-        return 0;
-    } else {
-        return -1;
-    }
+        auto st_opt = node->getattr();
+        if(st_opt){
+            st = *st_opt;
+            return 0;
+        }
+    } 
+    
+    return -1;
+    
 }
 
 int boxitfs::readdir(const std::filesystem::path &path, std::any buffer, fuse_fill_dir_t filler, off_t offset)
@@ -55,29 +64,29 @@ int boxitfs::unlink(const std::filesystem::path &path)
     return node->unlink()?0:-1;
 }
 
-std::unique_ptr<node_data> boxitfs::get_node(const std::filesystem::path &path)
+std::unique_ptr<node_base> boxitfs::get_node(const std::filesystem::path &path)
 {
     std::vector<std::string> path_parts;
      for(auto& part : path){
          path_parts.emplace_back(part);
      }
 
-     std::unique_ptr<node_data> node;
+     std::unique_ptr<node_base> node;
 
 
      switch (path_parts.size()) {
      case 1:
-         node = std::make_unique<node_data_root>(node_data_root());
+         node = std::make_unique<node_root>(node_root());
          break;
      case 2:
-         node = std::make_unique<node_data_branch>(node_data_branch(path_parts[1]));
+         node = std::make_unique<node_branch>(node_branch(path_parts[1]));
          break;
      case 3:
-         node = std::make_unique<node_data_repo>(node_data_repo(path_parts[1],path_parts[2]));
+         node = std::make_unique<node_repo>(node_repo(path_parts[1],path_parts[2]));
          break;
     case 4:
         if(path_parts[3].ends_with(".sig") || path_parts[3].ends_with(".pkg.tar.zst")){
-            node = std::make_unique<node_data_package>(node_data_package(path_parts[1],path_parts[2],path_parts[3]));
+            node = std::make_unique<node_package>(node_package(path_parts[1],path_parts[2],path_parts[3]));
             break;
         }
      default:

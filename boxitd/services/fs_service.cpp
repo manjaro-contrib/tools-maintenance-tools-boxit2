@@ -29,10 +29,10 @@ std::set<std::string> fs_service::get_packages(const branch_t &branch, const rep
     return files;
 }
 
-bool fs_service::write(const branch_t &branch, const repo_t &repo, const package &pkg, off_t offset, ::grpc::ServerReader<WriteRequest> *reader)
+bool fs_service::write(const std::string &filename, off_t offset, ::grpc::ServerReader<WriteRequest> *reader)
 {
-    BOOST_LOG_TRIVIAL(info) << "Started writing " << pkg.filename() << " at 0x" << std::hex << offset;
-    auto stream = global::repository.package_stream(branch,repo, pkg);
+    BOOST_LOG_TRIVIAL(info) << "Started writing " << filename << " at 0x" << std::hex << offset;
+    auto stream = global::repository.overlay_file_stream(filename);
 
 
     stream.seekp(offset, std::ios::beg);
@@ -61,6 +61,12 @@ bool fs_service::write(const branch_t &branch, const repo_t &repo, const package
     return true;
 }
 
+bool fs_service::register_package(const branch_t& branch, const repo_t& repo, const package& pkg)
+{
+    return global::repository.register_package(branch,repo,pkg);
+}
+
+
 std::ostream fs_service::read(const package &pkg)
 {
 
@@ -73,4 +79,21 @@ bool fs_service::remove(const branch_t &branch, const repo_t &repo, const packag
     return global::repository.remove(branch, repo, pkg);
 
 
+}
+bool fs_service::exists(const branch_t& branch, const repo_t& repo, const std::string& pkg)
+{
+    if(!branch.empty() && !repo.empty() && !pkg.empty()){
+        auto pkgs = global::repository.get_pkgs(branch, repo);
+        return pkgs.contains(pkg);
+    } 
+    
+    if (!branch.empty() && !repo.empty()){
+        return global::repository.repos().contains(repo);
+    }
+    
+    if (!branch.empty()){
+        return global::repository.branches().contains(branch);
+    } 
+    
+    return false;
 }
