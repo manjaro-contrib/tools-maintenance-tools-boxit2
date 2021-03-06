@@ -15,10 +15,15 @@ std::any node_package::read()
 
 void node_package::write(std::istream& data, off_t offset)
 {
-        fs_accessor(m_channel).write_overlay(m_pkg.filename(), offset, data);
+    fs_accessor(m_channel).write_overlay(m_pkg.filename(), offset, data);
 }
 
 bool node_package::unlink()
 {
-        return fs_accessor(m_channel).remove(m_branch, m_repo, m_pkg);
+    return fs_accessor(m_channel).remove(m_branch, m_repo, m_pkg);
+}
+
+bool node_package::release()
+{
+    return fs_accessor(m_channel).register_package(m_branch, m_repo, m_pkg);
 }

@@ -12,6 +12,8 @@ public:
     virtual void write(std::istream& data, off_t offset);
 
     virtual bool unlink();
+    
+    virtual bool release() override;
 
 private:
     branch_t m_branch;

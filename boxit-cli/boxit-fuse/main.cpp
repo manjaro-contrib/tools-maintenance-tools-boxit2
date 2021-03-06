@@ -31,7 +31,7 @@ int main( int argc, char *argv[] )
 
     grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
 
-    auto bfs = new boxitfs();
+    auto bfs = std::make_shared<boxitfs>();
     
     grpc::ChannelArguments chargs;
     auto target_override = global::settings.get<std::string>("ssl-target");
@@ -40,5 +40,5 @@ int main( int argc, char *argv[] )
     }
 
     bfs->set_сhannel(grpc::CreateCustomChannel(host+":"+port, grpc::SslCredentials(ssl_opts), chargs));
-    return fuse_main( argc, argv, &operations, bfs);
+    return fuse_main( argc, argv, &operations, bfs.get());
 }

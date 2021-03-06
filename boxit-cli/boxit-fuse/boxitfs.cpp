@@ -63,6 +63,16 @@ int boxitfs::unlink(const std::filesystem::path &path)
     }
     return node->unlink()?0:-1;
 }
+int boxitfs::release(const std::filesystem::path& path) 
+{
+    auto node = get_node(path);
+    
+    if(!node){
+        return -1;
+    }
+    return node->release()?0:-1;
+}
+
 
 std::unique_ptr<node_base> boxitfs::get_node(const std::filesystem::path &path)
 {
@@ -105,7 +115,3 @@ void boxitfs::set_сhannel(const std::shared_ptr<grpc::Channel> &channel)
     m_channel = channel;
 }
 
-int boxitfs::release(const std::filesystem::path& path) 
-{
-    
-}

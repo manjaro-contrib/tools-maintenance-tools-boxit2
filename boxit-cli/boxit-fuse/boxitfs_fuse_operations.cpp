@@ -22,7 +22,7 @@ int unlink (const char *path)
 
 int release(const char *path, struct fuse_file_info *fi)
 {
-    
+    return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->release(path);
 }    
 
 boxitfs_fuse_operations::boxitfs_fuse_operations()

@@ -15,6 +15,7 @@ public:
     virtual std::set<std::string> readdir(){return {};};
     virtual void write(std::istream& data, off_t offset){}
     virtual bool unlink(){return false;}
+    virtual bool release(){return false;}
 
     void set_channel(std::shared_ptr<grpc::Channel> channel){
         m_channel = channel;

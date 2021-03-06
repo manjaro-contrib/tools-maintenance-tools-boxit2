@@ -74,6 +74,22 @@ public:
 
         return status.ok();
     }
+    bool remove_signature(const branch_t& branch,const repo_t& repo, const std::string& signature){
+        RemoveRequest rq;
+
+        rq.set_branch(branch);
+        rq.set_repo(repo);
+        rq.set_signature_name(signature);
+
+        RemoveReply rp;
+
+        auto ctx = context();
+
+        auto status = m_stub->RemovePackage(ctx.get(), rq, &rp);
+
+
+        return status.ok();
+    }
     
     bool register_package(const branch_t& branch,const repo_t& repo, const package& pkg){
         RegisterRequest rq;
