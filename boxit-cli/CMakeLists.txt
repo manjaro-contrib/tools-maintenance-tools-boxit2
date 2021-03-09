@@ -46,3 +46,4 @@ target_link_libraries(${PROJECT_NAME}
     )
 
 add_subdirectory(boxit-fuse)
+install(TARGETS ${PROJECT_NAME})

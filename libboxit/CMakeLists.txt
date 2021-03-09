@@ -8,7 +8,7 @@ find_package(fmt REQUIRED)
 
 add_subdirectory(protos)
 
-add_library(${PROJECT_NAME} SHARED
+add_library(${PROJECT_NAME} STATIC
     settings_manager.h
     settings_manager.cpp
     user.h
@@ -36,7 +36,4 @@ target_link_libraries(${PROJECT_NAME}
 
 SET_TARGET_PROPERTIES(${PROJECT_NAME} PROPERTIES PREFIX "")
 
-
-
-get_target_property(OUT ${PROJECT_NAME} LINK_LIBRARIES)
-message(STATUS ${OUT})
+install(TARGETS ${PROJECT_NAME})

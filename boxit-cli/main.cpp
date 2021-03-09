@@ -16,8 +16,11 @@ static std::shared_ptr<grpc::Channel> channel;
 
 
 inline std::string load_cert(const std::string& key_cert_file){
-
     auto path = global::settings.get<std::string>("certs_path").value_or("certs") + "/" + key_cert_file;
+        if(!std::filesystem::exists(path)){
+            return "";
+        }
+
     std::ifstream cert_file(path);
 
     return {std::istreambuf_iterator<char>(cert_file), std::istreambuf_iterator<char>()};

@@ -57,3 +57,4 @@ target_link_libraries(${PROJECT_NAME}
     ${YAML_CPP_LIBRARIES}
     ${SECRET_LIBRARIES}
     )
+install(TARGETS ${PROJECT_NAME})
