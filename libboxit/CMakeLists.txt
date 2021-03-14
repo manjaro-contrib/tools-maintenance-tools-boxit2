@@ -5,7 +5,6 @@ cmake_minimum_required(VERSION 3.5)
 find_package(Protobuf REQUIRED)
 find_package(fmt REQUIRED)
 
-
 add_subdirectory(protos)
 
 add_library(${PROJECT_NAME} STATIC
@@ -30,8 +29,8 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_BINARY_DIR} ./)
 target_link_libraries(${PROJECT_NAME}
     PUBLIC
-    fmt::fmt
     protos
+    fmt::fmt
 )
 
 SET_TARGET_PROPERTIES(${PROJECT_NAME} PROPERTIES PREFIX "")

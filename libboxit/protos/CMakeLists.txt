@@ -5,7 +5,7 @@ project(protos)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake")
 
 find_package(Protobuf REQUIRED)
-find_package(GRPC REQUIRED)
+find_package(gRPC REQUIRED)
 find_package(OpenSSL REQUIRED)
 
 include_directories(${Protobuf_INCLUDE_DIRS})
@@ -18,9 +18,6 @@ set(PROTOS
     filesystem.proto
     log.proto)
 
-
-
-
 protobuf_generate_cpp(PROTO_HDRS PROTO_SRCS ${PROTOS})
 grpc_generate_cpp(GRPC_HDRS GRPC_SRCS ${CMAKE_CURRENT_BINARY_DIR} ${PROTOS})
 
@@ -28,10 +25,9 @@ add_library(${PROJECT_NAME} ${PROTO_HDRS} ${PROTO_SRCS} ${GRPC_HDRS} ${GRPC_SRCS
 
 add_definitions(-Dprotobuf_BUILD_SHARED_LIBS=ON)
 
-message(${Protobuf_LIBRARY})
 target_link_libraries(${PROJECT_NAME} PUBLIC
     gRPC::grpc
     gRPC::grpc++
-    ${Protobuf_LIBRARIES}
+    protobuf::libprotobuf
     )
 target_compile_options(${PROJECT_NAME} PUBLIC "-fPIC")

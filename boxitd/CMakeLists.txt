@@ -4,10 +4,10 @@ project(boxitd LANGUAGES CXX)
 
 find_package(Boost 1.66.0 REQUIRED COMPONENTS date_time filesystem system thread log log_setup)
 find_package(OpenSSL REQUIRED)
-#find_package(SQLite3 REQUIRED)
 find_package(fmt REQUIRED)
 find_package(LibArchive REQUIRED)
 find_package(PkgConfig REQUIRED)
+
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 pkg_check_modules(SQLite3 REQUIRED sqlite3)
 
@@ -78,16 +78,20 @@ include_directories(./)
 
 target_link_libraries(${PROJECT_NAME}
     libboxit
-    crypto
-    ssl
-    ${YAML_CPP_LIBRARIES}
-    ${OpenSSL_LIBRARIES}
-    ${Boost_LIBRARIES}
-    ${Threads_LIBRARIES}
-    ${SQLite3_LIBRARIES}
-    ${LibArchive_LIBRARIES}
+    OpenSSL::SSL
+    OpenSSL::Crypto
+    Boost::date_time 
+    Boost::filesystem 
+    Boost::system 
+    Boost::thread 
+    Boost::log 
+    Boost::log_setup
+    Threads::Threads
+    LibArchive::LibArchive
     fmt::fmt
     OpenMP::OpenMP_CXX
+    ${YAML_CPP_LIBRARIES}
+    ${SQLite3_LIBRARIES}
     SQLiteCpp
     moor
     mailio

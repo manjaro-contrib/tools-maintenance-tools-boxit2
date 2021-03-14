@@ -6,11 +6,10 @@ find_package(Boost 1.66.0 COMPONENTS date_time filesystem system thread program_
 find_package(PkgConfig REQUIRED)
 find_package(Protobuf REQUIRED)
 find_package(fmt REQUIRED)
-
+find_package(OpenSSL REQUIRED)
 
 
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
-pkg_check_modules(OPENSSL REQUIRED openssl)
 pkg_check_modules(SECRET REQUIRED libsecret-1 gio-2.0)
 
 
@@ -21,13 +20,11 @@ add_executable(${PROJECT_NAME}
     ./services/user_management.cpp
     ./services/package_management.cpp
     ./services/client.cpp
-    ./services/authorizer.cpp
     ./global.h
     ./services/service_base.h
     ./services/user_management.h
     ./services/package_management.h
     ./services/client.h
-    ./services/authorizer.h
     ./utils/secret.cpp
     ./utils/secret.h
     )
@@ -38,9 +35,13 @@ target_include_directories(${PROJECT_NAME} PRIVATE ${SECRET_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME}
     libboxit
     fmt::fmt
-    ${Boost_LIBRARIES}
-    ${Threads_LIBRARIES}
-    ${OPENSSL_LIBRARIES}
+    Boost::date_time 
+    Boost::filesystem 
+    Boost::system 
+    Boost::thread
+    Threads::Threads
+    OpenSSL::SSL
+    OpenSSL::Crypto
     ${YAML_CPP_LIBRARIES}
     ${SECRET_LIBRARIES}
     )

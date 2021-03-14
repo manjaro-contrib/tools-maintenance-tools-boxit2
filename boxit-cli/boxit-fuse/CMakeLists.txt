@@ -5,9 +5,9 @@ project(boxit-fuse)
 find_package(Boost 1.72.0 COMPONENTS date_time filesystem system thread program_options)
 find_package(PkgConfig REQUIRED)
 find_package(Protobuf REQUIRED)
+find_package(OpenSSL REQUIRED)
 
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
-pkg_check_modules(OPENSSL REQUIRED openssl)
 pkg_check_modules(FUSE REQUIRED fuse3)
 pkg_check_modules(SECRET REQUIRED libsecret-1 gio-2.0)
 
@@ -48,12 +48,15 @@ include_directories(./)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${SECRET_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME}
-    "/usr/lib/libprotobuf.so"
     libboxit
+    Boost::date_time 
+    Boost::filesystem 
+    Boost::system 
+    Boost::thread
+    Threads::Threads
+    OpenSSL::SSL
+    OpenSSL::Crypto
     ${FUSE_LIBRARIES}
-    ${Boost_LIBRARIES}
-    ${Threads_LIBRARIES}
-    ${OPENSSL_LIBRARIES}
     ${YAML_CPP_LIBRARIES}
     ${SECRET_LIBRARIES}
     )
