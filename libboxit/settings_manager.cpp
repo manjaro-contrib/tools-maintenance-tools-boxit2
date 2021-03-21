@@ -25,11 +25,9 @@ void settings_manager::reload()
     }
 }
 
-void settings_manager::save()
+void settings_manager::save() const
 {
-
     std::ofstream fout("config.yml");
     fout<<m_settings_node;
     fout.flush();
-
 }

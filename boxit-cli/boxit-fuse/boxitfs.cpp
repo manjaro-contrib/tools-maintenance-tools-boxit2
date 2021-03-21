@@ -95,7 +95,9 @@ std::unique_ptr<node_base> boxitfs::get_node(const std::filesystem::path &path)
          node = std::make_unique<node_repo>(node_repo(path_parts[1],path_parts[2]));
          break;
     case 4:
-        if(path_parts[3].ends_with(".sig") || path_parts[3].ends_with(".pkg.tar.zst")){
+        if(path_parts[3].ends_with(".sig") 
+            || path_parts[3].ends_with(".pkg.tar.zst") 
+            || path_parts[3].ends_with(".pkg.tar.xz")){
             node = std::make_unique<node_package>(node_package(path_parts[1],path_parts[2],path_parts[3]));
             break;
         }

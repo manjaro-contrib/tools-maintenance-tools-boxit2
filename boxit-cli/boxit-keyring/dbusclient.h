@@ -21,25 +21,28 @@
 #ifndef DBUSCLIENT_H
 #define DBUSCLIENT_H
 
-#include <QObject>
-#include <QString>
-#include <QStringList>
-#include <QDBusInterface>
-#include <QDBusReply>
-#include <QDBusError>
+#include "keyring_service.h"
+#include <string>
+#include <simppl/stub.h>
+#include <utils/credentials.h>
+#include <simppl/struct.h>
+#include <simppl/string.h>
+#include <simppl/dispatcher.h>
 
 
-class DBusClient : public QDBusInterface
+class DBusClient
 {
-    Q_OBJECT
 public:
-    explicit DBusClient();
+    explicit DBusClient(simppl::dbus::Dispatcher& disp):m_stub(disp, "keyring"){
+        
+    }
+    
+    std::optional<credentials> credentials();
+    
 
-    bool setHost(const QString host);
-    bool setUserLogin(const QString username, const QString passwordHash);
-
-    bool getHost(QString & host);
-    bool getUserLogin(QString & username, QString & passwordHash);
+    bool set_credentials(const struct credentials& creds);
+private:
+    simppl::dbus::Stub<service::BoxItKeyringService> m_stub;
 };
 
 #endif // DBUSCLIENT_H

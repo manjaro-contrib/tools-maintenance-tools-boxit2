@@ -21,37 +21,59 @@
 #ifndef DBUSSERVER_H
 #define DBUSSERVER_H
 
+#include <keyring_service.h>
+
 #include <string>
+#include <mutex>
+#include <chrono>
+#include <iostream>
+#include <simple_timer.h>
 #include <simppl/skeleton.h>
 #include <simppl/interface.h>
+#include <simppl/struct.h>
+#include <simppl/string.h>
 
-INTERFACE(BoxItKeyringService) 
-{
-    Property<std::string> hostname;
-    Property<std::string> username;
-    Property<std::string> password;
-};
+#include <unistd.h>
 
-class DBusServer : public simppl::dbus::Skeleton<BoxItKeyringService>
+class DBusServer : simppl::dbus::Skeleton<service::BoxItKeyringService>
 {
 
 public:
-    DBusServer();
+    DBusServer(simppl::dbus::Dispatcher& disp):simppl::dbus::Skeleton<service::BoxItKeyringService>(disp, "keyring")
+    {
+        using namespace std::chrono_literals;
 
-public slots:
-    bool setHost(const QString uniqueBuildHash, const QString host);
-    bool setUserLogin(const QString uniqueBuildHash, const QString username, const QString passwordHash);
-
-    QString getHost(const QString uniqueBuildHash);
-    QStringList getUserLogin(const QString uniqueBuildHash);
+        timer.set_callback([this](){
+            _exit(0);
+        });
+        
+        this->host = "";
+        this->username = "";
+        this->password = {};
+        
+        set_credentials >> [this](const std::string & host,const std::string& username, const std::vector<uint8_t>& salted_password){
+            std::cout<<"set creds\n";
+            std::cout.flush();
+            timer.stop();
+            
+            this->host = host;
+            this->username = username;
+            this->password = salted_password;
+            
+            
+            
+            
+            timer.start(2min);
+            
+            respond_with(set_credentials(true));
+        };
+        timer.start(2min);
+    }
 
 private:
-    QTimer timer;
-    SimpleCrypt crypto;
-    QMutex mutex;
-    QString encryptedUsername, encryptedPassword, encryptedHost;
+    timer timer;
+    std::mutex mutex;
 
-private slots:
     void timeout();
 
 };

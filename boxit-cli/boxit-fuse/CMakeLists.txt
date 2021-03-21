@@ -28,6 +28,8 @@ add_executable(${PROJECT_NAME}
     nodes/node_package.h
     ../utils/secret.cpp
     ../utils/secret.h
+    ../utils/credentials_manager.cpp
+    ../utils/credentials_manager.h
     ../services/package_management.cpp
     ../services/package_management.h
     ../services/client.cpp

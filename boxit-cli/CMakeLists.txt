@@ -20,6 +20,7 @@ add_executable(${PROJECT_NAME}
     ./services/user_management.cpp
     ./services/package_management.cpp
     ./services/client.cpp
+    ./boxit-keyring/dbusclient.cpp
     ./global.h
     ./services/service_base.h
     ./services/user_management.h
@@ -27,6 +28,11 @@ add_executable(${PROJECT_NAME}
     ./services/client.h
     ./utils/secret.cpp
     ./utils/secret.h
+    ./utils/credentials.h
+    ./utils/credentials_manager.cpp
+    ./utils/credentials_manager.h
+    ./boxit-keyring/dbusclient.h
+    
     )
 
 include_directories(./)
@@ -44,9 +50,11 @@ target_link_libraries(${PROJECT_NAME}
     OpenSSL::Crypto
     ${YAML_CPP_LIBRARIES}
     ${SECRET_LIBRARIES}
+    simppl
     )
 
 add_subdirectory(boxit-fuse)
-install(TARGETS ${PROJECT_NAME})
 
 add_subdirectory(boxit-keyring)
+
+install(TARGETS ${PROJECT_NAME})

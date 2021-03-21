@@ -22,8 +22,10 @@ inline std::string load_cert(const std::string& key_cert_file){
 
 int main( int argc, char *argv[] )
 {
-    auto host = global::settings.get<std::string>("host").value_or("localhost");
-    auto port = global::settings.get<std::string>("port").value_or(std::to_string(global::defaultPort));
+    auto factory = std::make_unique<storage_secret_factory>();
+    global::credentials_manager.set_backend(factory.get());
+    
+    auto host = *global::settings.get<std::string>({"profiles", "default", "host"});
 
     std::string cert = load_cert("server.crt");
 
@@ -37,6 +39,6 @@ int main( int argc, char *argv[] )
         chargs.SetSslTargetNameOverride(target_override.value());
     }
 
-    bfs->set_сhannel(grpc::CreateCustomChannel(host+":"+port, grpc::SslCredentials(ssl_opts), chargs));
+    bfs->set_сhannel(grpc::CreateCustomChannel(host, grpc::SslCredentials(ssl_opts), chargs));
     return fuse_main( argc, argv, &operations, bfs.get());
 }

@@ -19,71 +19,24 @@
  */
 
 #include "dbusclient.h"
+#include <utils.h>
 
 
-
-DBusClient::DBusClient() :
-    QDBusInterface("org.BoxIt.Keyring", "/", "org.BoxIt.Keyring", QDBusConnection::sessionBus())
+bool DBusClient::set_credentials(const struct credentials& creds)
 {
+    return m_stub.set_credentials(creds.host, creds.username, utils::encrypt(creds.password.value_or("")));
+}
+std::optional<struct credentials> DBusClient::credentials()
+{
+    auto host = m_stub.host.get();
+    auto username = m_stub.username.get();
+    auto pwd = m_stub.password.get();
+    
+    if(host.empty() || username.empty() || pwd.empty()){
+        return {};
+    }
+    struct credentials crd {host,username,utils::decrypt(pwd)};
+    
+    return crd;
 }
 
-
-
-bool DBusClient::setHost(const QString host) {
-    if (!isValid())
-        return false;
-
-    QDBusReply<bool> reply = call("setHost", QString(UNIQUE_BUILD_HASH), host);
-    if (!reply.isValid())
-        return false;
-
-    return reply.value();
-}
-
-
-
-bool DBusClient::setUserLogin(const QString username, const QString passwordHash) {
-    if (!isValid())
-        return false;
-
-    QDBusReply<bool> reply = call("setUserLogin", QString(UNIQUE_BUILD_HASH), username, passwordHash);
-    if (!reply.isValid())
-        return false;
-
-    return reply.value();
-}
-
-
-
-bool DBusClient::getHost(QString & host) {
-    if (!isValid())
-        return false;
-
-    QDBusReply<QString> reply = call("getHost", QString(UNIQUE_BUILD_HASH));
-    if (!reply.isValid())
-        return false;
-
-    host = reply.value();
-
-    return !host.isEmpty();
-}
-
-
-
-bool DBusClient::getUserLogin(QString & username, QString & passwordHash) {
-    if (!isValid())
-        return false;
-
-    QDBusReply<QStringList> reply = call("getUserLogin", QString(UNIQUE_BUILD_HASH));
-    if (!reply.isValid())
-        return false;
-
-    QStringList data = reply.value();
-    if (data.size() < 2)
-        return false;
-
-    username = data.at(0);
-    passwordHash = data.at(1);
-
-    return true;
-}

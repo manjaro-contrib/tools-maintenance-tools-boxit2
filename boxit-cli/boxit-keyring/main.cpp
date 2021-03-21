@@ -18,64 +18,34 @@
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include <QCoreApplication>
-#include <QDBusConnection>
-#include <QDBusError>
+
 #include <dbusserver.h>
 #include <dbusclient.h>
 #include <iostream>
 
-using namespace std;
-
+bool check_running(){
+    simppl::dbus::Dispatcher dsp("bus:session");
+    
+    DBusClient client(dsp);
+    try{
+        client.credentials();
+    } catch (...) {
+        return false;
+    }
+    return true;
+    
+    
+}
 
 int main(int argc, char *argv[])
 {
+    if(check_running()){
+        return 0;
+    }
+    simppl::dbus::Dispatcher dsp("bus:session");
     
+    DBusServer server(dsp);
+    
+    dsp.run();
 
-    // Check if another server is already running
-    DBusClient *dbusClient = new DBusClient;
-
-    if (dbusClient->isValid()) {
-        delete dbusClient;
-        cerr << "error: another BoxIt session DBus is already running!" << endl;
-        return 1;
-    }
-
-    delete dbusClient;
-
-
-    // Start DBus server
-    new DBusServer(&app);
-
-    QDBusConnection connection = QDBusConnection::sessionBus();
-
-    if (!connection.isConnected())
-    {
-        cerr << "error: failed to connect to session bus!" << endl;
-
-        if (!connection.lastError().message().isEmpty())
-            cerr << QString("error message: %1").arg(connection.lastError().message()).toUtf8().data() << endl;
-
-        return 1;
-    }
-
-    if (!connection.registerService("org.BoxIt.Keyring")) {
-        cerr << "error: failed to register DBus Service 'org.BoxIt.Keyring'!" << endl;
-
-        if (!connection.lastError().message().isEmpty())
-            cerr << QString("error message: %1").arg(connection.lastError().message()).toUtf8().data() << endl;
-
-        return 1;
-    }
-
-    if (!connection.registerObject("/", &app)) {
-        cerr << "error: failed to register DBus Object '/'!" << endl;
-
-        if (!connection.lastError().message().isEmpty())
-            cerr << QString("error message: %1").arg(connection.lastError().message()).toUtf8().data() << endl;
-
-        return 1;
-    }
-
-    return app.exec();
 }

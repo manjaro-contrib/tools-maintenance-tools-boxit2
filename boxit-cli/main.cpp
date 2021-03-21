@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <optional>
 #include <functional>
 #include <fstream>
 #include <boost/process.hpp>
@@ -11,6 +12,7 @@
 #include <unistd.h>
 #include <fmt/printf.h>
 #include <grpc++/grpc++.h>
+#include <boxit-keyring/dbusclient.h>
 static std::shared_ptr<grpc::Channel> channel;
 
 
@@ -87,17 +89,42 @@ std::string prompt_to_config(const std::string& key, const std::string& descript
 }
 
 void passwd(){
-    auto username = global::settings.get<std::string>("username");
-    if(username && secret::remove(*username)){
-        std::cout << fmt::format("Successfully removed password for {}\n", *username);
-    } else {
-        prompt_to_config("username", "Username");
-    }
-    get_password();
+    global::credentials_manager.reset(global::current_profile);
+    global::credentials_manager.profile_prompt(global::current_profile);
 }
         
 
 int main(int argc, char** argv){
+//     namespace bp = boost::process;
+//     simppl::dbus::Dispatcher disp("bus:session");
+//     bp::spawn("./boxit-keyring-app", bp::std_out > bp::null );
+// 
+//     DBusClient cl(disp);
+//     bool available = false;
+//     std::optional<credentials> crd;
+//     while(!available){
+//         try {
+// 
+//             crd = cl.credentials();
+//             
+//         } catch (...) {
+//             using namespace std::chrono_literals;
+//             std::this_thread::sleep_for(100ms);
+// 
+//             continue;
+//         }
+//         available = true;
+//     }
+//     
+//     if(!crd){
+//         cl.set_credentials({"127.0.0.1", "root", "hlaaly"});
+//     } else {
+//         std::cout<<crd->host;
+//     }
+//     return 0;
+    auto factory = std::make_unique<storage_secret_factory>();
+    global::credentials_manager.set_backend(factory.get());
+    
     std::vector<std::string> args(argv+1, argv+argc);
 
     if(args.empty() || args[0]=="help"){
@@ -125,57 +152,28 @@ int main(int argc, char** argv){
         return 0;
     }
 
-    if(!global::settings.get<std::string>("host").has_value()){
-        std::string hostname;
-        do {
-        std::cout<< "Host: ";
-        std::cin >> hostname;
-        } while (hostname.empty());
-
-        std::size_t colonIndex;
-        if((colonIndex = hostname.find(":"))!=std::string::npos){
-
-            global::settings.set("host", hostname.substr(0,colonIndex-1));
-            global::settings.set("port", hostname.substr(colonIndex+1, hostname.size()-colonIndex));
-
-        } else {
-            global::settings.set("host", std::string(hostname));
-        }
-        global::settings.save();
-
-    }
     
     
-
-
-    auto host = global::settings.get<std::string>("host").value_or("localhost");
-    auto port = prompt_to_config("port", "Port");
-
     std::string cert = load_cert("server.crt");
 
     grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
 
-    auto creds = grpc::SslCredentials(ssl_opts);
+    auto ssl_creds = grpc::SslCredentials(ssl_opts);
     grpc::ChannelArguments chargs;
     auto target_override = global::settings.get<std::string>("ssl-target");
     if(target_override.has_value()){
         chargs.SetSslTargetNameOverride(target_override.value());
     }
+    auto creds = global::credentials_manager.profile_prompt();
     
-
-    channel = grpc::CreateCustomChannel(host+":"+port,
-                          creds, chargs);
+    channel = grpc::CreateCustomChannel(creds.host,
+                          ssl_creds, chargs);
     
     if(channel->GetState(false)==grpc_connectivity_state::GRPC_CHANNEL_SHUTDOWN 
         || channel->GetState(false)==grpc_connectivity_state::GRPC_CHANNEL_TRANSIENT_FAILURE){
-        std::cout<<fmt::format("Server {} connection failed", host+":"+port);
+        std::cout<<fmt::format("Server {} connection failed", creds.host);
         return 0;
     }
-    
-
-     prompt_to_config("username", "Username");
-     
-     get_password();
     
      commands.at(argv[1])(args);
     
