@@ -20,7 +20,7 @@ add_executable(${PROJECT_NAME}
     ./services/user_management.cpp
     ./services/package_management.cpp
     ./services/client.cpp
-    ./boxit-keyring/dbusclient.cpp
+    #./boxit-keyring/dbusclient.cpp
     ./global.h
     ./services/service_base.h
     ./services/user_management.h
@@ -31,7 +31,7 @@ add_executable(${PROJECT_NAME}
     ./utils/credentials.h
     ./utils/credentials_manager.cpp
     ./utils/credentials_manager.h
-    ./boxit-keyring/dbusclient.h
+    #./boxit-keyring/dbusclient.h
     
     )
 
