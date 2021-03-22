@@ -10,7 +10,16 @@ class node_base
 {
 public:
     virtual ~node_base() = default;
-    virtual std::optional<struct stat> getattr() = 0;
+    virtual std::optional<struct stat> getattr() {
+        struct stat result;
+   
+        result.st_uid = getuid();
+        result.st_gid = getgid();
+
+        result.st_mode = S_IRUSR + S_IRGRP;
+        
+        return result;
+    };
     virtual std::any read(){return {};}
     virtual std::set<std::string> readdir(){return {};};
     virtual void write(std::istream& data, off_t offset){}
@@ -30,11 +39,10 @@ class node_base_folder : public node_base
 public:
     virtual ~node_base_folder() = default;
     virtual std::optional<struct stat> getattr() override{
-          struct stat result;
-        result.st_uid = getuid();
-        result.st_gid = getgid();
-
-        result.st_mode = S_IFDIR;
+        auto result = node_base::getattr();
+        if(!result){return{};}
+        
+        result->st_mode += S_IFDIR;
 
         return result;
     }  
@@ -47,14 +55,14 @@ class node_base_file : public node_base
 public:
     virtual ~node_base_file() = default;
 
-     virtual std::optional<struct stat> getattr() override
-    {
-        struct stat result;
-        result.st_uid = getuid();
-        result.st_gid = getgid();
-
-        result.st_mode = S_IFREG;
+     virtual std::optional<struct stat> getattr() override{
+        auto result = node_base::getattr();
+        if(!result){return{};}
         
+        result->st_size = 0;
+        
+        result->st_mode += S_IFREG;
+
         return result;
-    }
+    }  
 };

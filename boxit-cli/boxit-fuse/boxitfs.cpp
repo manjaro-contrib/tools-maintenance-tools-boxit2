@@ -5,6 +5,7 @@
 #include <nodes/node_branch.h>
 #include <nodes/node_repo.h>
 #include <nodes/node_package.h>
+#include <nodes/node_signature.h>
 
 int boxitfs::getattr(const std::filesystem::path &path, struct stat &st)
 {
@@ -15,6 +16,8 @@ int boxitfs::getattr(const std::filesystem::path &path, struct stat &st)
         if(st_opt){
             st = *st_opt;
             return 0;
+        } else {
+            return -ENOENT;
         }
     } 
     
@@ -95,12 +98,16 @@ std::unique_ptr<node_base> boxitfs::get_node(const std::filesystem::path &path)
          node = std::make_unique<node_repo>(node_repo(path_parts[1],path_parts[2]));
          break;
     case 4:
-        if(path_parts[3].ends_with(".sig") 
-            || path_parts[3].ends_with(".pkg.tar.zst") 
+        if(path_parts[3].ends_with(".pkg.tar.zst") 
             || path_parts[3].ends_with(".pkg.tar.xz")){
             node = std::make_unique<node_package>(node_package(path_parts[1],path_parts[2],path_parts[3]));
-            break;
+        } else if (path_parts[3].ends_with(".pkg.tar.zst.sig")
+            || path_parts[3].ends_with(".pkg.tar.xz.sig")){
+            node = std::make_unique<node_signature>(node_signature(path_parts[1],path_parts[2],path_parts[3]));
+        } else {
+            return nullptr;
         }
+        break;
      default:
          return nullptr;
      }
@@ -112,8 +119,15 @@ std::unique_ptr<node_base> boxitfs::get_node(const std::filesystem::path &path)
 
 }
 
+int boxitfs::statfs(const std::filesystem::path& path,struct statfs& sfs) 
+{
+    sfs.f_bavail = std::numeric_limits<uint64_t>::max();
+    return 0;
+}
+
 void boxitfs::set_сhannel(const std::shared_ptr<grpc::Channel> &channel)
 {
     m_channel = channel;
 }
+
 

@@ -3,6 +3,7 @@
 
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/vfs.h>
 #include <grpc++/grpc++.h>
 
 #include <string>
@@ -19,6 +20,7 @@ public:
     int write(const std::filesystem::path& path, std::any buffer, size_t size, off_t offset);
     int unlink(const std::filesystem::path& path);
     int release(const std::filesystem::path& path);
+    int statfs(const std::filesystem::path& path, struct statfs& sfs);
     
 
     void set_сhannel(const std::shared_ptr<grpc::Channel> &channel);

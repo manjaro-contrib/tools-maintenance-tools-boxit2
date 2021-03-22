@@ -26,6 +26,8 @@ add_executable(${PROJECT_NAME}
     nodes/node_repo.h
     nodes/node_package.cpp
     nodes/node_package.h
+    nodes/node_signature.cpp
+    nodes/node_signature.h
     ../utils/secret.cpp
     ../utils/secret.h
     ../utils/credentials_manager.cpp
