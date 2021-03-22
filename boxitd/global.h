@@ -31,9 +31,9 @@ namespace global {
     inline settings_manager settings_manager("config.yml");
 
 
-    inline const std::filesystem::path pool_path = "pool/";
+    inline const std::filesystem::path pool_path = "pool/repo/";
 
-    inline const std::filesystem::path overlay_path = "overlay/";
+    inline const std::filesystem::path overlay_path = "pool/overlay/";
 
     inline package_repository repository("repositories.yml");
 
