@@ -50,7 +50,6 @@ target_link_libraries(${PROJECT_NAME}
     OpenSSL::Crypto
     ${YAML_CPP_LIBRARIES}
     ${SECRET_LIBRARIES}
-    simppl
     )
 
 add_subdirectory(boxit-fuse)

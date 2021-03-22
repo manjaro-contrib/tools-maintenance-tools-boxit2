@@ -10,6 +10,3 @@
 [submodule "thirdparty/mailio"]
 	path = thirdparty/mailio
 	url = https://github.com/karastojko/mailio.git
-[submodule "thirdparty/simppl"]
-	path = thirdparty/simppl
-	url = https://github.com/martinhaefner/simppl
