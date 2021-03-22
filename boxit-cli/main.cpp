@@ -12,7 +12,7 @@
 #include <unistd.h>
 #include <fmt/printf.h>
 #include <grpc++/grpc++.h>
-#include <boxit-keyring/dbusclient.h>
+
 static std::shared_ptr<grpc::Channel> channel;
 
 
