@@ -55,6 +55,6 @@ target_link_libraries(${PROJECT_NAME}
 
 add_subdirectory(boxit-fuse)
 
-add_subdirectory(boxit-keyring)
+#add_subdirectory(boxit-keyring)
 
 install(TARGETS ${PROJECT_NAME})
