@@ -43,7 +43,7 @@ int release(const char *path, struct fuse_file_info *fi)
     return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->release(path);
 } 
 
-int statfs(const char* path, struct statfs* sfs)
+int statfs(const char* path, struct statvfs* sfs)
 {
     return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->statfs(path,*sfs);
 }
@@ -57,4 +57,5 @@ boxitfs_fuse_operations::boxitfs_fuse_operations()
     fuse_operations::release = &::release;
     fuse_operations::open = &::open;
     fuse_operations::create = &::create;
+    fuse_operations::statfs = &::statfs;
 }

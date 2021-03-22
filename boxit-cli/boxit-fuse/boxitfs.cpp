@@ -119,9 +119,15 @@ std::unique_ptr<node_base> boxitfs::get_node(const std::filesystem::path &path)
 
 }
 
-int boxitfs::statfs(const std::filesystem::path& path,struct statfs& sfs) 
+int boxitfs::statfs(const std::filesystem::path& path,struct statvfs& sfs) 
 {
-    sfs.f_bavail = std::numeric_limits<uint64_t>::max();
+    sfs.f_namemax = 255;
+    sfs.f_frsize = sfs.f_bsize = 1024;
+    sfs.f_bavail = sfs.f_bfree = sfs.f_blocks 
+        = 1000ULL * 1024 * 1024 * 1024 / sfs.f_frsize;
+    sfs.f_favail = 1000;
+    sfs.f_files = sfs.f_ffree = 1000000000;
+    
     return 0;
 }
 
