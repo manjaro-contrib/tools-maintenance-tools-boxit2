@@ -96,7 +96,7 @@ private:
 
     repository_paths m_paths;
 
-    std::mutex m_lock;
+    std::atomic<bool> m_locked = false;
 
 
 

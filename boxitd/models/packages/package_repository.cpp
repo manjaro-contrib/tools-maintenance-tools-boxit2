@@ -26,8 +26,11 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
 }
 bool package_repository::sync(const user &usr)
 {
+    if(m_locked){
+        return false;
+    }
     std::thread thread([=](){
-        std::lock_guard<std::mutex> guard(m_lock);
+        m_locked = true;
         for (auto& branch : m_syncable_branches){
             
             #pragma omp parallel for
@@ -72,24 +75,30 @@ bool package_repository::sync(const user &usr)
                     smtp.submit(msg);
                 }
             }
-        }});
+        }
+        m_locked = false;
+    });
     thread.detach();
     return true;
 }
 
 bool package_repository::sync(const std::string &repo)
 {
+    if(m_locked){
+        return false;
+    }
     if(!m_repos.contains(repo)){
         throw std::invalid_argument("No such repository");
     }
     std::thread thread([=](){
-        std::lock_guard<std::mutex> guard(m_lock);
+        m_locked = true;
         for (auto& branch : m_syncable_branches){
             auto& sources = m_sources[repo];
             for( auto& source : sources){
                 download_pkgs(branch, repo, source.get());
             }
         }
+        m_locked = false;
         
     });
     thread.detach();
@@ -102,7 +111,11 @@ bool package_repository::snap(const branch_t &source_branch,
                               const std::vector<std::string> &ignore_pkg_names)
 {
     
-    
+    if(m_locked){
+        return false;
+    }
+    m_locked = true;
+
     if(!m_branches.contains(source_branch)){
         throw std::invalid_argument("No such source branch");
     }
@@ -119,7 +132,7 @@ bool package_repository::snap(const branch_t &source_branch,
         
     }
     update_entries(target_branch, repo);
-    
+    m_locked = false;
     return true;
     
 }
@@ -184,15 +197,23 @@ std::set<package> package_repository::get_pkgs(const branch_t &branch, const rep
 
 void package_repository::reload(const std::filesystem::__cxx11::path &repository_name)
 {
-    
-    std::lock_guard<std::mutex> guard(m_lock);
+    if(m_locked){
+        return;
+    }
+    m_locked = true;
     
     m_paths = repository_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"));
     load_from_yaml(repository_name);
+    m_locked = false;
 }
 
 bool package_repository::remove(const branch_t &branch, const repo_t &repo, const package &package)
 {
+    
+    if(m_locked){
+        return false;
+    }
+    m_locked = true;
     auto success = std::filesystem::remove(m_paths.package(branch, repo, package.filename()));
     success |= std::filesystem::remove(m_paths.signature(branch, repo, package.filename()));
     success |= std::filesystem::remove(m_paths.overlay_package(package.filename()));
@@ -208,7 +229,8 @@ bool package_repository::remove(const branch_t &branch, const repo_t &repo, cons
     m_table[branch][repo].erase(found);
     
     
-    
+    m_locked = false;
+
     return success;
 }
 
@@ -221,6 +243,10 @@ std::ofstream package_repository::overlay_file_stream(const std::string& filenam
 
 bool package_repository::register_package(const branch_t& branch, const repo_t& repo, const package& package)
 {
+      if(m_locked){
+        return false;
+    }
+    m_locked = true;
      auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
     
     if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
@@ -254,7 +280,7 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
     
     
     repo_add(branch,repo,package);
-    
+    m_locked = false;
     return true;
 }
 
@@ -358,7 +384,7 @@ void package_repository::update_entries(const branch_t& br,const repo_t& repo)
                 data = reader.ExtractNext();
             }
         }
-        BOOST_LOG_TRIVIAL(info) << fmt::format("[{}][{}] has {} packages", br, repo, m_table[br][repo].size());
+        BOOST_LOG_TRIVIAL(info) << fmt::format("{}/{} has {} packages", br, repo, m_table[br][repo].size());
     } else {
         std::filesystem::create_directories(m_paths.terminal(br,repo));
     }
@@ -501,7 +527,7 @@ bool package_repository::repo_script(const std::string& script_path, const std::
 
 bool package_repository::repo_add(const branch_t& branch, const repo_t& repo, const package& pkg)
 {
-    BOOST_LOG_TRIVIAL(info) << fmt::format("Adding {2} to [{0}][{1}]", branch, repo, pkg.filename());
+    BOOST_LOG_TRIVIAL(info) << fmt::format("Adding {2} to {0}/{1}", branch, repo, pkg.filename());
     return repo_script("repo-add", 
                        m_paths.database(branch,repo).string()+".tar.xz",
                        m_paths.package(branch,repo,pkg.filename()).string());
@@ -509,7 +535,7 @@ bool package_repository::repo_add(const branch_t& branch, const repo_t& repo, co
 
 bool package_repository::repo_remove(const branch_t& branch, const repo_t& repo, const package& pkg)
 {
-    BOOST_LOG_TRIVIAL(info) << fmt::format("Removing {2} from [{0}][{1}]", branch, repo, pkg.name());
+    BOOST_LOG_TRIVIAL(info) << fmt::format("Removing {2} from {0}/{1}", branch, repo, pkg.name());
     return repo_script("repo-remove", 
                        m_paths.database(branch,repo).string()+".tar.xz",
                        pkg.name());

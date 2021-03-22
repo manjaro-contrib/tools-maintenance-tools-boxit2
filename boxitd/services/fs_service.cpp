@@ -31,7 +31,6 @@ std::set<std::string> fs_service::get_packages(const branch_t &branch, const rep
 
 bool fs_service::write(const std::string &filename, off_t offset, ::grpc::ServerReader<WriteRequest> *reader)
 {
-    BOOST_LOG_TRIVIAL(info) << "Started writing " << filename << " at 0x" << std::hex << offset;
     auto stream = global::repository.overlay_file_stream(filename);
 
 
