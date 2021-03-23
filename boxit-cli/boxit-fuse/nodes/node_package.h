@@ -15,6 +15,8 @@ public:
     
     virtual bool release() override;
 
+//     int access(int mode) override;;
+
 private:
     branch_t m_branch;
     repo_t m_repo;

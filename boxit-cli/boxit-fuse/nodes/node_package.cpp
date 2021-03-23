@@ -2,9 +2,6 @@
 #include <fs_accessor.h>
 std::optional<struct stat> node_package::getattr()
 {
-        if(!fs_accessor(m_channel).exists(m_branch, m_repo, m_pkg.filename())){
-            return {};
-        }
         return node_base_file::getattr();
 }
 
@@ -27,3 +24,11 @@ bool node_package::release()
 {
     return fs_accessor(m_channel).register_package(m_branch, m_repo, m_pkg);
 }
+
+// int node_package::access(int mode)
+// {
+//     if(!fs_accessor(m_channel).exists(m_branch, m_repo, m_pkg.filename())){
+//         return -1;
+//     }
+//     return 0;
+// }

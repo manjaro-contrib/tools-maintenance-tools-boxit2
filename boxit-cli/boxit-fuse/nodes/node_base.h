@@ -16,7 +16,7 @@ public:
         result.st_uid = getuid();
         result.st_gid = getgid();
 
-        result.st_mode = S_IRUSR + S_IRGRP;
+        result.st_mode = S_IRUSR + S_IRGRP + S_IXUSR;
         
         return result;
     };
@@ -25,6 +25,7 @@ public:
     virtual void write(std::istream& data, off_t offset){}
     virtual bool unlink(){return false;}
     virtual bool release(){return false;}
+    virtual int access(int type){return 0;}
 
     void set_channel(std::shared_ptr<grpc::Channel> channel){
         m_channel = channel;

@@ -1,6 +1,6 @@
 #include "boxitfs_fuse_operations.h"
 #include "boxitfs.h"
-
+namespace boxitfs_operations {
 int readdir(const char *path, void * buffer, fuse_fill_dir_t filler, off_t offset, [[maybe_unused]] fuse_file_info *fi, [[maybe_unused]] fuse_readdir_flags flags)
 {
     return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->readdir(path, buffer, filler, offset);
@@ -47,15 +47,21 @@ int statfs(const char* path, struct statvfs* sfs)
 {
     return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->statfs(path,*sfs);
 }
+int access(const char* path, int type)
+{
+        return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->access(path,type);
+}
+}
 
 boxitfs_fuse_operations::boxitfs_fuse_operations()
 {
-    fuse_operations::readdir = &::readdir;
-    fuse_operations::getattr = &::getattr;
-    fuse_operations::write = &::write;
-    fuse_operations::unlink = &::unlink;
-    fuse_operations::release = &::release;
-    fuse_operations::open = &::open;
-    fuse_operations::create = &::create;
-    fuse_operations::statfs = &::statfs;
+    fuse_operations::readdir = &boxitfs_operations::readdir;
+    fuse_operations::getattr = &boxitfs_operations::getattr;
+    fuse_operations::write = &boxitfs_operations::write;
+    fuse_operations::unlink = &boxitfs_operations::unlink;
+    fuse_operations::release = &boxitfs_operations::release;
+    fuse_operations::open = &boxitfs_operations::open;
+    fuse_operations::create = &boxitfs_operations::create;
+    fuse_operations::statfs = &boxitfs_operations::statfs;
+    fuse_operations::access = &boxitfs_operations::access;
 }

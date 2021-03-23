@@ -21,7 +21,7 @@ int boxitfs::getattr(const std::filesystem::path &path, struct stat &st)
         }
     } 
     
-    return -1;
+    return -ENOENT;
     
 }
 
@@ -32,7 +32,7 @@ int boxitfs::readdir(const std::filesystem::path &path, std::any buffer, fuse_fi
         auto dirs = node->readdir();
         for (const auto& dir : dirs)
         {
-            filler(std::any_cast<void*>(buffer), dir.c_str(), NULL, 0, fuse_fill_dir_flags());
+            filler(std::any_cast<void*>(buffer), dir.c_str(), nullptr, 0, fuse_fill_dir_flags());
         }
         return 0;
     } else {
@@ -74,6 +74,15 @@ int boxitfs::release(const std::filesystem::path& path)
         return -1;
     }
     return node->release()?0:-1;
+}
+
+int boxitfs::access(const std::filesystem::path& path, int type)
+{
+    auto node = get_node(path);
+
+    if(!node){return -ENOENT;}
+
+    return node->access(type);
 }
 
 

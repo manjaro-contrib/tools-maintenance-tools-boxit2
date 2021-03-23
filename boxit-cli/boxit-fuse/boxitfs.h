@@ -21,6 +21,7 @@ public:
     int unlink(const std::filesystem::path& path);
     int release(const std::filesystem::path& path);
     int statfs(const std::filesystem::path& path, struct statvfs& sfs);
+    int access(const std::filesystem::path& path, int mode);
     
 
     void set_сhannel(const std::shared_ptr<grpc::Channel> &channel);
