@@ -247,12 +247,19 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
         return false;
     }
     m_locked = true;
-     auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
+    auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
     
     if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
         std::filesystem::create_symlink(relative_overlay / package.filename(),
                                         m_paths.package(branch, repo, package.filename()));
     }
+
+    if(!std::filesystem::exists(m_paths.signature(branch,repo,package.filename()))
+        && std::filesystem::exists(m_paths.overlay()/(package.filename()+".sig"))){
+        std::filesystem::create_symlink(relative_overlay / (package.filename()+".sig"),
+                                        m_paths.signature(branch,repo,package.filename()));
+    }
+
     auto relative_pool = std::filesystem::relative(m_paths.pool(), m_paths.terminal(branch,repo));
     
     auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),

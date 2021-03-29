@@ -22,10 +22,8 @@ message RootRequest {
 message ExistsRequest {
     string branch = 1;
     string repo = 2;
-    oneof type {
-        string package_name = 3;
-        string signature_name = 4;
-    }
+    string package_name = 3;
+    bool is_signature = 4;
 }
 message BranchRequest {
     string name = 1;
@@ -72,7 +70,7 @@ message BranchReply {
     repeated string repos = 1;
 }
 message PackagesReply {
-        repeated string packages = 1;
+    repeated string packages = 1;
 }
 message PackageReply {
     Data data_block = 1;

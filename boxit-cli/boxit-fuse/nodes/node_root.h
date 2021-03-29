@@ -6,6 +6,7 @@ class node_root : public node_base_folder
 public:
     node_root() = default;
     virtual ~node_root() = default;
-    virtual std::set< std::string > readdir() override;
-
+    fuse_result<struct stat>  getattr() override;
+    virtual fuse_result<dirs_t> readdir() override;
+    int access(int type) override;
 };

@@ -51,4 +51,13 @@ namespace utils {
     inline void draw_logo() {
         std::cout<<box;
     }
+    constexpr timespec timepointToTimespec(
+        std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> tp)
+    {
+        auto secs = std::chrono::time_point_cast<std::chrono::seconds>(tp);
+        auto ns = std::chrono::time_point_cast<std::chrono::nanoseconds>(tp) -
+        std::chrono::time_point_cast<std::chrono::nanoseconds>(secs);
+
+        return timespec{secs.time_since_epoch().count(), ns.count()};
+    }
 }

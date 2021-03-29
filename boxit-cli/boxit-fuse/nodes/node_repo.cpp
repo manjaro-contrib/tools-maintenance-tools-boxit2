@@ -3,12 +3,12 @@
 
 
 
-std::set< std::string > node_repo::readdir()
+fuse_result<dirs_t> node_repo::readdir()
 {
     return fs_accessor(m_channel).get_repo_packages(m_branch,m_repo);
 }
 
-std::optional< struct stat > node_repo::getattr() 
+fuse_result<struct stat> node_repo::getattr()
 {
     auto stats = node_base_folder::getattr();
     
@@ -18,4 +18,12 @@ std::optional< struct stat > node_repo::getattr()
     stats->st_mode += S_IWUSR + S_IWGRP;
     
     return stats;
+}
+
+int node_repo::access(int type)
+{
+    if(type == F_OK){
+        return fs_accessor(m_channel).exists(m_branch, m_repo);
+    }
+    return 0;
 }

@@ -79,11 +79,17 @@ bool fs_service::remove(const branch_t &branch, const repo_t &repo, const packag
 
 
 }
-bool fs_service::exists(const branch_t& branch, const repo_t& repo, const std::string& pkg)
+bool fs_service::exists(const branch_t& branch, const repo_t& repo, const std::string& pkg, bool signature)
 {
     if(!branch.empty() && !repo.empty() && !pkg.empty()){
-        auto pkgs = global::repository.get_pkgs(branch, repo);
-        return pkgs.contains(pkg);
+
+        if(signature){
+            auto signs = global::repository.get_signatures(branch, repo);
+            return signs.contains(pkg);
+        } else {
+            auto pkgs = global::repository.get_pkgs(branch, repo);
+            return pkgs.contains(pkg);
+        }
     } 
     
     if (!branch.empty() && !repo.empty()){

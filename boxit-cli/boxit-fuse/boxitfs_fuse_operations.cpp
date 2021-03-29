@@ -1,56 +1,57 @@
 #include "boxitfs_fuse_operations.h"
 #include "boxitfs.h"
 namespace boxitfs_operations {
-int readdir(const char *path, void * buffer, fuse_fill_dir_t filler, off_t offset, [[maybe_unused]] fuse_file_info *fi, [[maybe_unused]] fuse_readdir_flags flags)
-{
-    return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->readdir(path, buffer, filler, offset);
-}
 
-int getattr(const char * path,struct stat * stat, [[maybe_unused]] fuse_file_info *fi)
-{
-    return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->getattr(path, *stat);
-}
+    static auto self(){
+        return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data);
+    }
 
-int open(const char* path, fuse_file_info *fi)
-{
-    fi->direct_io = true;
-    return 0;
-}
+    int readdir(const char *path, void * buffer, fuse_fill_dir_t filler, off_t offset, [[maybe_unused]] fuse_file_info *fi, [[maybe_unused]] fuse_readdir_flags flags)
+    {
+        return self()->readdir(path, buffer, filler, offset,*fi,flags);
+    }
 
-int create(const char *path, mode_t mode, struct fuse_file_info *fi)
-{
-    fi->direct_io = true;
-    auto result = reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->write(path, "", 0, 0);
-    auto result1 = reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->release(path);
-    return (result!=0 || result1!=0)?-1:0;
-}
+    int getattr(const char * path,struct stat * stat, [[maybe_unused]] fuse_file_info *fi)
+    {
+        return self()->getattr(path, *stat, *fi);
+    }
 
-int write(const char* path, const char* buffer, size_t size, off_t offset, fuse_file_info *fi)
-{
-    fi->fh=1;
-    return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->write(path, buffer, size, offset);
-}
-int unlink (const char *path)
-{
-    return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->unlink(path);
-}
-
-int release(const char *path, struct fuse_file_info *fi)
-{
-    if(fi->fh!=1){
+    int open(const char* path, fuse_file_info *fi)
+    {
+        return self()->open(path,*fi);
+    }
+    int opendir(const char* path, struct fuse_file_info *fi)
+    {
         return 0;
     }
-    return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->release(path);
-} 
+    int create(const char *path, mode_t mode, struct fuse_file_info *fi)
+    {
 
-int statfs(const char* path, struct statvfs* sfs)
-{
-    return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->statfs(path,*sfs);
-}
-int access(const char* path, int type)
-{
-        return reinterpret_cast<boxitfs*>(fuse_get_context()->private_data)->access(path,type);
-}
+
+    }
+
+    int write(const char* path, const char* buffer, size_t size, off_t offset,struct fuse_file_info *fi)
+    {
+        return self()->write(path, buffer, size, offset,*fi);
+    }
+    int unlink (const char *path)
+    {
+        return self()->unlink(path);
+    }
+
+    int release(const char *path, struct fuse_file_info *fi)
+    {
+        return self()->release(path, *fi);
+    }
+
+    int statfs(const char* path, struct statvfs* sfs)
+    {
+        return self()->statfs(path,*sfs);
+    }
+    int access(const char* path, int type)
+    {
+        return self()->access(path,type);
+    }
 }
 
 boxitfs_fuse_operations::boxitfs_fuse_operations()
@@ -63,5 +64,6 @@ boxitfs_fuse_operations::boxitfs_fuse_operations()
     fuse_operations::open = &boxitfs_operations::open;
     fuse_operations::create = &boxitfs_operations::create;
     fuse_operations::statfs = &boxitfs_operations::statfs;
+    fuse_operations::opendir =&boxitfs_operations::opendir;
     fuse_operations::access = &boxitfs_operations::access;
 }

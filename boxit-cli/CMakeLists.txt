@@ -37,6 +37,7 @@ add_executable(${PROJECT_NAME}
 
 include_directories(./)
 
+include_directories(${CMAKE_SOURCE_DIR}/thirdparty/tl)
 target_include_directories(${PROJECT_NAME} PRIVATE ${SECRET_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME}
     libboxit

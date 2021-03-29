@@ -6,26 +6,40 @@
 #include <istream>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <utils.h>
+#include <expected.hpp>
+
+using dirs_t = std::set<std::string>;
+
+template<typename T>
+using fuse_result = tl::expected<T, int>;
+
 class node_base
 {
 public:
     virtual ~node_base() = default;
-    virtual std::optional<struct stat> getattr() {
+    virtual fuse_result<struct stat> getattr() {
+
+        if(access(F_OK) == -ENOENT){
+            return fuse_result<struct stat>{{}, -ENOENT};
+        }
+
         struct stat result;
    
         result.st_uid = getuid();
         result.st_gid = getgid();
+        result.st_atim = result.st_ctim = utils::timepointToTimespec(std::chrono::system_clock::now());
 
-        result.st_mode = S_IRUSR + S_IRGRP + S_IXUSR;
+        result.st_mode = S_IRUSR + S_IRGRP + S_IXUSR + S_IXGRP + S_IROTH;
         
         return result;
     };
-    virtual std::any read(){return {};}
-    virtual std::set<std::string> readdir(){return {};};
-    virtual void write(std::istream& data, off_t offset){}
-    virtual bool unlink(){return false;}
-    virtual bool release(){return false;}
-    virtual int access(int type){return 0;}
+//     virtual tl::expected<std::any, int> read(){return {{},-ENOENT};}
+    virtual tl::expected<dirs_t, int> readdir(){return {};};
+    virtual int write(std::istream& data, off_t offset){return -1;}
+    virtual int unlink(){return -1;}
+    virtual int release(){return -1;}
+    virtual int access(int type){ if(type==F_OK){ return -ENOENT;}; return 0;}
 
     void set_channel(std::shared_ptr<grpc::Channel> channel){
         m_channel = channel;
@@ -39,9 +53,9 @@ class node_base_folder : public node_base
 {
 public:
     virtual ~node_base_folder() = default;
-    virtual std::optional<struct stat> getattr() override{
+    virtual fuse_result<struct stat> getattr() override{
         auto result = node_base::getattr();
-        if(!result){return{};}
+        if(!result){return result;}
         
         result->st_mode += S_IFDIR;
 
@@ -56,9 +70,9 @@ class node_base_file : public node_base
 public:
     virtual ~node_base_file() = default;
 
-     virtual std::optional<struct stat> getattr() override{
+     virtual fuse_result<struct stat> getattr() override{
         auto result = node_base::getattr();
-        if(!result){return{};}
+        if(!result){return result;}
         
         result->st_size = 0;
         
@@ -66,4 +80,5 @@ public:
 
         return result;
     }  
+
 };

@@ -109,7 +109,7 @@ grpc::Status fs_controller::Exists(grpc::ServerContext* context, const ExistsReq
         return grpc::Status(grpc::StatusCode::UNAUTHENTICATED, "User doesn't have a permission to read this");
     }
     
-    return fs_service::exists(request->branch(), request->repo(), request->package_name())
+    return fs_service::exists(request->branch(), request->repo(), request->package_name(), request->is_signature())
            ?grpc::Status::OK
            :grpc::Status(grpc::StatusCode::NOT_FOUND, "File doesn't exist");
     

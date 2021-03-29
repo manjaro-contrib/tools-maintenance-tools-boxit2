@@ -6,8 +6,9 @@ class node_repo : public node_base_folder
 {
 public:
     explicit node_repo(const branch_t& branch_name, const repo_t& repo_name):m_branch(branch_name),m_repo(repo_name){}
-    std::optional<struct stat> getattr() override;
-    virtual std::set< std::string > readdir() override;
+    fuse_result<struct stat> getattr() override;
+    fuse_result<dirs_t> readdir() override;
+    int access(int type) override;
 private:
     branch_t m_branch;
     repo_t m_repo;

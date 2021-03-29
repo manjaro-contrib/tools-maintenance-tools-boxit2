@@ -5,19 +5,19 @@ class node_package : public node_base_file
 {
 public:
  explicit node_package(const branch_t& branch_name, const repo_t& repo_name, const package& pkg):node_base_file(), m_branch(branch_name),m_repo(repo_name), m_pkg(pkg){}
-    virtual std::optional< struct stat > getattr();
+    virtual fuse_result<struct stat>  getattr() override;
 
-    virtual std::any read();
+    virtual int write(std::istream& data, off_t offset) override;
 
-    virtual void write(std::istream& data, off_t offset);
-
-    virtual bool unlink();
+    virtual int unlink() override;
     
-    virtual bool release() override;
+    virtual int release() override;
 
-//     int access(int mode) override;;
+    int access(int mode) override;;
 
 private:
+    uint64_t bytes_written = 0;
+
     branch_t m_branch;
     repo_t m_repo;
     package m_pkg;

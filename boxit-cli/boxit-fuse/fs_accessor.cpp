@@ -56,11 +56,8 @@ bool fs_accessor::exists(const std::string& branch, const std::string& repo, con
     
     rq.set_branch(branch);
     rq.set_repo(repo);
-    if(package.ends_with(".sig")){
-        rq.set_signature_name(package);
-    } else {
-        rq.set_package_name(package);
-    }
+    rq.set_is_signature(package.ends_with(".sig")?true:false);
+    rq.set_package_name(package);
     
     auto status = m_stub->Exists(ctx.get(), rq, &rp);
     

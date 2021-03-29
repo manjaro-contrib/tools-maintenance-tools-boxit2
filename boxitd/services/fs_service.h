@@ -19,6 +19,6 @@ public:
     static bool register_package(const branch_t& branch, const repo_t& repo, const package& pkg);
     static std::ostream read(const package& pkg);
     static bool remove(const branch_t& branch, const repo_t& repo, const package& pkg);
-    static bool exists(const branch_t& branch = "", const repo_t& repo = "", const std::string& pkg = "");
+    static bool exists(const branch_t& branch = "", const repo_t& repo = "", const std::string& pkg = "", bool signature = false);
 
 };
