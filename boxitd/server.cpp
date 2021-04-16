@@ -15,7 +15,8 @@ class Auth : public grpc::AuthMetadataProcessor {
 
     // AuthMetadataProcessor interface
 public:
-    virtual grpc::Status Process(const InputMetadata &auth_metadata, grpc::AuthContext *context, OutputMetadata *consumed_auth_metadata, OutputMetadata *response_metadata) override
+    virtual grpc::Status Process(const InputMetadata &auth_metadata, grpc::AuthContext *context, OutputMetadata *consumed_auth_metadata,
+                                 [[maybe_unused]] OutputMetadata *response_metadata) override
     {
 
         auto username_it = auth_metadata.find("username");

@@ -10,6 +10,25 @@
 #include <utils/repository_paths.h>
 #include <mutex>
 #include <user.h>
+#include <utils/access_queue.h>
+
+namespace std {
+
+  template <>
+  struct hash<std::pair<branch_t, repo_t>>
+  {
+    std::size_t operator()(const std::pair<branch_t, repo_t>& k) const
+    {
+      using std::size_t;
+      using std::hash;
+      using std::string;
+
+      return ((hash<string>()(k.first)
+               ^ (hash<string>()(k.second) << 1)) >> 1);
+    }
+  };
+
+}
 
 class package_repository
 {
@@ -54,11 +73,6 @@ public:
 
 
 private:
-    
-    
-    bool repo_script(const std::string& script_path, const std::string& database, const std::string& package);
-    bool repo_add(const branch_t& branch, const repo_t& repo, const package& pkg);
-    bool repo_remove(const branch_t& branch, const repo_t& repo, const package& pkg);
 
    struct summary{
        std::vector<package> removed;
@@ -98,6 +112,7 @@ private:
 
     std::atomic<bool> m_locked = false;
 
+    access_queue m_queue;
 
 
 };

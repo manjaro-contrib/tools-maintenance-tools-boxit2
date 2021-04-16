@@ -70,8 +70,20 @@ add_executable(${PROJECT_NAME}
     ./utils/file_watcher.cpp
     ./utils/repository_paths.cpp
     ./utils/mail/boxit_message.cpp
+    ./utils/db_access/access_queue.cpp
     ./server.cpp
     ../thirdparty/url/src/Url.cc
+    ./utils/db_access/access_commands/access_command_add.cpp
+    ./utils/db_access/access_commands/access_command_add.h
+    ./utils/db_access/access_commands/access_command_base.cpp
+    ./utils/db_access/access_commands/access_command_base.h
+    ./utils/db_access/access_commands/access_command_remove.cpp
+    ./utils/db_access/access_commands/access_command_remove.h
+    ./utils/db_access/access_commands/access_command_replace.cpp
+    ./utils/db_access/access_commands/access_command_replace.h
+    ./utils/db_access/access_queue.cpp
+    ./utils/db_access/access_queue.h
+
 )
 include_directories(./)
 

@@ -7,6 +7,8 @@
 #include <iomanip>
 #include <iostream>
 #include <grpc++/grpc++.h>
+#include <boost/process.hpp>
+#include <filesystem>
 namespace utils {
     
     inline std::string extract_metadata(::grpc::ServerContext* ctx,const std::string& key)
@@ -60,4 +62,31 @@ namespace utils {
 
         return timespec{secs.time_since_epoch().count(), ns.count()};
     }
+
+
+    inline std::optional<std::filesystem::path> get_script(const std::string& script)
+    {
+        //cache found scripts
+        static std::map<std::string, std::optional<std::filesystem::path>> found_scripts;
+
+        auto cached_path = found_scripts.find(script);
+        if(cached_path != found_scripts.end()){
+            return cached_path->second;
+        }
+
+        namespace bp = boost::process;
+        std::optional<std::filesystem::path> full_path = bp::search_path(script).string();
+
+
+        if(full_path->empty()){
+            full_path = std::filesystem::absolute(std::filesystem::path("scripts") / script);
+            if(!std::filesystem::exists(*full_path)){
+                full_path.reset();
+            }
+        }
+        found_scripts[script] = full_path;
+        return full_path;
+    }
+
+
 }

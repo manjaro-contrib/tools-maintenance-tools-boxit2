@@ -9,6 +9,7 @@
 #include <string>
 #include <filesystem>
 #include <any>
+#include <unordered_map>
 
 #include <nodes/node_base.h>
 
@@ -29,6 +30,9 @@ public:
     void set_сhannel(const std::shared_ptr<grpc::Channel> &channel);
 
 private:
-    node_base* get_node(const std::filesystem::path& path);
+    std::shared_ptr<node_base> get_node_fi(const fuse_file_info& info);
+    bool set_node_fi(fuse_file_info& info, const std::shared_ptr<node_base>& node);
+    std::unordered_map<uint64_t, std::shared_ptr<node_base>> m_handles;
+    std::shared_ptr<node_base> get_node(const std::filesystem::path& path);
     std::shared_ptr<grpc::Channel> m_channel;
 };

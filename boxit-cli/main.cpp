@@ -133,7 +133,7 @@ int main(int argc, char** argv){
         std::cout<<fmt::format(
             "Usage: {} OPERATION\n\n"
             "OPERATION:\n\n"
-            "   sync [repo] - syncrhonize database [for a specific repository]\n"
+            "   sync [repo] - synchronize database [for a specific repository]\n"
             "   compare [source] [target] - compare source branch and target branch\n"
             "   mount [folder] - mounts boxitfs as a local filesystem\n"
             "   snap [source] [target] - snapshot source branch to target branch\n"

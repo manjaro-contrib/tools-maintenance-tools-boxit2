@@ -35,7 +35,7 @@ public:
         return result;
     };
 //     virtual tl::expected<std::any, int> read(){return {{},-ENOENT};}
-    virtual tl::expected<dirs_t, int> readdir(){return {};};
+    virtual fuse_result<dirs_t> readdir(){return {};};
     virtual int write(std::istream& data, off_t offset){return -1;}
     virtual int unlink(){return -1;}
     virtual int release(){return -1;}
