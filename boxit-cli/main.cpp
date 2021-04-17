@@ -3,7 +3,7 @@
 #include <services/package_management.h>
 #include <string>
 #include <vector>
-#include <map>
+#include <unordered_map>
 #include <optional>
 #include <functional>
 #include <fstream>
@@ -45,7 +45,7 @@ inline bool check_parameter_number(const std::vector<std::string>& parameters, u
 }
 
 
-std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
+std::unordered_map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
     {"useradd", [](const std::vector<std::string>& parameters){
             if(!check_parameter_number(parameters, 3)){
                 return;

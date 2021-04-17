@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include <map>
+#include <unordered_map>
 #include <package.h>
 
 enum package_arch {
@@ -11,5 +11,5 @@ enum package_arch {
 using branch_t = std::string;
 using repo_t = std::string;
 
-using branch_comparison_t = std::map<std::string, std::pair<evr,evr>>;
+using branch_comparison_t = std::unordered_map<std::string, std::pair<evr,evr>>;
 

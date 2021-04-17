@@ -1,5 +1,5 @@
 #pragma once
-#include <map>
+#include <unordered_map>
 #include <string>
 #include <memory>
 #include <models/packages/sources/repo_source.h>
@@ -92,10 +92,10 @@ private:
     double_map<branch_t, repo_t, std::set<package>> m_table;
 
 
-    std::map<repo_t, std::vector<package_source_ptr>> m_sources;
+    std::unordered_map<repo_t, std::vector<package_source_ptr>> m_sources;
 
     
-    std::map<repo_t, std::set<std::string>> m_ignores;
+    std::unordered_map<repo_t, std::set<std::string>> m_ignores;
     std::set<std::string> m_global_ignores;
     
     std::set<branch_t> m_syncable_branches;

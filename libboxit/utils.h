@@ -67,7 +67,7 @@ namespace utils {
     inline std::optional<std::filesystem::path> get_script(const std::string& script)
     {
         //cache found scripts
-        static std::map<std::string, std::optional<std::filesystem::path>> found_scripts;
+        static std::unordered_map<std::string, std::optional<std::filesystem::path>> found_scripts;
 
         auto cached_path = found_scripts.find(script);
         if(cached_path != found_scripts.end()){
