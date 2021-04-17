@@ -17,7 +17,7 @@
 
 
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
-:m_paths(global::settings_manager.get<std::string>("root").value_or("repository"))
+:m_paths(global::settings.get<std::string>("root").value_or("repository"))
 {
     if(!std::filesystem::exists(m_paths.repo())){
         std::filesystem::create_directories(m_paths.repo());
@@ -206,7 +206,7 @@ void package_repository::reload(const std::filesystem::__cxx11::path &repository
     }
     m_locked = true;
     
-    m_paths = repository_paths(global::settings_manager.get<std::string>("rootPath").value_or("repository"));
+    m_paths = repository_paths(global::settings.get<std::string>("root-path").value_or("./repository"));
     load_from_yaml(repository_name);
     m_locked = false;
 }
@@ -411,7 +411,7 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
     try{
         auto node = YAML::LoadFile(filename);
         
-        auto branches = global::settings_manager.get<std::vector<std::string>>("branches");
+        auto branches = global::settings.get<std::vector<std::string>>("branches");
         
         for(const auto &branch : branches.value_or(std::vector<std::string>())){
             if(branch=="unstable"){
@@ -420,7 +420,7 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
                 add_branch(branch);
             }
         }
-        auto glob_ignores = global::settings_manager.get<YAML::Node>("ignores");
+        auto glob_ignores = global::settings.get<YAML::Node>("ignores");
         
         for(const auto& ignores : glob_ignores.value_or(YAML::Node())) {
             import_ignores(ignores);

@@ -46,7 +46,7 @@ public:
 
 inline std::string load_cert(const std::string& key_cert_file){
 
-    auto path = global::settings_manager.get<std::string>("certs_path").value_or("certs") + "/" + key_cert_file;
+    auto path = global::settings.get<std::string>("certs_path").value_or("certs") + "/" + key_cert_file;
     std::ifstream cert_file(path);
 
     return {std::istreambuf_iterator<char>(cert_file), std::istreambuf_iterator<char>()};

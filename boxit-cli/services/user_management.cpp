@@ -13,7 +13,7 @@ bool user_management::add_user(const std::string &name, const std::string &passw
     rq.set_name(name);
     rq.set_password(password);
 
-    return m_stub->AddUser(context().get(), rq, &rp).ok();
+    return m_stub->AddUser(create_default_context().get(), rq, &rp).ok();
 }
 
 bool user_management::remove_user(const std::string &name)
@@ -22,6 +22,6 @@ bool user_management::remove_user(const std::string &name)
     Empty rp;
     request.set_name(name);
 
-    return m_stub->RemoveUser(context().get(), request, &rp).ok();
+    return m_stub->RemoveUser(create_default_context().get(), request, &rp).ok();
 
 }

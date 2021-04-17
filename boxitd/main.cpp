@@ -16,7 +16,7 @@ int main()
     {
         boost::asio::io_context io_context;
 
-        server server(global::settings_manager.get<int>("port").value_or(5000));
+        server server(global::settings.get<int>("port").value_or(5000));
 
         server.start();
     }

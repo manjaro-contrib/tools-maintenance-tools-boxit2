@@ -18,7 +18,7 @@ public:
 
     uint64_t write_overlay(const std::string& filename, off_t offset, std::istream& data){
         WriteReply repl;
-        auto ctx = context();
+        auto ctx = create_default_context();
         auto writer = m_stub->WriteOverlay(ctx.get(), &repl);
         WriteRequest rq;
 
@@ -70,7 +70,7 @@ public:
 
         RemoveReply rp;
 
-        auto ctx = context();
+        auto ctx = create_default_context();
 
         auto status = m_stub->RemovePackage(ctx.get(), rq, &rp);
 
@@ -86,7 +86,7 @@ public:
         rq.set_repo(repo);
         rq.set_package_name(pkg.filename());
         
-        auto ctx = context();
+        auto ctx = create_default_context();
         
         auto status = m_stub->RegisterPackage(ctx.get(), rq, &rp);
         

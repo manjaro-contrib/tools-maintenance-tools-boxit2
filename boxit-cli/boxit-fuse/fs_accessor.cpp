@@ -4,7 +4,7 @@ std::set<branch_t> fs_accessor::get_root()
 {
     RootRequest rq;
     RootReply rp;
-    auto ctx = context();
+    auto ctx = create_default_context();
     
     auto status = m_stub->GetRoot(ctx.get(),rq,&rp);
     if(!status.ok()){
@@ -18,7 +18,7 @@ std::set<repo_t> fs_accessor::get_branch(const branch_t &branch)
 {
     BranchRequest rq;
     BranchReply rp;
-    auto ctx = context();
+    auto ctx = create_default_context();
     
     rq.set_name(branch);
     
@@ -34,7 +34,7 @@ std::set<std::string> fs_accessor::get_repo_packages(const branch_t &branch, con
 {
     PackagesRequest rq;
     PackagesReply rp;
-    auto ctx = context();
+    auto ctx = create_default_context();
     
     rq.set_branch(branch);
     rq.set_repo(repo);
@@ -52,7 +52,7 @@ bool fs_accessor::exists(const std::string& branch, const std::string& repo, con
     ExistsRequest rq;
     ExistsReply rp;
     
-    auto ctx = context();
+    auto ctx = create_default_context();
     
     rq.set_branch(branch);
     rq.set_repo(repo);

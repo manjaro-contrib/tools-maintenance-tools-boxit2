@@ -11,7 +11,7 @@ bool package_management::sync(const std::string &repo)
 
     SyncReply rep;
     
-    auto status = m_stub->Sync(context().get(),rq,&rep);
+    auto status = m_stub->Sync(create_default_context().get(),rq,&rep);
 
     if(!status.ok()){
         cli_io::err(status.error_message());
@@ -32,7 +32,7 @@ bool package_management::snap(const std::string &source_branch, const std::strin
     
     grpc::ClientContext ctx;
 
-   auto status = m_stub->Snap(context().get(), rq, &repl);
+   auto status = m_stub->Snap(create_default_context().get(), rq, &repl);
 
    if(!status.ok()){
        cli_io::err(status.error_message());
@@ -51,7 +51,7 @@ tl::expected<branch_comparison_t, bool> package_management::compare(const branch
     CompareReply repl;
     grpc::ClientContext ctx;
 
-    auto status = m_stub->Compare(context().get(),rq,&repl);
+    auto status = m_stub->Compare(create_default_context().get(),rq,&repl);
 
 
     branch_comparison_t result;

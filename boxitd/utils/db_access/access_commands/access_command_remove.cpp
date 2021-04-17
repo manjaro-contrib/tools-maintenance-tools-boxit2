@@ -27,13 +27,19 @@ bool access_command_remove::remove_symlink(const package& pkg)
 
 
     std::filesystem::remove(m_paths->package(m_branch, m_repo, pkg.filename()));
+    std::filesystem::remove(m_paths->signature(m_branch, m_repo, pkg.filename()));
 
     if(m_storage == REPO || m_storage == AUTO){
         std::filesystem::remove(m_paths->repo_package(pkg.filename()));
+        std::filesystem::remove(m_paths->repo() / (pkg.filename()+".sig"));
     }
 
     if(m_storage == OVERLAY || m_storage == AUTO){
         std::filesystem::remove(m_paths->overlay_package(pkg.filename()));
+        std::filesystem::remove(m_paths->overlay() / (pkg.filename()+".sig"));
     }
+
+
+
     return true;
 }

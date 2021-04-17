@@ -35,7 +35,7 @@ mailio::message boxit_message::construct() const
     using namespace mailio;
     message msg;
     msg.from(mail_address("BoxIt2", "boxit@manjaro.org"));
-    msg.add_recipient(mail_address("Manjaro Packages", global::settings_manager.get<std::string>("mail-address").value_or("agrinev98@gmail.com"))); ///TODO change default email address
+    msg.add_recipient(mail_address("Manjaro Packages", global::settings.get<std::string>("mail-address").value_or("agrinev98@gmail.com"))); ///TODO change default email address
     msg.subject(fmt::format("[BoxIt2] Memo {}", m_arch==package_arch::x86_64?"x86_64":"arm"));
     auto content = fmt::format(content_header_template,
                                m_user, m_repo, m_branch, m_arch==package_arch::x86_64?"x86_64":"arm", m_new_packages.size(), m_removed_packages.size());

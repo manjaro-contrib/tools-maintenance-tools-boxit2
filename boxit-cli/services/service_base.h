@@ -14,7 +14,7 @@ public:
     }
 
 protected:
-    std::shared_ptr<grpc::ClientContext> context() const{
+    std::shared_ptr<grpc::ClientContext> create_default_context() const{
         std::shared_ptr<grpc::ClientContext> ctx(new grpc::ClientContext);
        
         auto creds = global::credentials_manager.get(global::current_profile);

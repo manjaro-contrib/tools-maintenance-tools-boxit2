@@ -24,7 +24,7 @@ void initializer::setup_watcher(file_watcher& watcher) {
         if(e->mask & IN_MODIFY){
             BOOST_LOG_TRIVIAL(info) << "Reloading config...";
             
-            global::settings_manager.reload();
+            global::settings.reload();
             
             global::repository.reload("./repositories.yml");
         }

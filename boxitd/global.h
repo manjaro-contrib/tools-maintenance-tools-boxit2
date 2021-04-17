@@ -24,14 +24,11 @@ namespace global {
     
     inline file_watcher watcher;
 
-    
     inline initializer init;
 
+    inline settings_manager settings("config.yml");
 
-    inline settings_manager settings_manager("config.yml");
-
-
-    inline const std::filesystem::path pool_path = "pool/repo/";
+    inline const std::filesystem::path repo_path = "pool/repo/";
 
     inline const std::filesystem::path overlay_path = "pool/overlay/";
 
