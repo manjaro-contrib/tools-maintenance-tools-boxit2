@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.5)
 
 project(boxit-fuse)
 
-find_package(Boost 1.72.0 COMPONENTS date_time filesystem system thread program_options)
+find_package(Boost 1.66.0 COMPONENTS date_time filesystem system thread program_options)
 find_package(PkgConfig REQUIRED)
 find_package(Protobuf REQUIRED)
 find_package(OpenSSL REQUIRED)
@@ -32,6 +32,8 @@ add_executable(${PROJECT_NAME}
     ../utils/secret.h
     ../utils/credentials_manager.cpp
     ../utils/credentials_manager.h
+    ../utils/cli_io.cpp
+    ../utils/cli_io.h
     ../services/package_management.cpp
     ../services/package_management.h
     ../services/client.cpp

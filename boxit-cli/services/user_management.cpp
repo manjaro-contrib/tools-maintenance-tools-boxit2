@@ -13,11 +13,7 @@ bool user_management::add_user(const std::string &name, const std::string &passw
     rq.set_name(name);
     rq.set_password(password);
 
-
-
-   auto status = m_stub->AddUser(context().get(), rq, &rp);
-   std::cout<<"user added " << status.ok();
-   return status.ok();
+    return m_stub->AddUser(context().get(), rq, &rp).ok();
 }
 
 bool user_management::remove_user(const std::string &name)

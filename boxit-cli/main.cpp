@@ -11,7 +11,10 @@
 #include <utils.h>
 #include <unistd.h>
 #include <fmt/printf.h>
+#include <fmt/color.h>
 #include <grpc++/grpc++.h>
+
+#include <utils/cli_io.h>
 
 static std::shared_ptr<grpc::Channel> channel;
 
@@ -28,37 +31,87 @@ inline std::string load_cert(const std::string& key_cert_file){
 
 }
 
+inline bool check_parameter_number(const std::vector<std::string>& parameters, uint64_t size)
+{
+    if(parameters.size() < size){
+        cli_io::err("Not enough parameters");
+        return false;
+    }
+    if(parameters.size() > size){
+        cli_io::err("Too much parameters");
+        return false;
+    }
+    return true;
+}
+
 
 std::map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
-    {"useradd", [](const std::vector<std::string>& parameters){user_management(channel).add_user(parameters[1], utils::sha256(parameters[2]));}},
-    {"userdel", [](const std::vector<std::string>& parameters){user_management(channel).remove_user(parameters[1]);}},
-    {"sync", []([[maybe_unused]] const std::vector<std::string>& parameters){
-            bool result = package_management(channel).sync(parameters.size()>1?parameters[1]:"");
-            if(result){
-            std::cout<<"Successfully started synchronization\n";
+    {"useradd", [](const std::vector<std::string>& parameters){
+            if(!check_parameter_number(parameters, 3)){
+                return;
+            }
+            if(user_management(channel).add_user(parameters[1], utils::sha256(parameters[2]))){
+                cli_io::info("Successfully added new user");
+            } else {
+                cli_io::err("User add failed");
             }
         }},
-    {"snap", []([[maybe_unused]] const std::vector<std::string>& parameters){
+    {"userdel", [](const std::vector<std::string>& parameters){
+            if(!check_parameter_number(parameters, 2)){
+                return;
+            }
+            if(user_management(channel).remove_user(parameters[1])){
+                cli_io::info(fmt::format("Successfully removed user {}", parameters[1]));
+            } else {
+                cli_io::err("User remove failed");
+            }
+
+        }},
+    {"sync", [](const std::vector<std::string>& parameters){
+
+            bool result = package_management(channel).sync(parameters.size()>1?parameters[1]:"");
+            if(result){
+                cli_io::info("Successfully started synchronization");
+            }
+        }},
+    {"snap", [](const std::vector<std::string>& parameters){
+            if(!check_parameter_number(parameters, 3)){
+                return;
+            }
             bool result = package_management(channel).snap(parameters[1], parameters[2]);
             if(result){
-                std::cout<<"Successfully started snapshot from " << parameters[1] << " to " << parameters[2] << "\n";
+                cli_io::info(fmt::format("Successfully started snapshot from {} to {}",parameters[1], parameters[2]));
             }
         }},
     {"mount", [](const std::vector<std::string>& parameters){
+            if(!check_parameter_number(parameters, 2)){
+                return;
+            }
             namespace bp = boost::process;
-            boost::process::spawn("./boxit-fuse-app", parameters[1], bp::std_out > bp::null );
+            auto ecode = bp::child("./boxit-fuse-app", parameters[1], bp::std_out > bp::null );
+            if( ecode==0 ){
+                cli_io::info("Successfully mounted");
+            }
         }},
     {"compare", [](const std::vector<std::string>& parameters){
+            if(!check_parameter_number(parameters, 3)){
+                return;
+            }
+
             auto comparison = package_management(channel).compare(parameters[1], parameters[2]);
-            if(comparison.empty()){
-                std::cout << "Repositories are equal\n";
+            if(comparison.error()){
+                return;
+            }
+            if(comparison->empty()){
+                cli_io::info("Repositories are equal");
+                return;
             }
             std::cout <<fmt::format("┌{0:─^30}┬{0:─^30}┬{0:─^30}┐\n","");
             std::cout <<fmt::format("│{:^30}│{:^30}│{:^30}│\n", "Package",parameters[1], parameters[2]);
             std::cout <<fmt::format("├{0:─^30}┼{0:─^30}┼{0:─^30}┤\n","");
 
             
-            for(const auto& [name, evrs] : comparison){
+            for(const auto& [name, evrs] : *comparison){
                 auto first_evr = evrs.first;
                 auto second_evr = evrs.second;
                 if(first_evr.string()!=second_evr.string()){
@@ -75,10 +128,7 @@ std::string prompt_to_config(const std::string& key, const std::string& descript
     auto value = global::settings.get<std::string>(key);
     if(!value){
         
-        do {
-            std::cout<< fmt::format("{}: ", description);
-            std::cin >> *value;
-        } while (!allow_empty && value == "");
+        cli_io::question(description, allow_empty);
 
         global::settings.set(key, std::string(*value));
 
@@ -91,6 +141,42 @@ std::string prompt_to_config(const std::string& key, const std::string& descript
 void passwd(){
     global::credentials_manager.reset(global::current_profile);
     global::credentials_manager.profile_prompt(global::current_profile);
+}
+
+void boxit_grpc_logger(gpr_log_func_args* args) {
+    switch(args->severity){
+    case GPR_LOG_SEVERITY_ERROR:
+        cli_io::err(args->message);
+        break;
+    case GPR_LOG_SEVERITY_DEBUG:
+    case GPR_LOG_SEVERITY_INFO:
+        cli_io::info(args->message);
+    }
+
+}
+
+bool setup_grpc_channel(){
+    std::string cert = load_cert("server.crt");
+
+    grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
+
+    auto ssl_creds = grpc::SslCredentials(ssl_opts);
+    grpc::ChannelArguments chargs;
+    auto target_override = global::settings.get<std::string>("ssl-target");
+    if(target_override.has_value()){
+        chargs.SetSslTargetNameOverride(target_override.value());
+    }
+    auto creds = global::credentials_manager.profile_prompt();
+
+    channel = grpc::CreateCustomChannel(creds.host,
+                          ssl_creds, chargs);
+
+    if(channel->GetState(true)==grpc_connectivity_state::GRPC_CHANNEL_SHUTDOWN
+        || channel->GetState(true)==grpc_connectivity_state::GRPC_CHANNEL_TRANSIENT_FAILURE){
+        cli_io::err(fmt::format("Server {} connection failed", creds.host));
+        return false;
+    }
+    return true;
 }
         
 
@@ -124,57 +210,38 @@ int main(int argc, char** argv){
 //     return 0;
     auto factory = std::make_unique<storage_secret_factory>();
     global::credentials_manager.set_backend(factory.get());
+    gpr_set_log_function(boxit_grpc_logger);
     
     std::vector<std::string> args(argv+1, argv+argc);
 
     if(args.empty() || args[0]=="help"){
-        utils::draw_logo();
+        fmt::print(fmt::emphasis::bold, utils::box);
+
         
         std::cout<<fmt::format(
             "Usage: {} OPERATION\n\n"
             "OPERATION:\n\n"
-            "   sync [repo] - synchronize database [for a specific repository]\n"
+            "   sync [repo] - synchronize the database [for a specific repository]\n"
             "   compare [source] [target] - compare source branch and target branch\n"
             "   mount [folder] - mounts boxitfs as a local filesystem\n"
-            "   snap [source] [target] - snapshot source branch to target branch\n"
+            "   snap [source] [target] - snapshot source branch to the target branch\n"
             "   useradd [name] - add a new user\n"
             "   userdel [name] - delete an existing user\n\n",
             argv[0]
         );
-        return 0;
+        return args.empty()?1:0;
     }
     if(args[0] == "passwd"){
         passwd();
         return 0;
     }
     if(!commands.contains(args[0])){
-        std::cout<<"Invalid operation. Use help for a list of operations\n";
-        return 0;
+        cli_io::err("Invalid operation. Use help for the list of operations");
+        return 1;
     }
-
-    
-    
-    std::string cert = load_cert("server.crt");
-
-    grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
-
-    auto ssl_creds = grpc::SslCredentials(ssl_opts);
-    grpc::ChannelArguments chargs;
-    auto target_override = global::settings.get<std::string>("ssl-target");
-    if(target_override.has_value()){
-        chargs.SetSslTargetNameOverride(target_override.value());
-    }
-    auto creds = global::credentials_manager.profile_prompt();
-    
-    channel = grpc::CreateCustomChannel(creds.host,
-                          ssl_creds, chargs);
-    
-    if(channel->GetState(false)==grpc_connectivity_state::GRPC_CHANNEL_SHUTDOWN 
-        || channel->GetState(false)==grpc_connectivity_state::GRPC_CHANNEL_TRANSIENT_FAILURE){
-        std::cout<<fmt::format("Server {} connection failed", creds.host);
-        return 0;
+    if(!setup_grpc_channel()){
+        return 1;
     }
     
-     commands.at(argv[1])(args);
-    
+    commands.at(argv[1])(args);
 }

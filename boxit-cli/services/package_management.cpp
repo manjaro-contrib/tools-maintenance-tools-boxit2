@@ -1,6 +1,7 @@
 #include "package_management.h"
 #include <protos/package.pb.h>
 #include <routes.h>
+#include <utils/cli_io.h>
 
 bool package_management::sync(const std::string &repo)
 {
@@ -12,7 +13,9 @@ bool package_management::sync(const std::string &repo)
     
     auto status = m_stub->Sync(context().get(),rq,&rep);
 
-    std::cout<<status.error_message()<<"\n";
+    if(!status.ok()){
+        cli_io::err(status.error_message());
+    }
     
     return status.ok();
 
@@ -29,12 +32,16 @@ bool package_management::snap(const std::string &source_branch, const std::strin
     
     grpc::ClientContext ctx;
 
-    m_stub->Snap(context().get(), rq, &repl);
+   auto status = m_stub->Snap(context().get(), rq, &repl);
 
-    return repl.ok();
+   if(!status.ok()){
+       cli_io::err(status.error_message());
+   }
+
+    return status.ok();
 }
 
-branch_comparison_t package_management::compare(const branch_t &source_branch, const branch_t &target_branch) const
+tl::expected<branch_comparison_t, bool> package_management::compare(const branch_t &source_branch, const branch_t &target_branch) const
 {
     CompareRequest rq;
 
@@ -44,9 +51,15 @@ branch_comparison_t package_management::compare(const branch_t &source_branch, c
     CompareReply repl;
     grpc::ClientContext ctx;
 
-    m_stub->Compare(context().get(),rq,&repl);
+    auto status = m_stub->Compare(context().get(),rq,&repl);
+
 
     branch_comparison_t result;
+
+    if(!status.ok()){
+        cli_io::err(status.error_message());
+        return tl::expected<branch_comparison_t, bool>{{},false};
+    }
 
     for(const auto& el : repl.comparison() ){
         evr first {

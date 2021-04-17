@@ -5,6 +5,7 @@ project(boxit-cli)
 find_package(Boost 1.66.0 COMPONENTS date_time filesystem system thread program_options)
 find_package(PkgConfig REQUIRED)
 find_package(Protobuf REQUIRED)
+find_package(gRPC REQUIRED)
 find_package(fmt REQUIRED)
 find_package(OpenSSL REQUIRED)
 
@@ -32,7 +33,8 @@ add_executable(${PROJECT_NAME}
     ./utils/credentials_manager.cpp
     ./utils/credentials_manager.h
     #./boxit-keyring/dbusclient.h
-    
+    ./utils/cli_io.cpp
+    ./utils/cli_io.h
     )
 
 include_directories(./)
@@ -49,6 +51,8 @@ target_link_libraries(${PROJECT_NAME}
     Threads::Threads
     OpenSSL::SSL
     OpenSSL::Crypto
+    gRPC::grpc
+    gRPC::grpc++
     ${YAML_CPP_LIBRARIES}
     ${SECRET_LIBRARIES}
     )
