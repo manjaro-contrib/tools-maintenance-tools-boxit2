@@ -42,11 +42,6 @@ std::optional<credentials> credentials_manager::get_profile(const std::string& n
     };
 }
 
-bool credentials_manager::save_profile(const std::string& name, const credentials& creds)
-{
-    
-}
-
 void credentials_manager::set_backend(credentials_manager::storage_factory* factory)
 {
     m_storage = std::unique_ptr<storage_base>(factory->create());

@@ -37,7 +37,6 @@ public:
 protected:
     observer_ptr<settings_manager> m_manager;
     std::optional<credentials> get_profile(const std::string& name);
-    bool save_profile(const std::string& name,const credentials& creds);
     std::unique_ptr<storage_base> m_storage;
 };
 class credentials_manager_cli : public credentials_manager {
