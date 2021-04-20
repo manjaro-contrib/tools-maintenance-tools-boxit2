@@ -32,16 +32,17 @@ bool package_management::snap(const std::string &source_branch, const std::strin
     
     grpc::ClientContext ctx;
 
-   auto status = m_stub->Snap(create_default_context().get(), rq, &repl);
+    auto status = m_stub->Snap(create_default_context().get(), rq, &repl);
 
-   if(!status.ok()){
-       cli_io::err(status.error_message());
-   }
+    if(!status.ok()){
+        cli_io::err(status.error_message());
+        return false;
+    }
 
     return status.ok();
 }
 
-tl::expected<branch_comparison_t, bool> package_management::compare(const branch_t &source_branch, const branch_t &target_branch) const
+std::optional<branch_comparison_t> package_management::compare(const branch_t &source_branch, const branch_t &target_branch) const
 {
     CompareRequest rq;
 
@@ -58,7 +59,7 @@ tl::expected<branch_comparison_t, bool> package_management::compare(const branch
 
     if(!status.ok()){
         cli_io::err(status.error_message());
-        return tl::expected<branch_comparison_t, bool>{{},false};
+        return {};
     }
 
     for(const auto& el : repl.comparison() ){

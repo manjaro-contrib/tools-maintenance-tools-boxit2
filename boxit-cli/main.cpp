@@ -99,7 +99,7 @@ std::unordered_map< std::string, std::function< void(const std::vector<std::stri
             }
 
             auto comparison = package_management(channel).compare(parameters[1], parameters[2]);
-            if(comparison.error()){
+            if(!comparison){
                 return;
             }
             if(comparison->empty()){

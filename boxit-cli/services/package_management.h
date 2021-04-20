@@ -5,7 +5,7 @@
 #include "service_base.h"
 #include <protos/package.grpc.pb.h>
 #include <types.h>
-#include <expected.hpp>
+#include <optional>
 
 class package_management : public service_base<PackageController>
 {
@@ -15,6 +15,6 @@ public:
 
     bool sync(const std::string &repo);
     bool snap(const std::string &source_branch, const std::string &target_branch);
-    tl::expected<branch_comparison_t, bool> compare(const branch_t& source_branch, const branch_t& target_branch) const;
+    std::optional<branch_comparison_t> compare(const branch_t& source_branch, const branch_t& target_branch) const;
 
 };
