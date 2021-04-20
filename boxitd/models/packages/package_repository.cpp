@@ -30,11 +30,7 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
 }
 bool package_repository::sync(const user &usr)
 {
-    if(m_locked){
-        return false;
-    }
     std::thread thread([=](){
-        m_locked = true;
         for (auto& branch : m_syncable_branches){
             
             #pragma omp parallel for
@@ -80,7 +76,6 @@ bool package_repository::sync(const user &usr)
                 }
             }
         }
-        m_locked = false;
     });
     thread.detach();
     return true;
@@ -88,21 +83,16 @@ bool package_repository::sync(const user &usr)
 
 bool package_repository::sync(const std::string &repo)
 {
-    if(m_locked){
-        return false;
-    }
     if(!m_repos.contains(repo)){
         throw std::invalid_argument("No such repository");
     }
     std::thread thread([=](){
-        m_locked = true;
         for (auto& branch : m_syncable_branches){
             auto& sources = m_sources[repo];
             for( auto& source : sources){
                 download_pkgs(branch, repo, source.get());
             }
         }
-        m_locked = false;
         
     });
     thread.detach();
@@ -114,14 +104,12 @@ bool package_repository::snap(const branch_t &source_branch,
                               const repo_t &repo,
                               const std::vector<std::string> &ignore_pkg_names)
 {
-    
-    if(m_locked){
-        return false;
-    }
-    m_locked = true;
 
     if(!m_branches.contains(source_branch)){
         throw std::invalid_argument("No such source branch");
+    }
+    if(!m_branches.contains(target_branch)){
+        throw std::invalid_argument("No such target branch");
     }
     
     for(auto& file : boost::make_iterator_range(std::filesystem::directory_iterator(m_paths.terminal(target_branch,repo)),{})){
@@ -136,14 +124,18 @@ bool package_repository::snap(const branch_t &source_branch,
         
     }
     update_entries(target_branch, repo);
-    m_locked = false;
     return true;
-    
 }
 
 branch_comparison_t package_repository::compare(const branch_t &source_branch, const branch_t &target_branch)
 {
-    
+    if(!m_branches.contains(source_branch)){
+        throw std::invalid_argument("No such source branch");
+    }
+    if(!m_branches.contains(target_branch)){
+        throw std::invalid_argument("No such target branch");
+    }
+
     branch_comparison_t result;
     
     for(const auto& repo_name : m_repos) {
@@ -201,24 +193,12 @@ std::set<package> package_repository::get_pkgs(const branch_t &branch, const rep
 
 void package_repository::reload(const std::filesystem::__cxx11::path &repository_name)
 {
-    if(m_locked){
-        return;
-    }
-    m_locked = true;
-    
     m_paths = repository_paths(global::settings.get<std::string>("root-path").value_or("./repository"));
     load_from_yaml(repository_name);
-    m_locked = false;
 }
 
 bool package_repository::remove(const branch_t &branch, const repo_t &repo, const package &package)
 {
-    
-    if(m_locked){
-        return false;
-    }
-    m_locked = true;
-    
     namespace bp = boost::process;
 
     m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::initializer_list<class package>>{
@@ -234,9 +214,6 @@ bool package_repository::remove(const branch_t &branch, const repo_t &repo, cons
                                   return pkg.name()==package.name();
                               });
     m_table[branch][repo].erase(found);
-    
-    
-    m_locked = false;
 
     return true;
 }
@@ -250,10 +227,6 @@ std::ofstream package_repository::overlay_file_stream(const std::string& filenam
 
 bool package_repository::register_package(const branch_t& branch, const repo_t& repo, const package& package)
 {
-      if(m_locked){
-        return false;
-    }
-    m_locked = true;
     auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
     
 //    if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
@@ -301,7 +274,6 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
                                                                 .package_list = {package},
                                                                 .paths = m_paths
                                                             }));
-    m_locked = false;
     return true;
 }
 

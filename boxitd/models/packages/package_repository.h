@@ -109,9 +109,6 @@ private:
     void import_ignores(const YAML::Node& nd,const std::string& repo = "");
 
     repository_paths m_paths;
-
-    std::atomic<bool> m_locked = false;
-
     access_queue m_queue;
 
 
