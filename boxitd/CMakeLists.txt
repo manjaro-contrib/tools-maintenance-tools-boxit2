@@ -99,9 +99,9 @@ target_link_libraries(${PROJECT_NAME}
     Boost::log 
     Boost::log_setup
     Threads::Threads
-    LibArchive::LibArchive
     fmt::fmt
     OpenMP::OpenMP_CXX
+    ${LIBARCHIVE_LIBRARIES}
     ${YAML_CPP_LIBRARIES}
     ${SQLite3_LIBRARIES}
     SQLiteCpp
