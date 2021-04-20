@@ -36,9 +36,9 @@ public:
     };
 //     virtual tl::expected<std::any, int> read(){return {{},-ENOENT};}
     virtual fuse_result<dirs_t> readdir(){return {};};
-    virtual int write(std::istream& data, off_t offset){return -1;}
-    virtual int unlink(){return -1;}
-    virtual int release(){return -1;}
+    virtual int write(std::istream& data, off_t offset){return -EPERM;}
+    virtual int unlink(){return -EPERM;}
+    virtual int release(){return -EPERM;}
     virtual int access(int type){ if(type==F_OK){ return -ENOENT;}; return 0;}
 
     void set_channel(std::shared_ptr<grpc::Channel> channel){

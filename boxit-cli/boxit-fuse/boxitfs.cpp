@@ -24,7 +24,7 @@ bool boxitfs::set_node_fi(fuse_file_info& fi, const std::shared_ptr<node_base>& 
 
 int boxitfs::getattr(const std::filesystem::path &path, struct stat &st, fuse_file_info &fi)
 {
-    auto node = std::shared_ptr<node_base>(get_node(path));
+    auto node = get_node(path);
 
     if(!node){
         return -ENOENT;
@@ -63,7 +63,7 @@ int boxitfs::create(const std::filesystem::path& path, mode_t mode, fuse_file_in
 
     set_node_fi(fi, node);
 
-    return (result!=0 || result1!=0)?-1:0;
+    return (result!=0 || result1!=0)?-ENOENT:0;
 }
 
 
@@ -79,6 +79,8 @@ int boxitfs::readdir(const std::filesystem::path &path, std::any buffer, fuse_fi
     if(!dirs){
         return dirs.error();
     }
+    filler(std::any_cast<void*>(buffer), ".", nullptr, 0, fuse_fill_dir_flags());
+    filler(std::any_cast<void*>(buffer), "..", nullptr, 0, fuse_fill_dir_flags());
 
     for (const auto& dir : *dirs)
     {
@@ -160,17 +162,23 @@ int boxitfs::statfs([[maybe_unused]] const std::filesystem::path& path,struct st
 
 std::shared_ptr<node_base> boxitfs::get_node(const std::filesystem::path &path)
 {
+
     std::vector<std::string> path_parts;
      for(auto& part : path){
          path_parts.emplace_back(part);
      }
-
+     if(path_parts.back()=="."){
+         path_parts.pop_back();
+     }
+     if(path_parts.back()==".."){
+         path_parts.erase(std::prev(path_parts.end(),2), path_parts.end());
+     }
      std::shared_ptr<node_base> node;
 
 
      switch (path_parts.size()) {
      case 1:
-         node = std::make_shared<node_base>();
+         node = std::make_shared<node_root>();
          break;
      case 2:
          node = std::make_shared<node_branch>(path_parts[1]);
