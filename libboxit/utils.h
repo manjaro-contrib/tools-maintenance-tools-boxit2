@@ -9,6 +9,7 @@
 #include <grpc++/grpc++.h>
 #include <boost/process.hpp>
 #include <filesystem>
+#include <bitset>
 namespace utils {
     
     inline std::string extract_metadata(::grpc::ServerContext* ctx,const std::string& key)
@@ -66,23 +67,28 @@ namespace utils {
 
     inline std::optional<std::filesystem::path> get_script(const std::string& script)
     {
+        namespace fs = std::filesystem;
+        namespace bp = boost::process;
+
         //cache found scripts
-        static std::unordered_map<std::string, std::optional<std::filesystem::path>> found_scripts;
+        static std::unordered_map<std::string, std::optional<fs::path>> found_scripts;
 
         auto cached_path = found_scripts.find(script);
         if(cached_path != found_scripts.end()){
             return cached_path->second;
         }
 
-        namespace bp = boost::process;
-        std::optional<std::filesystem::path> full_path = bp::search_path(script).string();
-
+        std::optional<fs::path> full_path = bp::search_path(script).string();
 
         if(full_path->empty()){
-            full_path = std::filesystem::absolute(std::filesystem::path("scripts") / script);
-            if(!std::filesystem::exists(*full_path)){
+            full_path = fs::absolute(fs::path("scripts") / script);
+            if(!fs::exists(*full_path)){
                 full_path.reset();
             }
+        }
+        if(full_path &&
+                !bool(fs::status(*full_path).permissions() & fs::perms::owner_exec)) {
+            full_path.reset();
         }
         found_scripts[script] = full_path;
         return full_path;

@@ -4,6 +4,22 @@
 #include <services/permissions_service.h>
 #include <utils.h>
 
+
+const char *initializer::initialization_error::what() const noexcept
+{
+    return message.c_str();
+}
+
+void initializer::find_scripts()
+{
+    if(!utils::get_script("repo-add")){
+        throw initialization_error("repo-add script is not found or not marked as executable");
+    }
+    if(!utils::get_script("repo-remove")){
+        throw initialization_error("repo-remove script is not found or not marked as executable");
+    }
+}
+
 void initializer::setup_db(SQLite::Database& db) {
     db.exec(
         "CREATE TABLE IF NOT EXISTS users (name string PRIMARY KEY, password string);"
@@ -55,6 +71,8 @@ void initializer::setup_logger() {
 
 initializer::initializer() {
     setup_logger();
+    find_scripts();
     setup_db(global::database);
     setup_watcher(global::watcher);
 }
+

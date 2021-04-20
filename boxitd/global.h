@@ -10,6 +10,18 @@
 #include <boost/log/trivial.hpp>
 
 class initializer {
+public:
+    class initialization_error : public std::exception {
+    public:
+        explicit initialization_error(const std::string& what):message(what){}
+    private:
+        std::string message;
+        // exception interface
+    public:
+        virtual const char *what() const noexcept override;
+    };
+private:
+    void find_scripts();
     void setup_db(SQLite::Database& db);
     void setup_watcher(file_watcher& watcher);
     void setup_logger();

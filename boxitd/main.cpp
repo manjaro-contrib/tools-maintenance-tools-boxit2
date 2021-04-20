@@ -20,9 +20,10 @@ int main()
 
         server.start();
     }
-    catch (std::exception& e)
+    catch (const std::exception& e)
     {
-        std::cerr << e.what() << std::endl;
+        BOOST_LOG_TRIVIAL(error) << e.what();
+        return 1;
     }
 
     return 0;
