@@ -43,69 +43,75 @@ inline bool check_parameter_number(const std::vector<std::string>& parameters, u
     }
     return true;
 }
+using command_func = std::function< int(const std::vector<std::string>& params) >;
 
-
-std::unordered_map< std::string, std::function< void(const std::vector<std::string>& params) > > commands {
+std::unordered_map< std::string, command_func > commands {
     {"useradd", [](const std::vector<std::string>& parameters){
             if(!check_parameter_number(parameters, 3)){
-                return;
+                return 1;
             }
-            if(user_management(channel).add_user(parameters[1], utils::sha256(parameters[2]))){
-                cli_io::info("Successfully added new user");
-            } else {
+            if(!user_management(channel).add_user(parameters[1], utils::sha256(parameters[2]))){
                 cli_io::err("User add failed");
+                return 1;
             }
+
+            cli_io::info("Successfully added new user");
+            return 0;
         }},
     {"userdel", [](const std::vector<std::string>& parameters){
             if(!check_parameter_number(parameters, 2)){
-                return;
+                return 1;
             }
-            if(user_management(channel).remove_user(parameters[1])){
-                cli_io::info(fmt::format("Successfully removed user {}", parameters[1]));
-            } else {
+            if(!user_management(channel).remove_user(parameters[1])){
                 cli_io::err("User remove failed");
+                return 1;
             }
-
+            cli_io::info(fmt::format("Successfully removed user {}", parameters[1]));
+            return 0;
         }},
     {"sync", [](const std::vector<std::string>& parameters){
 
-            bool result = package_management(channel).sync(parameters.size()>1?parameters[1]:"");
-            if(result){
-                cli_io::info("Successfully started synchronization");
+            if(!package_management(channel).sync(parameters.size()>1?parameters[1]:"")){
+                    return 1;
             }
+            cli_io::info("Successfully started synchronization");
+            return 0;
         }},
     {"snap", [](const std::vector<std::string>& parameters){
             if(!check_parameter_number(parameters, 3)){
-                return;
+                return 1;
             }
-            bool result = package_management(channel).snap(parameters[1], parameters[2]);
-            if(result){
-                cli_io::info(fmt::format("Successfully started snapshot from {} to {}",parameters[1], parameters[2]));
+            if(!package_management(channel).snap(parameters[1], parameters[2])){
+                return 1;
             }
+            cli_io::info(fmt::format("Successfully started snapshot from {} to {}",parameters[1], parameters[2]));
+            return 0;
         }},
     {"mount", [](const std::vector<std::string>& parameters){
             if(!check_parameter_number(parameters, 2)){
-                return;
+                return 1;
             }
             namespace bp = boost::process;
             auto mount = bp::child("./boxit-fuse-app", parameters[1], bp::std_out > bp::null );
             mount.join();
-            if( mount.exit_code() == 0 ){
-                cli_io::info("Successfully mounted");
+            if( mount.exit_code() != 0 ){
+                cli_io::err("Failed to mount");
             }
+            cli_io::info("Successfully mounted");
+            return 0;
         }},
     {"compare", [](const std::vector<std::string>& parameters){
             if(!check_parameter_number(parameters, 3)){
-                return;
+                return 1;
             }
 
             auto comparison = package_management(channel).compare(parameters[1], parameters[2]);
             if(!comparison){
-                return;
+                return 1;
             }
             if(comparison->empty()){
                 cli_io::info("Repositories are equal");
-                return;
+                return 0;
             }
             std::cout <<fmt::format("┌{0:─^30}┬{0:─^30}┬{0:─^30}┐\n","");
             std::cout <<fmt::format("│{:^30}│{:^30}│{:^30}│\n", "Package",parameters[1], parameters[2]);
@@ -121,6 +127,7 @@ std::unordered_map< std::string, std::function< void(const std::vector<std::stri
             }
 
             std::cout <<fmt::format("└{0:─^30}┴{0:─^30}┴{0:─^30}┘\n","");
+            return 0;
         }}
 
 };
@@ -244,5 +251,5 @@ int main(int argc, char** argv){
         return 1;
     }
     
-    commands.at(argv[1])(args);
+    return commands.at(argv[1])(args);
 }
