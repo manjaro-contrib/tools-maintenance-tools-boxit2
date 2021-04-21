@@ -17,7 +17,7 @@
 
 
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
-:m_paths(global::settings.get<std::string>("root").value_or("repository"))
+    :m_paths(global::settings.get<std::string>("root").value_or("repository"))
 {
     if(!std::filesystem::exists(m_paths.repo())){
         std::filesystem::create_directories(m_paths.repo());
@@ -28,12 +28,30 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
     
     load_from_yaml(repository_name);
 }
+
+void send_msg(const branch_t& branch, const repo_t& repo, const std::vector<package>& pkgs){
+
+    boxit_message msg;
+    msg.branch(branch);
+    msg.repository(repo);
+    msg.arch(package_arch::x86_64); ///TODO: architecture support
+    msg.user("");
+
+    msg.new_packages(pkgs);
+
+    mailio::smtp smtp("localhost", 25);
+    smtp.authenticate("","",mailio::smtp::auth_method_t::NONE);
+
+    smtp.submit(msg);
+
+}
+
 bool package_repository::sync(const user &usr)
 {
     std::thread thread([=](){
         for (auto& branch : m_syncable_branches){
             
-            #pragma omp parallel for
+#pragma omp parallel for
             for( std::size_t i = 0; i < m_sources.size(); i++){
                 
                 auto it = m_sources.begin();
@@ -48,32 +66,9 @@ bool package_repository::sync(const user &usr)
                 
                 for( auto& source : sources){
                     auto summary = download_pkgs(branch, repo, source.get());
-                    
-                    
-                    boxit_message msg;
-                    msg.branch(branch);
-                    msg.repository(repo);
-                    msg.arch(package_arch::x86_64); ///TODO: architecture support
-                    msg.user(usr.name);
-                    
-                    msg.new_packages(summary.added);
-                    msg.removed_packages(summary.removed);
-                    
-                    
-                    msgs.emplace_back(msg);
-                    
-                    
                 }
-                BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
                 
-                using namespace std::chrono_literals;
-                
-                mailio::smtp smtp("localhost", 25);
-                smtp.authenticate("","",mailio::smtp::auth_method_t::NONE);
-                for(const auto& msg : msgs){
-                    std::this_thread::sleep_for(2s);
-                    smtp.submit(msg);
-                }
+
             }
         }
     });
@@ -89,6 +84,8 @@ bool package_repository::sync(const std::string &repo)
     std::thread thread([=](){
         for (auto& branch : m_syncable_branches){
             auto& sources = m_sources[repo];
+            BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
+
             for( auto& source : sources){
                 download_pkgs(branch, repo, source.get());
             }
@@ -193,7 +190,7 @@ std::set<package> package_repository::get_pkgs(const branch_t &branch, const rep
 
 void package_repository::reload(const std::filesystem::__cxx11::path &repository_name)
 {
-    m_paths = repository_paths(global::settings.get<std::string>("root-path").value_or("./repository"));
+    m_paths = repository_paths(global::settings.get<std::string>("root").value_or("./repository"));
     load_from_yaml(repository_name);
 }
 
@@ -211,8 +208,8 @@ bool package_repository::remove(const branch_t &branch, const repo_t &repo, cons
 
     auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
                               [=](auto& pkg){
-                                  return pkg.name()==package.name();
-                              });
+        return pkg.name()==package.name();
+    });
     m_table[branch][repo].erase(found);
 
     return true;
@@ -221,37 +218,24 @@ bool package_repository::remove(const branch_t &branch, const repo_t &repo, cons
 
 std::ofstream package_repository::overlay_file_stream(const std::string& filename)
 {
-   return std::ofstream{m_paths.overlay() / filename, std::ios::binary | std::ios::out | std::ios::app};
+    return std::ofstream{m_paths.overlay() / filename, std::ios::binary | std::ios::out | std::ios::app};
 }
 
 
 bool package_repository::register_package(const branch_t& branch, const repo_t& repo, const package& package)
 {
     auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
-    
-//    if(!std::filesystem::exists(m_paths.package(branch,repo,package.filename()))){
-//        std::filesystem::create_symlink(relative_overlay / package.filename(),
-//                                        m_paths.package(branch, repo, package.filename()));
-//    }
 
-//    if(!std::filesystem::exists(m_paths.signature(branch,repo,package.filename()))
-//        && std::filesystem::exists(m_paths.overlay()/(package.filename()+".sig"))){
-//        std::filesystem::create_symlink(relative_overlay / (package.filename()+".sig"),
-//                                        m_paths.signature(branch,repo,package.filename()));
-//    }
     
     auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
                               [=](auto& pkg){
-                                  return pkg.name()==package.name();
-                              });
+        return pkg.name()==package.name();
+    });
     
     if(found!=m_table[branch][repo].end()){
         
         BOOST_LOG_TRIVIAL(info) << fmt::format("Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
-        
-//        std::filesystem::remove(m_paths.package(branch, repo, found->filename()));
-//        std::filesystem::remove(m_paths.repo() / found->filename());
-//        std::filesystem::remove(m_paths.overlay() / found->filename());
+
 
         m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::initializer_list<class package>>{
                                                                     .storage = access_command_base::package_storage::AUTO,
@@ -268,12 +252,12 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
     m_table[branch][repo].emplace(package);
 
     m_queue.enqueue(std::make_shared<access_command_add>(access_command_base::access_options<std::initializer_list<class package>>{
-                                                                .storage = access_command_base::package_storage::OVERLAY,
-                                                                .branch = branch,
-                                                                .repo = repo,
-                                                                .package_list = {package},
-                                                                .paths = m_paths
-                                                            }));
+                                                             .storage = access_command_base::package_storage::OVERLAY,
+                                                             .branch = branch,
+                                                             .repo = repo,
+                                                             .package_list = {package},
+                                                             .paths = m_paths,
+                                                         }));
     return true;
 }
 
@@ -288,20 +272,20 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
     
     for(auto& package : packages){
         
-       
+
         if(m_table[branch][repo].contains(package))
         {
             BOOST_LOG_TRIVIAL(info) << fmt::format("{} is already in repository, skipping...", package.filename());
             continue;
         }
         if(m_ignores[repo].contains(package.name()) ||
-            m_global_ignores.contains(package.name()))
+                m_global_ignores.contains(package.name()))
         {
             BOOST_LOG_TRIVIAL(info) << fmt::format("{} is in ignore list, skipping...", package.name());
             continue;
         }
         
-        std::this_thread::sleep_for(2s);
+        std::this_thread::sleep_for(1s);
         
         
         if(!std::filesystem::exists(m_paths.repo_package(package.filename()))){
@@ -310,8 +294,8 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
         
         auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
                                   [=](auto& pkg){
-                                      return pkg.name()==package.name();
-                                  });
+            return pkg.name()==package.name();
+        });
         
         if(found != m_table[branch][repo].end()){
             result.removed.emplace_back(*found);
@@ -332,12 +316,21 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                                 .paths = m_paths
                                                             }));
     m_queue.enqueue(std::make_shared<access_command_add>(access_command_base::access_options<std::vector<class package>>{
-                                                                .storage = access_command_base::package_storage::REPO,
-                                                                .branch = branch,
-                                                                .repo = repo,
-                                                                .package_list = result.added,
-                                                                .paths = m_paths
-                                                            }));
+                                                             .storage = access_command_base::package_storage::REPO,
+                                                             .branch = branch,
+                                                             .repo = repo,
+                                                             .package_list = result.added,
+                                                             .callback = [=](access_command_base::status st){
+                                                                 if(st==access_command_base::status::SUCCESS){
+                                                                     send_msg(branch, repo, result.added);
+                                                                     BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
+                                                                 } else {
+                                                                     BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is failed";
+                                                                 }
+                                                             },
+                                                             .paths = m_paths,
+
+                                                         }));
     return result;
 }
 
@@ -361,8 +354,8 @@ void package_repository::update_entries(const branch_t& br,const repo_t& repo)
                     pacman_db_parser parser{{reinterpret_cast<char*>(data.second.data())}};
                     
                     m_table[br][repo].emplace(package{
-                        parser["FILENAME"]
-                    });
+                                                  parser["FILENAME"]
+                                              });
                 }
                 data = reader.ExtractNext();
             }
