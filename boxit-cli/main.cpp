@@ -88,8 +88,9 @@ std::unordered_map< std::string, std::function< void(const std::vector<std::stri
                 return;
             }
             namespace bp = boost::process;
-            auto ecode = bp::child("./boxit-fuse-app", parameters[1], bp::std_out > bp::null );
-            if( ecode==0 ){
+            auto mount = bp::child("./boxit-fuse-app", parameters[1], bp::std_out > bp::null );
+            mount.join();
+            if( mount.exit_code() == 0 ){
                 cli_io::info("Successfully mounted");
             }
         }},
