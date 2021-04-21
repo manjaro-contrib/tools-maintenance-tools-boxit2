@@ -96,6 +96,7 @@ std::unordered_map< std::string, command_func > commands {
             mount.join();
             if( mount.exit_code() != 0 ){
                 cli_io::err("Failed to mount");
+                return 1;
             }
             cli_io::info("Successfully mounted");
             return 0;
