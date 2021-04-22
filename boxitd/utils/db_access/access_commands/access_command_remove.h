@@ -11,6 +11,7 @@ public:
             remove_symlink(pkg);
         }
         repo_remove();
+        m_callback(status::SUCCESS);
     };
 private:
     bool repo_remove();

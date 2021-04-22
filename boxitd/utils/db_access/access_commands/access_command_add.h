@@ -11,6 +11,7 @@ public:
             create_symlink(pkg);
         }
         repo_add();
+        m_callback(status::SUCCESS);
     }
 
 private:

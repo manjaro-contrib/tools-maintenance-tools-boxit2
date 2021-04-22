@@ -207,21 +207,25 @@ void package_repository::reload(const std::filesystem::__cxx11::path &repository
 
 bool package_repository::remove(const branch_t &branch, const repo_t &repo, const package &package)
 {
-    namespace bp = boost::process;
-
     m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::initializer_list<class package>>{
                                                                 .storage = access_command_base::package_storage::AUTO,
                                                                 .branch = branch,
                                                                 .repo = repo,
                                                                 .package_list = {package},
+                                                                .callback = [=](access_command_base::status st){
+                                                                    if(st==access_command_base::status::FAILED){
+                                                                        return;
+                                                                    }
+                                                                    auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
+                                                                                              [=](auto& pkg){
+                                                                        return pkg.name()==package.name();
+                                                                    });
+                                                                    m_table[branch][repo].erase(found);
+                                                                },
                                                                 .paths = m_paths
                                                             }));
 
-    auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
-                              [=](auto& pkg){
-        return pkg.name()==package.name();
-    });
-    m_table[branch][repo].erase(found);
+
 
     return true;
 }
@@ -253,20 +257,28 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
                                                                     .branch = branch,
                                                                     .repo = repo,
                                                                     .package_list = {*found},
+                                                                    .callback = [=](access_command_base::status st){
+                                                                        if(st==access_command_base::status::FAILED){
+                                                                            return;
+                                                                        }
+                                                                        m_table[branch][repo].erase(found);
+                                                                    },
                                                                     .paths = m_paths
-                                                                }));
-        
-        m_table[branch][repo].erase(found);
-        
+                                                                }));        
     }
     
-    m_table[branch][repo].emplace(package);
 
     m_queue.enqueue(std::make_shared<access_command_add>(access_command_base::access_options<std::initializer_list<class package>>{
                                                              .storage = access_command_base::package_storage::OVERLAY,
                                                              .branch = branch,
                                                              .repo = repo,
                                                              .package_list = {package},
+                                                             .callback = [=](access_command_base::status st){
+                                                                 if(st==access_command_base::status::FAILED){
+                                                                     return;
+                                                                 }
+                                                                 m_table[branch][repo].emplace(package);
+                                                             },
                                                              .paths = m_paths,
                                                          }));
     return true;
@@ -310,20 +322,25 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
         
         if(found != m_table[branch][repo].end()){
             result.removed.emplace_back(*found);
-            m_table[branch][repo].erase(found);
         }
         
         result.added.emplace_back(package);
-        
-        m_table[branch][repo].emplace(package);
-        
-
     }
     m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::vector<class package>>{
                                                                 .storage = access_command_base::package_storage::AUTO,
                                                                 .branch = branch,
                                                                 .repo = repo,
                                                                 .package_list = result.removed,
+                                                                .callback = [=](access_command_base::status st){
+                                                                    if(st==access_command_base::status::SUCCESS){
+                                                                        send_msg(branch, repo, result.added);
+
+                                                                        for(const auto& pkg : result.removed){
+                                                                            m_table[branch][repo].erase(pkg);
+                                                                        }
+
+                                                                    }
+                                                                },
                                                                 .paths = m_paths
                                                             }));
     m_queue.enqueue(std::make_shared<access_command_add>(access_command_base::access_options<std::vector<class package>>{
@@ -335,6 +352,12 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                                  if(st==access_command_base::status::SUCCESS){
                                                                      send_msg(branch, repo, result.added);
                                                                      BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
+
+
+                                                                     for(const auto& pkg : result.added){
+                                                                         m_table[branch][repo].emplace(pkg);
+                                                                     }
+
                                                                  } else {
                                                                      BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is failed";
                                                                  }
