@@ -109,7 +109,7 @@ bool package_repository::snap(const branch_t &source_branch,
         throw std::invalid_argument("No such target branch");
     }
     
-    for(auto& file : boost::make_iterator_range(std::filesystem::directory_iterator(m_paths.terminal(target_branch,repo)),{})){
+    for(auto& file : std::filesystem::directory_iterator(m_paths.terminal(target_branch,repo))){
         std::filesystem::remove(file);
     }
     
