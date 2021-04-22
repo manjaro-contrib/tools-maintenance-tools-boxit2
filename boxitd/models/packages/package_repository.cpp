@@ -14,6 +14,7 @@
 #include <utils/db_access/access_commands/access_command_add.h>
 #include <utils/db_access/access_commands/access_command_remove.h>
 #include <utils/db_access/access_commands/access_command_replace.h>
+#include <utils/db_access/access_commands/access_command_move.h>
 
 
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
@@ -108,19 +109,29 @@ bool package_repository::snap(const branch_t &source_branch,
     if(!m_branches.contains(target_branch)){
         throw std::invalid_argument("No such target branch");
     }
+
+
+    m_queue.enqueue(std::make_shared<access_command_move>(access_command_base::access_options<std::initializer_list<class package>>{
+                                                                .storage = access_command_base::package_storage::AUTO,
+                                                                .branch = source_branch,
+                                                                .repo = repo,
+                                                                .package_list = {},
+                                                              .callback = [=](access_command_base::status st){
+
+                                                                  if(st==access_command_base::status::FAILED){
+                                                                      return;
+                                                                  }
+                                                                  if(m_branches.contains(target_branch)){
+                                                                      m_table[target_branch][repo].clear();
+
+                                                                  }
+                                                                  update_entries(target_branch, repo);
+
+                                                              },
+                                                                .paths = m_paths
+                                                            }, target_branch));
     
-    for(auto& file : std::filesystem::directory_iterator(m_paths.terminal(target_branch,repo))){
-        std::filesystem::remove(file);
-    }
-    
-    
-    std::filesystem::copy(m_paths.terminal(source_branch,repo), m_paths.terminal(target_branch,repo),std::filesystem::copy_options::recursive|std::filesystem::copy_options::copy_symlinks);
-    
-    if(m_branches.contains(target_branch)){
-        m_table[target_branch][repo].clear();
-        
-    }
-    update_entries(target_branch, repo);
+
     return true;
 }
 

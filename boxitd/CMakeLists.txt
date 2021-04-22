@@ -81,6 +81,8 @@ add_executable(${PROJECT_NAME}
     ./utils/db_access/access_commands/access_command_remove.h
     ./utils/db_access/access_commands/access_command_replace.cpp
     ./utils/db_access/access_commands/access_command_replace.h
+    ./utils/db_access/access_commands/access_command_move.cpp
+    ./utils/db_access/access_commands/access_command_move.h
     ./utils/db_access/access_queue.cpp
     ./utils/db_access/access_queue.h
 
