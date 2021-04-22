@@ -21,7 +21,7 @@ public:
     virtual fuse_result<struct stat> getattr() {
 
         if(access(F_OK) == -ENOENT){
-            return fuse_result<struct stat>{{}, -ENOENT};
+            return tl::make_unexpected(-ENOENT);
         }
 
         struct stat result;
