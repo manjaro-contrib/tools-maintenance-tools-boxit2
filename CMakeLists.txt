@@ -18,6 +18,11 @@ if (NOT DEFINED NO_CLIENT)
     #add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/simppl)
     #include_directories(${CMAKE_SOURCE_DIR}/thirdparty/simppl/include/)
     add_subdirectory(boxit-cli)
+
+    if (NOT DEFINED NO_GUI)
+        add_subdirectory(gui)
+    endif(NOT DEFINED NO_GUI)
+
 endif (NOT DEFINED NO_CLIENT)
 
 if (NOT DEFINED NO_SERVER)

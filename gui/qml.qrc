@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/">
+        <file>main.qml</file>
+        <file>PackageDropArea.qml</file>
+        <file>RubberbandContainer.qml</file>
+        <file>ProgressPopup.qml</file>
+        <file>Utils.js</file>
+    </qresource>
+</RCC>

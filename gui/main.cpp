@@ -1,0 +1,64 @@
+#include <QApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickWindow>
+#include <QQuickStyle>
+
+#include <fstream>
+#include <FsService.h>
+
+inline std::string load_cert(const std::string& key_cert_file){
+
+    auto path = global::settings.get<std::string>("certs-path").value_or("certs") + "/" + key_cert_file;
+    std::ifstream cert_file(path);
+
+    return {std::istreambuf_iterator<char>(cert_file), std::istreambuf_iterator<char>()};
+
+}
+
+int main(int argc, char *argv[])
+{
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+#endif
+
+    QApplication app(argc, argv);
+
+    QQuickStyle::setStyle("org.kde.desktop");
+
+
+    QQmlApplicationEngine engine;
+    QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
+
+    auto factory = std::make_unique<storage_secret_factory>();
+    global::credentials_manager.set_backend(factory.get());
+
+    const QUrl url(QStringLiteral("qrc:/main.qml"));
+
+    qmlRegisterSingletonType<FsService>("Boxit", 1, 0, "FsService", [](QQmlEngine *engine,[[maybe_unused]] QJSEngine *scriptEngine) -> QObject* {
+        Q_UNUSED(engine)
+
+
+        auto host = *global::settings.get<std::string>({"profiles", "default", "host"});
+
+        std::string cert = load_cert("server.crt");
+
+        grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
+
+        grpc::ChannelArguments chargs;
+        auto target_override = global::settings.get<std::string>("ssl-target");
+        if(target_override.has_value()){
+            chargs.SetSslTargetNameOverride(target_override.value());
+        }
+
+        return new FsService(grpc::CreateCustomChannel(host, grpc::SslCredentials(ssl_opts), chargs), engine);
+    });
+
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreated,
+                     &app, [url](QObject *obj, const QUrl &objUrl) {
+        if (!obj && url == objUrl)
+            QCoreApplication::exit(-1);
+    }, Qt::QueuedConnection);
+    engine.load(url);
+
+    return app.exec();
+}
