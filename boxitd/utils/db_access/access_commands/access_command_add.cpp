@@ -31,11 +31,11 @@ bool access_command_add::create_symlink(const package& package)
         relative_overlay = std::filesystem::relative(m_paths->overlay(), m_paths->terminal(m_branch,m_repo));
     }
 
-    if(!std::filesystem::exists(m_paths->package(m_branch,m_repo,package.filename()))){
+    if(!std::filesystem::is_symlink(m_paths->package(m_branch,m_repo,package.filename()))){
         std::filesystem::create_symlink(relative_overlay / package.filename(),
                                         m_paths->package(m_branch, m_repo, package.filename()));
     }
-    if(!std::filesystem::exists(m_paths->signature(m_branch,m_repo,package.filename()))){
+    if(!std::filesystem::is_symlink(m_paths->signature(m_branch,m_repo,package.filename()))){
         std::filesystem::create_symlink(relative_overlay / (package.filename()+".sig"),
                                         m_paths->signature(m_branch, m_repo, package.filename()));
     }
