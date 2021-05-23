@@ -4,7 +4,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import QtGraphicalEffects 1.15
 
-import Boxit 1.0
+import BoxIt 1.0
 
 import "./Utils.js" as Utils
 
@@ -15,36 +15,16 @@ ApplicationWindow {
     title: "BoxIt2"
     id: mainWindow
 
-    property var pendingList: []
-
-    property var basename: (str)=>
-                           {
-                               return (str.slice(str.lastIndexOf("/")+1))
-                           }
-
-    property var startUpload: ()=>{
-                                  if(pendingList.length>0){
-                                      let file = pendingList.shift();
-                                      pendingListChanged();
-                                      FsService.sendFile(file)
-
-                                      popupLabel.text = basename(file);
-
-                                      popup.open();
-
-                                  } else {
-                                      popup.close();
-                                  }
-
-                              }
-
     property var selected: []
+
+    property UploadQueue queue: FsService.startUpload()
 
     header: ToolBar{
         RowLayout {
             anchors.fill: parent
             ToolButton {
                 icon.name: "draw-arrow-back"
+                enabled: !popup.visible
                 onClicked: {
                     currentFolders.pop();
                     currentFoldersChanged();
@@ -60,6 +40,8 @@ ApplicationWindow {
                     clip: true
                 }
                 RowLayout{
+                    enabled: !popup.visible
+
                     spacing: 0
                     anchors.top:parent.top
                     anchors.bottom: parent.bottom
@@ -93,31 +75,72 @@ ApplicationWindow {
                 }
             }
             ToolButton {
-                icon.name: "application-menu"
+                icon.name: "view-refresh"
+                onClicked: {
+                    currentFoldersChanged();
+                }
             }
         }
     }
+
     property var currentFolders: ["/"]
+
     onCurrentFoldersChanged: {
-        if(currentFolders.length==0){
+        if(currentFolders.length===0){
             currentFolders.push("/");
+            return;
+        }
+        if(currentFolders.length===3){
+            queue.branch = currentFolders[1];
+            queue.repo = currentFolders[2];
         }
     }
-
 
     SystemPalette {
         id: systemPalette
     }
 
-    ProgressPopup {
-        id: popup
-        focus: true
-        height: 75
+    Connections{
+        target: FsService
+        function onProgressChanged(value){
+            if(value===100){
+                currentFoldersChanged();
+            }
+        }
     }
 
+    ProgressPopup {
+        height: 85
+        width: parent.width/3
 
+        visible: queue.size>0 || FsService.progress!==100
 
+        id: popup
+        focus: true
 
+        pendings: queue.entries
+        headerText: FsService.currentFileName
+        progress: FsService.progress
+
+        enter: Transition {
+            NumberAnimation{
+                easing.type: Easing.InCubic
+                property: "y"
+                from: mainWindow.height
+                to:(mainWindow.height-popup.height)-50
+            }
+
+        }
+        exit: Transition {
+            NumberAnimation{
+                property: "y"
+                easing.type: Easing.OutCubic
+                to: mainWindow.height
+                from:(mainWindow.height-popup.height)-50
+            }
+
+        }
+    }
 
     Pane{
         padding: 0
@@ -133,8 +156,8 @@ ApplicationWindow {
             z: 100
             enabled: currentFolders.length==3
             onDropped: {
+                acceptedDrag = undefined
                 let currentPendings = [];
-                // Ensure at least one file is supported before accepted the drag
                 for(var i = 0; i < drop.urls.length; i++) {
                     if(drop.urls[i].endsWith("pkg.tar.zst")) {
                         currentPendings.push(drop.urls[i])
@@ -145,11 +168,9 @@ ApplicationWindow {
                     drop.accepted = false;
                     return false;
                 }
-                pendingList = pendingList.concat(currentPendings);
-                if(progress.value===100){
-                    startUpload();
+                for(let pending of currentPendings){
+                    queue.addPackage(pending)
                 }
-
             }
         }
 
@@ -174,12 +195,7 @@ ApplicationWindow {
 
                 fileGrid.contentY-=wheel.angleDelta.y;
             }
-
-
-
         }
-
-
 
         GridView {
             clip: true
@@ -218,7 +234,7 @@ ApplicationWindow {
                         sourceSize.width: 64
                         source: {
                             if(currentFolders.length==3){
-                                if(basename(modelData).endsWith(".sig")){
+                                if(modelData.endsWith(".sig")){
                                     return "file:///usr/share/icons/breeze/mimetypes/64/application-pgp-signature.svg";
                                 } else {
                                     return "file:///usr/share/icons/breeze/mimetypes/64/package-x-generic.svg";
@@ -274,7 +290,9 @@ ApplicationWindow {
                     MenuItem {
                         text: "Remove"
                         onTriggered: {
-                            let v = FsService.removeFile(currentFolders[1],currentFolders[2], modelData);
+                            let v = FsService.removeFile(currentFolders[1],
+                                                         currentFolders[2],
+                                                         modelData);
                             if(v){
                                 currentFoldersChanged();
                             }

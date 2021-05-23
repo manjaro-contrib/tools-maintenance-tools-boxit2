@@ -41,6 +41,8 @@ set(PROJECT_SOURCES
         qml.qrc
         FsService.cpp
         FsService.h
+        UploadQueue.cpp
+        UploadQueue.h
         ../boxit-cli/utils/secret.cpp
         ../boxit-cli/utils/secret.h
         ../boxit-cli/utils/credentials_manager.cpp
@@ -92,3 +94,5 @@ target_link_libraries(boxit2-gui
 
 target_include_directories(boxit2-gui PUBLIC ../boxit-cli ${SECRET_INCLUDE_DIRS})
 target_compile_definitions(boxit2-gui PUBLIC QT_NO_KEYWORDS=1)
+
+install(TARGETS ${PROJECT_NAME})

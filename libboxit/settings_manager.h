@@ -3,6 +3,7 @@
 #include <yaml-cpp/yaml.h>
 #include <filesystem>
 #include <iostream>
+#include <optional>
 
 class settings_manager
 {

@@ -5,6 +5,7 @@
 
 #include <fstream>
 #include <FsService.h>
+#include <UploadQueue.h>
 
 inline std::string load_cert(const std::string& key_cert_file){
 
@@ -34,7 +35,7 @@ int main(int argc, char *argv[])
 
     const QUrl url(QStringLiteral("qrc:/main.qml"));
 
-    qmlRegisterSingletonType<FsService>("Boxit", 1, 0, "FsService", [](QQmlEngine *engine,[[maybe_unused]] QJSEngine *scriptEngine) -> QObject* {
+    qmlRegisterSingletonType<FsService>("BoxIt", 1, 0, "FsService", [](QQmlEngine *engine,[[maybe_unused]] QJSEngine *scriptEngine) -> QObject* {
         Q_UNUSED(engine)
 
 
@@ -52,6 +53,7 @@ int main(int argc, char *argv[])
 
         return new FsService(grpc::CreateCustomChannel(host, grpc::SslCredentials(ssl_opts), chargs), engine);
     });
+    qmlRegisterUncreatableType<UploadQueue>("BoxIt", 1,0, "UploadQueue", "");
 
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreated,
                      &app, [url](QObject *obj, const QUrl &objUrl) {

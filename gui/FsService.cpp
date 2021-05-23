@@ -96,57 +96,63 @@ bool FsService::removeFile(const QString &branch, const QString &repo, const QSt
     return status.ok();
 }
 
+UploadQueue* FsService::startUpload()
+{
+    return new UploadQueue(this, this);
+}
+
 
 void FsService::sendFile(const QUrl &filename)
 {
-    QtConcurrent::run([=](){
-        QFile file(filename.path());
+    setCurrentFileName(filename.fileName());
+    QFile file(filename.path());
 
-        if(!file.open(QFile::ReadOnly)){
-            return;
+    if(!file.open(QFile::ReadOnly)){
+        return;
+    }
+
+
+    WriteReply repl;
+    auto ctx = create_default_context();
+    auto writer = m_stub->WriteOverlay(ctx.get(), &repl);
+    WriteRequest rq;
+
+    auto md = rq.mutable_metadata();
+    md->set_name(filename.fileName().toStdString());
+    md->set_offset(0);
+    auto st = writer->Write(rq);
+    qDebug()<<st;
+    uint64_t total = 0;
+
+    while(!file.atEnd()){
+
+
+
+        WriteRequest rq1;
+        auto block = rq1.mutable_data_block();
+
+        auto bytes = file.read(524'288);
+
+
+        block->set_data(bytes,bytes.size());
+        block->set_size(bytes.size());
+
+        total+=bytes.size();
+
+
+        auto repl = writer->Write(rq1);
+        if(repl){
+            int sz = file.size();
+            setProgress((total * 100) / sz);
+
+        } else {
+            break;
         }
 
+    }
 
-        WriteReply repl;
-        auto ctx = create_default_context();
-        auto writer = m_stub->WriteOverlay(ctx.get(), &repl);
-        WriteRequest rq;
-
-        auto md = rq.mutable_metadata();
-        md->set_name(file.fileName().toStdString());
-        md->set_offset(0);
-        writer->Write(rq);
-        uint64_t total = 0;
-
-        while(!file.atEnd()){
-
-
-
-            WriteRequest rq1;
-            auto block = rq1.mutable_data_block();
-
-            auto bytes = file.read(524'288);
-
-
-            block->set_data(bytes,bytes.size());
-            block->set_size(bytes.size());
-
-            total+=bytes.size();
-
-
-            auto repl = writer->Write(rq1);
-            if(repl){
-                int sz = file.size();
-                Q_EMIT progressChange((total * 100) / sz);
-            } else {
-                break;
-            }
-
-        }
-
-        writer->WritesDone();
-        auto status = writer->Finish();
-    });
+    writer->WritesDone();
+    auto status = writer->Finish();
 }
 
 bool FsService::registerPackage(const QString &branch, const QString &repo, const QString &pkg)
@@ -163,4 +169,14 @@ bool FsService::registerPackage(const QString &branch, const QString &repo, cons
     auto status = m_stub->RegisterPackage(ctx.get(), rq, &rp);
 
     return status.ok();
+}
+
+void FsService::setProgress(int progress)
+{
+    if (m_progress == progress)
+        return;
+
+     qDebug()<<"Upload progress " << progress << "%...";
+    m_progress = progress;
+    Q_EMIT progressChanged(m_progress);
 }

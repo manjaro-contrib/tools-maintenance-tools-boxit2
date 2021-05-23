@@ -4,32 +4,18 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import QtGraphicalEffects 1.15
 
-import Boxit 1.0
+import BoxIt 1.0
 
 Popup {
+    property int progress: 100
+    property string headerText
+    property var pendings: []
     id: popup
     x: (parent.width-width)-10
     y: (parent.height-height)-10
-    width: parent.width/3
     closePolicy: Popup.NoAutoClose
-    enter: Transition {
-        NumberAnimation{
-            easing.type: Easing.InCubic
-            property: "y"
-            from: mainWindow.height
-            to:(mainWindow.height-popup.height)-50
-        }
+    padding: 10
 
-    }
-    exit: Transition {
-        NumberAnimation{
-            property: "y"
-            easing.type: Easing.OutCubic
-            to: mainWindow.height
-            from:(mainWindow.height-popup.height)-50
-        }
-
-    }
 
     background: Item{
 
@@ -49,42 +35,36 @@ Popup {
         }
     }
     ColumnLayout{
+
         anchors.fill: parent
         Label {
             Layout.fillWidth: true
             id: popupLabel
+            text: headerText
         }
         RowLayout{
             Layout.fillWidth: true
+            Layout.leftMargin: 10
+            Layout.rightMargin: 10
             ProgressBar{
                 Layout.fillWidth: true
-                id: progress
-                value: 100
+                id: progressbar
+                value: progress
                 from:0
                 to:100
             }
             Label{
-                visible: progress.value<100
+                visible: progress<100
                 Layout.preferredWidth: parent.width/10
-                text: progress.value+"%"
+                text: progress+"%"
 
             }
         }
         Label {
-            visible: pendingList.length>0
+            visible: pendings.length>0
             Layout.fillWidth: true
             id: pendingLabel
-            text: pendingList.length + " pending"
-        }
-    }
-    Connections{
-        target: FsService
-        function onProgressChange() {
-            progress.value = val;
-            if(val===100){
-                startUpload();
-            }
-
+            text: pendings.length + " pending"
         }
     }
 
