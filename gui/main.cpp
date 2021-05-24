@@ -2,6 +2,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QQuickStyle>
+#include <QMessageBox>
 
 #include <fstream>
 #include <FsService.h>
@@ -32,6 +33,18 @@ int main(int argc, char *argv[])
 
     auto factory = std::make_unique<storage_secret_factory>();
     global::credentials_manager.set_backend(factory.get());
+
+
+
+    if(!global::credentials_manager.get().has_value() ||
+            !global::credentials_manager.get()->password.has_value()){
+        QMessageBox errorBox;
+        errorBox.setText("Configuration and/or credentials are not found. You should log-in using the CLI utility to use this GUI");
+        errorBox.setIcon(QMessageBox::Icon::Critical);
+        errorBox.exec();
+        return 1;
+    }
+
 
     const QUrl url(QStringLiteral("qrc:/main.qml"));
 
