@@ -308,7 +308,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
             continue;
         }
         
-        std::this_thread::sleep_for(1s);
+        std::this_thread::sleep_for(.3s);
         
         
         if(!std::filesystem::exists(m_paths.repo_package(package.filename()))){
