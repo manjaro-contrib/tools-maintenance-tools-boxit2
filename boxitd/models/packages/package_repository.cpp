@@ -310,10 +310,8 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
         
         std::this_thread::sleep_for(.3s);
         
-        
-        if(!std::filesystem::exists(m_paths.repo_package(package.filename()))){
-            source->download_to_pool(package.filename(), m_paths.repo());
-        }
+
+        source->download_to_pool(package.filename(), m_paths.repo());
         
         auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
                                   [=](auto& pkg){
