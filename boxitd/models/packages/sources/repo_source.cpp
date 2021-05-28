@@ -24,6 +24,8 @@
 
 #include <boost/log/trivial.hpp>
 
+#include <fmt/format.h>
+
 namespace beast = boost::beast;
 namespace http = beast::http;
 namespace net = boost::asio;
@@ -84,7 +86,6 @@ void repo_source::download(const std::string &req_path, const std::filesystem::p
     req.set(http::field::host, m_ep.host);
     req.set(http::field::user_agent, BOOST_BEAST_VERSION_STRING);
 
-    http::write(stream, req);
 
     beast::flat_buffer buffer;
 
@@ -94,12 +95,40 @@ void repo_source::download(const std::string &req_path, const std::filesystem::p
     beast::error_code ec;
     res.get().body().open(path.c_str(),beast::file_mode::write,ec);
 
-    BOOST_LOG_TRIVIAL(info) <<"Downloading "<<req_path<<"... ";
+    if(ec){
+        BOOST_LOG_TRIVIAL(error) << fmt::format("Failed to open {}! Skipping download...",path.string());
+        return;
+    }
+    uint8_t retry_count = 5;
 
+    do {
 
-    http::read(stream, buffer, res);
+        BOOST_LOG_TRIVIAL(info) <<"Downloading "<<req_path<<"... ";
 
-    BOOST_LOG_TRIVIAL(info) <<"Downloaded "<<req_path << " as " << path;
+        http::write(stream, req, ec);
+
+        if(ec && retry_count>0){
+            BOOST_LOG_TRIVIAL(warning) << "Download of " << req_path << "has failed! Retrying...";
+            retry_count--;
+            continue;
+        }
+
+        http::read(stream, buffer, res, ec);
+
+        if(ec && retry_count>0){
+            BOOST_LOG_TRIVIAL(warning) << "Download of " << req_path << "has failed! Retrying...";
+            retry_count--;
+            continue;
+        }
+
+    } while(ec && retry_count>0);
+
+    if(ec){
+        BOOST_LOG_TRIVIAL(error) <<"Download of "<<req_path << " failed after " << retry_count << " attempts" << path;
+    } else {
+        BOOST_LOG_TRIVIAL(info) <<"Downloaded "<<req_path << " as " << path;
+    }
+
     stream.shutdown(ec);
 
     if(ec && ec != beast::errc::not_connected)
@@ -146,20 +175,45 @@ std::vector<package> repo_source::get_avaiable_packages()
     req.set(http::field::host, m_ep.host);
     req.set(http::field::user_agent, BOOST_BEAST_VERSION_STRING);
 
-    http::write(stream, req);
 
     beast::flat_buffer buffer;
 
     http::response<http::vector_body<uint8_t>> res;
-
-    http::read(stream, buffer, res);
-    BOOST_LOG_TRIVIAL(info) << "Getting database file " << (m_ep.target + "/" + m_name+".db") << "...";
-
     beast::error_code ec;
+
+    uint8_t retry_count = 5;
+
+    do {
+
+        BOOST_LOG_TRIVIAL(info) << "Getting the database file " << (m_ep.target + "/" + m_name+".db") << "...";
+
+        http::write(stream, req, ec);
+
+        if(ec && retry_count>0){
+            BOOST_LOG_TRIVIAL(warning) << "Download of the database file has failed! Retrying...";
+            retry_count--;
+            continue;
+        }
+
+        http::read(stream, buffer, res, ec);
+
+        if(ec && retry_count>0){
+            BOOST_LOG_TRIVIAL(warning) << "Download of the database file has failed! Retrying...";
+            retry_count--;
+            continue;
+        }
+
+    } while(ec && retry_count>0);
+
+    bool fail = static_cast<bool>(ec);
+
+
     stream.shutdown(ec);
 
-    if(ec && ec != beast::errc::not_connected)
-        throw beast::system_error{ec};
+    if(fail){
+        BOOST_LOG_TRIVIAL(error) <<"Download of the database file"<< (m_ep.target + "/" + m_name+".db") << " failed after " << retry_count << " attempts";
+        return result;
+    }
 
     moor::ArchiveReader reader(res.body().data(), res.body().size());
     auto data = reader.ExtractNext();
