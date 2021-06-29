@@ -10,6 +10,7 @@
 #include <boost/process.hpp>
 #include <filesystem>
 #include <bitset>
+#include <optional>
 namespace utils {
     
     inline std::string extract_metadata(::grpc::ServerContext* ctx,const std::string& key)
