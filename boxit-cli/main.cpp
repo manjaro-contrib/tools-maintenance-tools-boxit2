@@ -20,10 +20,10 @@ static std::shared_ptr<grpc::Channel> channel;
 
 
 inline std::string load_cert(const std::string& key_cert_file){
-    auto path = global::settings.get<std::string>("certs-path").value_or("certs") + "/" + key_cert_file;
-        if(!std::filesystem::exists(path)){
-            return "";
-        }
+    auto path = global::settings.get<std::string>("cert-path").value_or(global::default_settings::certificate_path) + "/" + key_cert_file;
+    if(!std::filesystem::exists(path)){
+        return "";
+    }
 
     std::ifstream cert_file(path);
 
@@ -165,7 +165,7 @@ void boxit_grpc_logger(gpr_log_func_args* args) {
 }
 
 bool setup_grpc_channel(){
-    std::string cert = load_cert("server.crt");
+    auto cert = load_cert("server.crt");
 
     grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
 

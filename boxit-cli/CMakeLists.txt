@@ -41,6 +41,7 @@ include_directories(./)
 
 include_directories(${CMAKE_SOURCE_DIR}/thirdparty/tl)
 target_include_directories(${PROJECT_NAME} PRIVATE ${SECRET_INCLUDE_DIRS})
+target_compile_definitions(${PROJECT_NAME} PRIVATE INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX})
 target_link_libraries(${PROJECT_NAME}
     libboxit
     fmt::fmt
