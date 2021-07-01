@@ -25,6 +25,9 @@ public:
         auto node = m_settings_node;
         try {
             for(const auto& name : names){
+                if(!node[name].IsDefined()) {
+                    return {};
+                }
                 node.reset(node[name]);
             }
             return node.as<T>();

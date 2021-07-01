@@ -8,7 +8,9 @@
 std::optional<credentials> credentials_manager::get(const std::string& profile_name)
 {
     auto creds = get_profile(profile_name);
-    creds->password = m_storage->load(profile_name);
+    if(creds){
+        creds->password = m_storage->load(profile_name);
+    }
     return creds;
 }
 bool credentials_manager::reset(const std::string& profile_name)
@@ -32,6 +34,9 @@ bool credentials_manager::save(const credentials& creds, const std::string& prof
 std::optional<credentials> credentials_manager::get_profile(const std::string& name)
 {
     auto node = m_manager->get<YAML::Node>({"profiles", name});
+    if(!node){
+        return {};
+    }
     if(!(*node)["username"].IsDefined() && !(*node)["host"].IsDefined()){
         return {};
     }
