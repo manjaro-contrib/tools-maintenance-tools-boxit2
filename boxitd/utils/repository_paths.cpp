@@ -8,7 +8,7 @@ repository_paths::repository_paths(const std::filesystem::path &root)
 
 std::filesystem::path repository_paths::repo() const
 {
-    return m_root_path / global::repo_path;
+    return m_root_path / global::sync_path;
 }
 
 std::filesystem::path repository_paths::terminal(const branch_t &branch, const repo_t &repository) const
@@ -18,7 +18,7 @@ std::filesystem::path repository_paths::terminal(const branch_t &branch, const r
 
 std::filesystem::path repository_paths::repo_package(const std::string &package_name) const
 {
-    return m_root_path / global::repo_path / package_name;
+    return m_root_path / global::sync_path / package_name;
 }
 
 std::filesystem::path repository_paths::package(const branch_t &branch, const repo_t &repository, const std::string &package_name) const

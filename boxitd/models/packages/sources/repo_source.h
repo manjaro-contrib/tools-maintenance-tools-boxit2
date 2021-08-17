@@ -14,7 +14,7 @@ public:
         std::string host;
         int port;
         std::string target;
-        std::string string(){return host+":"+std::to_string(port)+"/"+target;}
+        std::string string() const {return host+":"+std::to_string(port)+"/"+target;}
     };
 
     repo_source(const std::string& name, const endpoint& ep);

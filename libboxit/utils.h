@@ -15,8 +15,14 @@ namespace utils {
     
     inline std::string extract_metadata(::grpc::ServerContext* ctx,const std::string& key)
     {
-        auto it = ctx->auth_context()->FindPropertyValues(key)[0];
-        return {it.begin(), it.end()};
+        if(ctx && ctx->auth_context()){
+            auto props = ctx->auth_context()->FindPropertyValues(key);
+
+            if(!props.empty()){
+                return {props[0].begin(), props[0].end()};
+            }
+        }
+        return "";
     }
     inline std::vector<uint8_t> sha256_raw(const std::string& str){
         unsigned char hash[SHA256_DIGEST_LENGTH];

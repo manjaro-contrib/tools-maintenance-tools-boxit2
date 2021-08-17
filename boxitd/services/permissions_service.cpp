@@ -4,7 +4,9 @@
 #include <regex>
 bool permissions_service::check(const std::string &name, const permission &perm)
 {
-
+#if NO_SSL
+    return true;
+#else
     SQLite::Statement query(global::database, "select * "
                                              "from permissions "
                                              "where name = ? and "
@@ -17,6 +19,7 @@ bool permissions_service::check(const std::string &name, const permission &perm)
     query.bind(3, perm.string());
 
     return query.executeStep();
+#endif
 }
 
 void permissions_service::add_permission(const std::string &name, const permission &perm)
