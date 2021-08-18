@@ -27,7 +27,7 @@ add_executable(${PROJECT_NAME}
     ./controllers/user_controller.h
     ./controllers/base_controller.h
     ./controllers/log_controller.h
-    ./controllers/router.h
+    ./controllers/controllers.h
     ./controllers/fs_controller.h
     ./services/auth_service.h
     ./services/package_service.h
@@ -46,6 +46,7 @@ add_executable(${PROJECT_NAME}
     ./utils/repository_paths.h
     ./utils/mail/boxit_message.h
     ./server.h
+    ./ssl_server.h
     ./global.cpp
     ./main.cpp
     ./controllers/auth_controller.cpp
@@ -53,7 +54,6 @@ add_executable(${PROJECT_NAME}
     ./controllers/user_controller.cpp
     ./controllers/base_controller.cpp
     ./controllers/log_controller.cpp
-    ./controllers/router.cpp
     ./controllers/fs_controller.cpp
     ./services/auth_service.cpp
     ./services/package_service.cpp
@@ -72,6 +72,7 @@ add_executable(${PROJECT_NAME}
     ./utils/mail/boxit_message.cpp
     ./utils/db_access/access_queue.cpp
     ./server.cpp
+    ./ssl_server.cpp
     ../thirdparty/url/src/Url.cc
     ./utils/db_access/access_commands/access_command_add.cpp
     ./utils/db_access/access_commands/access_command_add.h
@@ -85,7 +86,8 @@ add_executable(${PROJECT_NAME}
     ./utils/db_access/access_commands/access_command_move.h
     ./utils/db_access/access_queue.cpp
     ./utils/db_access/access_queue.h
-
+    ./utils/boxit_auth_metadata_processor.h
+    ./utils/boxit_auth_metadata_processor.cpp
 )
 include_directories(./)
 
@@ -110,6 +112,11 @@ target_link_libraries(${PROJECT_NAME}
     moor
     mailio
     )
+
+
+if (DEFINED NO_SSL)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC NO_SSL)
+endif()
 
 file(COPY ../thirdparty/repo-add DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/scripts/)
 file(CREATE_LINK ${CMAKE_CURRENT_BINARY_DIR}/scripts/repo-add ${CMAKE_CURRENT_BINARY_DIR}/scripts/repo-remove SYMBOLIC)
