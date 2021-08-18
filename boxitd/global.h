@@ -44,6 +44,8 @@ namespace global {
 
     inline const std::filesystem::path overlay_path = "pool/overlay/";
 
+    inline const std::filesystem::path ci_cache_path = settings.get<std::string>("ci-cache-path").value_or("ci-cache");
+
     inline package_repository repository("repositories.yml");
 
 }
