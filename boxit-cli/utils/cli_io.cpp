@@ -1,4 +1,5 @@
 #include "cli_io.h"
+#include <fmt/format.h>
 using namespace fmt;
 void cli_io::info(const std::string &message)
 {
@@ -20,7 +21,7 @@ void cli_io::warn(const std::string &message)
                          | fg(terminal_color::bright_magenta)
                          | bg(terminal_color::white),
                          "wrn")
-              << format( " "+message ) << "\n";
+              << " " << message << "\n";
 }
 
 std::string cli_io::question(const std::string &message, bool allow_empty)

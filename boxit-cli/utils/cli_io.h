@@ -1,6 +1,5 @@
 #pragma once
 #include <string>
-#include <fmt/printf.h>
 #include <fmt/color.h>
 #include <iostream>
 
