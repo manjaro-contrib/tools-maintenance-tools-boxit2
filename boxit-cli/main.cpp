@@ -160,11 +160,26 @@ void boxit_grpc_logger(gpr_log_func_args* args) {
     case GPR_LOG_SEVERITY_DEBUG:
     case GPR_LOG_SEVERITY_INFO:
         cli_io::info(args->message);
+        break;
     }
 
 }
 
 bool setup_grpc_channel(){
+#if NO_SSL
+    auto node = global::settings.get<YAML::Node>({"profiles", "default"});
+    credentials creds;
+    if(!node){
+
+    }
+    if(!(*node)["host"].IsDefined()){
+        auto creds = global::credentials_manager.profile_prompt();
+    }
+    creds.host = (*node)["host"].as<std::string>("");
+
+    auto insecure_creds = grpc::InsecureChannelCredentials();
+    channel = grpc::CreateChannel(creds.host, insecure_creds);
+#else
     auto cert = load_cert("server.crt");
 
     grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
@@ -179,7 +194,7 @@ bool setup_grpc_channel(){
 
     channel = grpc::CreateCustomChannel(creds.host,
                           ssl_creds, chargs);
-
+#endif
     if(channel->GetState(true)==grpc_connectivity_state::GRPC_CHANNEL_SHUTDOWN
         || channel->GetState(true)==grpc_connectivity_state::GRPC_CHANNEL_TRANSIENT_FAILURE){
         cli_io::err(fmt::format("Server {} connection failed", creds.host));
