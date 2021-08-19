@@ -169,14 +169,11 @@ bool setup_grpc_channel(){
 #if NO_SSL
     auto node = global::settings.get<YAML::Node>({"profiles", "default"});
     credentials creds;
-    if(!node){
-
-    }
-    if(!(*node)["host"].IsDefined()){
+    if(!node || !(*node)["host"].IsDefined()){
         auto creds = global::credentials_manager.profile_prompt();
+    } else {
+        creds.host = (*node)["host"].as<std::string>("");
     }
-    creds.host = (*node)["host"].as<std::string>("");
-
     auto insecure_creds = grpc::InsecureChannelCredentials();
     channel = grpc::CreateChannel(creds.host, insecure_creds);
 #else
@@ -205,33 +202,6 @@ bool setup_grpc_channel(){
         
 
 int main(int argc, char** argv){
-//     namespace bp = boost::process;
-//     simppl::dbus::Dispatcher disp("bus:session");
-//     bp::spawn("./boxit-keyring-app", bp::std_out > bp::null );
-// 
-//     DBusClient cl(disp);
-//     bool available = false;
-//     std::optional<credentials> crd;
-//     while(!available){
-//         try {
-// 
-//             crd = cl.credentials();
-//             
-//         } catch (...) {
-//             using namespace std::chrono_literals;
-//             std::this_thread::sleep_for(100ms);
-// 
-//             continue;
-//         }
-//         available = true;
-//     }
-//     
-//     if(!crd){
-//         cl.set_credentials({"127.0.0.1", "root", "hlaaly"});
-//     } else {
-//         std::cout<<crd->host;
-//     }
-//     return 0;
     auto factory = std::make_unique<storage_secret_factory>();
     global::credentials_manager.set_backend(factory.get());
     gpr_set_log_function(boxit_grpc_logger);
