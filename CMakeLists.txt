@@ -29,6 +29,9 @@ if (NOT DEFINED NO_SERVER)
 
     set(MAILIO_BUILD_EXAMPLES OFF)
     set(MAILIO_BUILD_DOCUMENTATION OFF)
+    set(SQLITECPP_INTERNAL_SQLITE OFF)
+    set(SQLITECPP_RUN_CPPLINT OFF)
+    set(SQLITECPP_RUN_CPPCHECK OFF)
 
     add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/SQLiteCpp)
     add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/moor/moor)

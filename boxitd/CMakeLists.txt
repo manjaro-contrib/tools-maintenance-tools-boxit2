@@ -12,9 +12,6 @@ pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 pkg_check_modules(SQLite3 REQUIRED sqlite3)
 
 set(CMAKE_CXX_FLAGS "-Wall -Wextra -fPIC -fopenmp  -DBOOST_LOG_DYN_LINK")
-set(SQLITECPP_INTERNAL_SQLITE OFF)
-set(SQLITECPP_RUN_CPPLINT OFF)
-set(SQLITECPP_RUN_CPPCHECK OFF)
 
 find_package(OpenMP REQUIRED)
 find_package(Protobuf REQUIRED)
