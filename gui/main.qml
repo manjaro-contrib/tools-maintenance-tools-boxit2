@@ -158,8 +158,9 @@ ApplicationWindow {
             onDropped: {
                 acceptedDrag = undefined
                 let currentPendings = [];
+
                 for(var i = 0; i < drop.urls.length; i++) {
-                    if(drop.urls[i].endsWith("pkg.tar.zst")) {
+                    if(drop.urls[i].endsWith("pkg.tar.zst") || drop.urls[i].endsWith("pkg.tar.zst.sig")) {
                         currentPendings.push(drop.urls[i])
                     }
                 }
@@ -169,7 +170,11 @@ ApplicationWindow {
                     return false;
                 }
                 for(let pending of currentPendings){
-                    queue.addPackage(pending)
+                    if(pending.endsWith(".sig")){
+                        queue.addSignature(pending)
+                    } else {
+                        queue.addPackage(pending)
+                    }
                 }
             }
         }

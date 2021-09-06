@@ -20,12 +20,25 @@ void UploadQueue::addPackage(const QUrl &filename)
 {
     {
         std::lock_guard<std::mutex> lg(m_lock);
-        m_queue.append(filename);
+        m_queue.append(QPair(filename,false));
         if(!m_running){
             process();
         }
     }
 
+    Q_EMIT entriesChanged(entries());
+    Q_EMIT sizeChanged(m_queue.size());
+}
+
+void UploadQueue::addSignature(const QUrl &filename)
+{
+    {
+        std::lock_guard<std::mutex> lg(m_lock);
+        m_queue.append(QPair(filename,true));
+        if(!m_running){
+            process();
+        }
+    }
     Q_EMIT entriesChanged(entries());
     Q_EMIT sizeChanged(m_queue.size());
 }
@@ -39,7 +52,7 @@ QStringList UploadQueue::entries() const
 {
     QStringList lst;
     lst.reserve(m_queue.size());
-    std::transform(m_queue.begin(), m_queue.end(), std::back_inserter(lst), [](const QUrl& url){return url.fileName();});
+    std::transform(m_queue.begin(), m_queue.end(), std::back_inserter(lst), [](const auto& pair){return pair.first.fileName();});
     return lst;
 }
 
@@ -67,17 +80,24 @@ void UploadQueue::process()
     std::thread thr([this](){
         while(!m_queue.empty()){
             QUrl file;
+            bool isSignature;
             {
                 std::lock_guard<std::mutex> lg(m_lock);
 
-                file = m_queue.takeFirst();
+                auto pair = m_queue.takeFirst();
+                file = pair.first;
+                isSignature = pair.second;
 
             }
             Q_EMIT entriesChanged(entries());
             Q_EMIT sizeChanged(m_queue.size());
 
             m_service->sendFile(file);
-            m_service->registerPackage(branch(),repo(), file.fileName());
+            auto fn = file.fileName();
+            if(isSignature){
+                fn.chop(4);
+            }
+            m_service->registerPackage(branch(),repo(), fn);
 
         }
         m_running = false;

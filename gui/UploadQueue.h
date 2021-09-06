@@ -26,6 +26,7 @@ public:
 
 public Q_SLOTS:
     void addPackage(const QUrl&filename);
+    void addSignature(const QUrl&filename);
     int size() const;
     QStringList entries() const;
 
@@ -46,7 +47,7 @@ private:
     void process();
     std::atomic<bool> m_running;
     std::mutex m_lock;
-    QQueue<QUrl> m_queue;
+    QQueue<QPair<QUrl, bool>> m_queue;
     FsService* m_service;
 
     QStringList m_entries;
