@@ -35,6 +35,11 @@ add_executable(${PROJECT_NAME}
     #./boxit-keyring/dbusclient.h
     ./utils/cli_io.cpp
     ./utils/cli_io.h
+    ./operations/repo.h
+    ./operations/users.h
+    ./operations/operation_base.h
+    ./operation_executor.h
+    ./operation_executor.cpp
     )
 
 include_directories(./)
