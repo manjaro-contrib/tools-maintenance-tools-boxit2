@@ -143,12 +143,18 @@ void repo_source::download(const std::string &req_path, const std::filesystem::p
 
 void repo_source::download_to_pool(const std::string &package_name, const std::filesystem::path &pool)
 {
+    using namespace std::chrono_literals;
+    while(count>=4){
+        std::this_thread::sleep_for(500ms);
+    }
+    count++;
     BOOST_LOG_TRIVIAL(info) << "Getting package " << package_name << " from repository " << m_ep.string();
     download(m_ep.target+"/"+package_name,pool/package_name);
 
     BOOST_LOG_TRIVIAL(info) << "Trying to get .sig file " << (package_name + ".sig") << " from repository " << m_ep.string();
 
     download(m_ep.target+"/"+package_name+".sig", pool/(package_name+".sig"));
+    count--;
 }
 
 std::vector<package> repo_source::get_avaiable_packages()

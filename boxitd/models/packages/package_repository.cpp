@@ -292,7 +292,9 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
 
     auto packages = source->get_avaiable_packages();
     BOOST_LOG_TRIVIAL(info) << "\"" << repo <<"\":"<<" source has " << packages.size() << " packages";
-    
+    std::vector<std::future<void>> futures;
+    futures.reserve(packages.size());
+
     for(auto& package : packages){
         
 
@@ -311,18 +313,24 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
         std::this_thread::sleep_for(.3s);
         
 
-        source->download_to_pool(package.filename(), m_paths.repo());
-        
-        auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
-                                  [=](auto& pkg){
-            return pkg.name()==package.name();
-        });
-        
-        if(found != m_table[branch][repo].end()){
-            result.removed.emplace_back(*found);
-        }
-        
-        result.added.emplace_back(package);
+        futures.emplace_back(std::async(std::launch::async, [=,&result](){
+            source->download_to_pool(package.filename(), m_paths.repo());
+
+            auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
+                                      [=](auto& pkg){
+                                          return pkg.name()==package.name();
+                                      });
+
+            if(found != m_table[branch][repo].end()){
+                result.removed.emplace_back(*found);
+            }
+
+            result.added.emplace_back(package);
+        }));
+
+    }
+    for(const auto& future : futures){
+        future.wait();
     }
     m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::vector<class package>>{
                                                                 .storage = access_command_base::package_storage::AUTO,
