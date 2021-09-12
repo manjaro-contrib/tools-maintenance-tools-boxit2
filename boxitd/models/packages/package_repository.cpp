@@ -374,22 +374,47 @@ void package_repository::update_entries(const branch_t& br,const repo_t& repo)
     m_table.emplace(br,repo, std::set<package>());
     if (std::filesystem::exists(m_paths.terminal(br,repo))){
         if(std::filesystem::exists(m_paths.database(br,repo).string()+".tar.xz")){
-            
-            moor::ArchiveReader reader(m_paths.database(br,repo).string()+".tar.xz");
-            auto data = reader.ExtractNext();
-            
-            while(data.first.length() > 0)
+            std::unique_ptr<struct archive, decltype (&archive_free)> archive(archive_read_new(), archive_free);
+
+            archive_read_support_filter_all(archive.get());
+            archive_read_support_format_all(archive.get());
+
+            auto status = archive_read_open_filename(archive.get(), (m_paths.database(br,repo).string()+".tar.xz").c_str(), 1024);
+
+            if(status!=ARCHIVE_OK){
+                auto err = archive_error_string(archive.get());
+                BOOST_LOG_TRIVIAL(error) << fmt::format("Database open failed! LibArchive error string: {}", err);
+            }
+
+
+            archive_entry* ae = nullptr;
+
+            while(archive_read_next_header(archive.get(), &ae) == ARCHIVE_OK)
             {
-                
-                if(boost::ends_with(data.first, "/desc")){
-                    
-                    pacman_db_parser parser{{reinterpret_cast<char*>(data.second.data())}};
-                    
+                std::string name = archive_entry_pathname(ae);
+
+                if(name.ends_with("/desc")){
+
+                    uint64_t sz = 0;
+                    std::array<char, 1024> buffer;
+                    std::vector<char> data;
+                    do{
+                        sz = archive_read_data(archive.get(), buffer.data(), buffer.size());
+
+                        data.resize(data.size()+sz);
+
+                        std::copy_n(buffer.begin(), sz, data.end()-sz);
+
+                    } while ( sz == buffer.size() );
+                    data.emplace_back('\0');
+
+                    pacman_db_parser parser{{reinterpret_cast<char*>(data.data())}};
+
                     m_table[br][repo].emplace(package{
-                                                  parser["FILENAME"]
-                                              });
+                        parser["FILENAME"]
+                    });
                 }
-                data = reader.ExtractNext();
+                archive_read_data_skip(archive.get());
             }
         }
         BOOST_LOG_TRIVIAL(info) << fmt::format("{}/{} has {} packages", br, repo, m_table[br][repo].size());

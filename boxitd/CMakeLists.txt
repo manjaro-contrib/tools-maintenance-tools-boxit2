@@ -102,7 +102,7 @@ target_link_libraries(${PROJECT_NAME}
     Threads::Threads
     fmt::fmt
     OpenMP::OpenMP_CXX
-    ${LIBARCHIVE_LIBRARIES}
+    LibArchive::LibArchive
     ${YAML_CPP_LIBRARIES}
     ${SQLite3_LIBRARIES}
     SQLiteCpp
