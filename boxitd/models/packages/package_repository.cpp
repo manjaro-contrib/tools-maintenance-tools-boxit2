@@ -31,19 +31,22 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
 }
 
 void send_msg(const branch_t& branch, const repo_t& repo, const std::vector<package>& pkgs){
+    try{
+        boxit_message msg;
+        msg.branch(branch);
+        msg.repository(repo);
+        msg.arch(package_arch::x86_64); ///TODO: architecture support
+        msg.user("");
 
-    boxit_message msg;
-    msg.branch(branch);
-    msg.repository(repo);
-    msg.arch(package_arch::x86_64); ///TODO: architecture support
-    msg.user("");
+        msg.new_packages(pkgs);
 
-    msg.new_packages(pkgs);
+        mailio::smtp smtp("localhost", 25);
+        smtp.authenticate("","",mailio::smtp::auth_method_t::NONE);
 
-    mailio::smtp smtp("localhost", 25);
-    smtp.authenticate("","",mailio::smtp::auth_method_t::NONE);
-
-    smtp.submit(msg);
+        smtp.submit(msg);
+    } catch(mailio::dialog_error& e){
+        BOOST_LOG_TRIVIAL(warning) << fmt::format("E-mail sending error, can't connect to mail server. Mailio error string: {}", e.what());
+    }
 
 }
 
@@ -52,7 +55,6 @@ bool package_repository::sync(const user &usr)
     std::thread thread([=](){
         for (auto& branch : m_syncable_branches){
             
-#pragma omp parallel for
             for( std::size_t i = 0; i < m_sources.size(); i++){
                 
                 auto it = m_sources.begin();

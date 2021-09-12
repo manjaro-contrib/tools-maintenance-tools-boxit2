@@ -85,6 +85,7 @@ add_executable(${PROJECT_NAME}
     ./utils/db_access/access_queue.h
     ./utils/boxit_auth_metadata_processor.h
     ./utils/boxit_auth_metadata_processor.cpp
+    ./models/packages/ci_transaction.h
 )
 include_directories(./)
 
@@ -106,7 +107,6 @@ target_link_libraries(${PROJECT_NAME}
     ${YAML_CPP_LIBRARIES}
     ${SQLite3_LIBRARIES}
     SQLiteCpp
-    moor
     mailio
     )
 
