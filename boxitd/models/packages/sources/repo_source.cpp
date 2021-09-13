@@ -183,7 +183,7 @@ std::vector<package> repo_source::get_avaiable_packages()
                 10
     };
     req.set(http::field::host, m_ep.host);
-    req.set(http::field::user_agent, BOOST_BEAST_VERSION_STRING);
+    req.set(http::field::user_agent, "BoxIt2");
 
 
     beast::flat_buffer buffer;
