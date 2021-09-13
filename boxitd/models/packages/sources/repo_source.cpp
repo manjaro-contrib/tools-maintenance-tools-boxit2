@@ -2,7 +2,7 @@
 
 
 #include <utils/pacman_db_parser.h>
-
+#include <utils/archive_reader.h>
 
 #include <cstdlib>
 #include <iostream>
@@ -224,49 +224,23 @@ std::vector<package> repo_source::get_avaiable_packages()
         BOOST_LOG_TRIVIAL(error) <<"Download of the database file"<< (m_ep.target + "/" + m_name+".db") << " failed after " << retry_count << " attempts";
         return result;
     }
+    archive_reader reader(res.body().data(), res.body().size());
 
-    std::unique_ptr<struct archive, decltype (&archive_free)> archive(archive_read_new(), archive_free);
-
-    archive_read_support_filter_all(archive.get());
-    archive_read_support_format_all(archive.get());
-
-    auto status = archive_read_open_memory(archive.get(), res.body().data(), res.body().size());
-
-    if(status!=ARCHIVE_OK){
-        auto err = archive_error_string(archive.get());
-        BOOST_LOG_TRIVIAL(error) << fmt::format("Database open failed! LibArchive error string: {}", err);
-        return result;
-    }
-
-
-    archive_entry* ae = nullptr;
-
-    while(archive_read_next_header(archive.get(), &ae) == ARCHIVE_OK)
+    for(const auto& entry : reader)
     {
-        std::string name = archive_entry_pathname(ae);
+        if(entry.path.ends_with("/desc")){
 
-        if(name.ends_with("/desc")){
+            std::vector<char> data = entry.data.read();
+            data.push_back(0);
 
-            uint64_t sz = 0;
-            std::array<char, 1024> buffer;
-            std::vector<char> data;
-            do{
-                sz = archive_read_data(archive.get(), buffer.data(), buffer.size());
-
-                data.resize(data.size()+sz);
-
-                std::copy_n(buffer.begin(), sz, data.end()-sz);
-
-            } while ( sz == buffer.size() );
-            data.emplace_back('\0');
 
             pacman_db_parser parser{{reinterpret_cast<char*>(data.data())}};
 
+
             result.emplace_back(package{
-                                    parser["FILENAME"]
-                                });
+                parser["FILENAME"]
+            });
         }
-        archive_read_data_skip(archive.get());
     }
 
     return result;

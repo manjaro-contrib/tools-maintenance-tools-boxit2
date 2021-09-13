@@ -85,6 +85,8 @@ add_executable(${PROJECT_NAME}
     ./utils/db_access/access_queue.h
     ./utils/boxit_auth_metadata_processor.h
     ./utils/boxit_auth_metadata_processor.cpp
+    ./utils/archive_reader.h
+    ./utils/archive_reader.cpp
     ./models/packages/ci_transaction.h
 )
 include_directories(./)
