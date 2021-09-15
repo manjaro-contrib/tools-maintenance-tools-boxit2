@@ -28,21 +28,8 @@ class archive_data {
 public:
     archive_data(archive* arc): m_archive(arc){}
 
-    std::vector<char> read(int block_size = 1024) const {
-        size_t sz = 0;
-        std::vector<char> result;
-        std::vector<char> buffer(block_size);
-
-        do{
-            sz = archive_read_data(m_archive, buffer.data(), buffer.size());
-            result.resize(result.size()+sz);
-
-            std::copy_n(buffer.begin(), sz, result.end()-sz);
-
-        } while (sz==buffer.size());
-
-        return result;
-    }
+    std::vector<char> read(int block_size = 1024) const;
+    bool read_into_file(const std::filesystem::path& path) const;
 
 
 private:
@@ -66,7 +53,7 @@ public:
         : m_archive(archive), m_entry(entry) {}
     ~archive_iterator() = default;
 
-    iterator  operator++(int) /* postfix */         {
+    iterator  operator++(int) {
         auto result = *this;
 
         auto status = archive_read_next_header(m_archive, &m_entry);
@@ -139,8 +126,8 @@ public:
 
         return result;
 
-    };
-    archive_iterator end() const {return {m_archive.get(), nullptr};};
+    }
+    archive_iterator end() const {return {m_archive.get(), nullptr};}
 private:
     std::unique_ptr<struct archive, decltype (&archive_free)> m_archive
         {archive_read_new(), archive_free};
