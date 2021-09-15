@@ -21,10 +21,6 @@
 
 #include "ci_transaction.h"
 
-ci_transaction read_tar(const std::string& fname){
-
-}
-
 
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
     :m_paths(global::settings.get<std::string>("root").value_or("repository"))
@@ -39,13 +35,55 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
     load_from_yaml(repository_name);
 
 
-    global::watcher.add_watch(global::settings.get<std::string>("ci-queue-path").value_or("ci-queue"), [this](inotify_event* evt){
+    global::watcher.add_watch(std::filesystem::absolute(global::ci_cache_path), [this](inotify_event* evt){
 
             if(std::string(evt->name).ends_with(".transaction.tar")){
+                ci_transaction transaction;
+                try{
+
+                    archive_reader rdr(std::filesystem::absolute(global::ci_cache_path) / evt->name);
+
+                    bool pkg_found = false;
+                    bool signature_found = false;
+                    bool details_found = false;
+
+                    for(const auto& entry : rdr){
+
+                        if(entry.path=="transaction.yml"){
+                            details_found = true;
+                            transaction = ci_transaction::from_yaml(YAML::Load(entry.data.read().data()));
+                            transaction.pkgname = evt->name;
+
+                            transaction.pkgname = transaction.pkgname.substr(0, transaction.pkgname.size()-std::strlen(".transaction.tar"));
+
+                            BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found correct transaction details for {}", transaction.pkgname);
+
+                        } else {
+                            if (entry.path.ends_with(".pkg.tar.zst")){
+                                pkg_found = true;
+                            } else if (entry.path.ends_with(".pkg.tar.zst.sig")){
+                                signature_found = true;
+                            } else {
+                                continue;
+                            }
+                            entry.data.read_into_file(m_paths.overlay() / entry.path);
+                            BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Unpacked {} file into overlay folder", entry.path);
+                        }
+
+                    }
+
+                    if(pkg_found && signature_found && details_found){
+                        register_package(transaction.branch, transaction.repository, transaction.pkgname+".pkg.tar.zst");
+                    }
+
+                } catch (const archive_exception& e){
+                    BOOST_LOG_TRIVIAL(error) << fmt::format("Can't open an archive {}. LibArchive error string: {}", evt->name, e.what());
+                }
+                std::filesystem::remove(std::filesystem::absolute(global::ci_cache_path) / evt->name);
 
             }
 
-    }, IN_MODIFY);
+        }, IN_CLOSE_WRITE);
 }
 
 void send_msg(const branch_t& branch, const repo_t& repo, const std::vector<package>& pkgs){

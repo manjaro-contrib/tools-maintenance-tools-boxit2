@@ -14,12 +14,9 @@ struct ci_transaction {
     std::string branch;
 
 
-    static ci_transaction from_yaml(const std::filesystem::path& file){
-        if(!std::filesystem::exists(file)){
-            throw new std::ios_base::failure("Transaction file not found");
-        }
-        YAML::Node transaction_yaml;
-        if(!(transaction_yaml = YAML::LoadFile(file)).IsMap()){
+    static ci_transaction from_yaml(const YAML::Node& transaction_yaml){
+
+        if(!transaction_yaml.IsMap()){
             throw new std::ios_base::failure("Transaction file is not valid");
         }
         ci_transaction result;
