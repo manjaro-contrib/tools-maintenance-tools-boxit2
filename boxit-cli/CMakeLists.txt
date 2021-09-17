@@ -66,7 +66,7 @@ target_link_libraries(${PROJECT_NAME}
 add_subdirectory(boxit-fuse)
 
 
-if (DEFINED NO_SSL)
+if (NO_SSL)
     target_compile_definitions(${PROJECT_NAME} PUBLIC NO_SSL)
 endif()
 

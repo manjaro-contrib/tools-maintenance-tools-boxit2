@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.5)
 project(boxitd LANGUAGES CXX)
 
 
-find_package(Boost 1.66.0 REQUIRED COMPONENTS date_time filesystem system thread log log_setup)
+find_package(Boost 1.66.0 REQUIRED COMPONENTS fiber date_time filesystem system thread log log_setup)
 find_package(OpenSSL REQUIRED)
 find_package(fmt REQUIRED)
 find_package(LibArchive REQUIRED)
@@ -102,6 +102,7 @@ target_link_libraries(${PROJECT_NAME}
     Boost::thread 
     Boost::log 
     Boost::log_setup
+    Boost::fiber
     Threads::Threads
     fmt::fmt
     OpenMP::OpenMP_CXX
@@ -113,7 +114,7 @@ target_link_libraries(${PROJECT_NAME}
     )
 
 
-if (DEFINED NO_SSL)
+if (NO_SSL)
     target_compile_definitions(${PROJECT_NAME} PUBLIC NO_SSL)
 endif()
 

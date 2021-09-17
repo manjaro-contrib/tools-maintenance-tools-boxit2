@@ -14,18 +14,18 @@ set(CMAKE_CXX_STANDARD 20)
 add_definitions(-DBOOST_ASIO_DISABLE_CONCEPTS -fopenmp)
 
 add_subdirectory(libboxit)
-if (NOT DEFINED NO_CLIENT)
+if (NOT NO_CLIENT)
     #add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/simppl)
     #include_directories(${CMAKE_SOURCE_DIR}/thirdparty/simppl/include/)
     add_subdirectory(boxit-cli)
 
-    if (NOT DEFINED NO_GUI)
+    if (NOT  NO_GUI)
         add_subdirectory(gui)
-    endif(NOT DEFINED NO_GUI)
+    endif(NOT NO_GUI)
 
-endif (NOT DEFINED NO_CLIENT)
+endif (NOT NO_CLIENT)
 
-if (NOT DEFINED NO_SERVER)
+if (NOT NO_SERVER)
 
     set(MAILIO_BUILD_EXAMPLES OFF)
     set(MAILIO_BUILD_DOCUMENTATION OFF)
