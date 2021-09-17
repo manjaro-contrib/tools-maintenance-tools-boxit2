@@ -21,6 +21,7 @@
 
 #include "ci_transaction.h"
 
+#include <boost/fiber/fiber.hpp>
 
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
     :m_paths(global::settings.get<std::string>("root").value_or("repository"))
@@ -350,7 +351,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
 
     auto packages = source->get_avaiable_packages();
     BOOST_LOG_TRIVIAL(info) << "\"" << repo <<"\":"<<" source has " << packages.size() << " packages";
-    std::vector<std::future<void>> futures;
+    std::vector<boost::fibers::fiber> futures;
     futures.reserve(packages.size());
 
     for(auto& package : packages){
@@ -371,7 +372,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
         std::this_thread::sleep_for(.3s);
         
 
-        futures.emplace_back(std::async(std::launch::async, [=,&result](){
+        futures.emplace_back(boost::fibers::fiber([=,&result](){
             source->download_to_pool(package.filename(), m_paths.repo());
 
             auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
@@ -387,8 +388,8 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
         }));
 
     }
-    for(const auto& future : futures){
-        future.wait();
+    for(auto& future : futures){
+        future.join();
     }
     m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::vector<class package>>{
                                                                 .storage = access_command_base::package_storage::AUTO,
