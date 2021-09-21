@@ -21,8 +21,6 @@
 
 #include "ci_transaction.h"
 
-#include <boost/fiber/fiber.hpp>
-
 package_repository::package_repository(const std::filesystem::__cxx11::path &repository_name)
     :m_paths(global::settings.get<std::string>("root").value_or("repository"))
 {
@@ -351,8 +349,8 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
 
     auto packages = source->get_avaiable_packages();
     BOOST_LOG_TRIVIAL(info) << "\"" << repo <<"\":"<<" source has " << packages.size() << " packages";
-    std::vector<boost::fibers::fiber> futures;
-    futures.reserve(packages.size());
+
+    boost::asio::thread_pool pool(std::thread::hardware_concurrency());
 
     for(auto& package : packages){
         
@@ -368,11 +366,12 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
             BOOST_LOG_TRIVIAL(info) << fmt::format("{} is in ignore list, skipping...", package.name());
             continue;
         }
-        
-        std::this_thread::sleep_for(.3s);
-        
 
-        futures.emplace_back(boost::fibers::fiber([=,&result](){
+
+
+
+        // Submit a lambda object to the pool.
+        boost::asio::post(pool, [=, this, &result]() {
             source->download_to_pool(package.filename(), m_paths.repo());
 
             auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
@@ -385,12 +384,10 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
             }
 
             result.added.emplace_back(package);
-        }));
+        });
 
     }
-    for(auto& future : futures){
-        future.join();
-    }
+    pool.join();
     m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::vector<class package>>{
                                                                 .storage = access_command_base::package_storage::AUTO,
                                                                 .branch = branch,

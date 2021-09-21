@@ -31,7 +31,6 @@ private:
     std::string m_name;
     boost::asio::ssl::context m_ctx;
     void download(const std::string& req_path, const std::filesystem::path& path);
-    std::atomic<uint8_t> count;
 
     // package_source interface
 public:
