@@ -2,6 +2,8 @@
 #include "package_source.h"
 #include <string>
 #include <vector>
+
+#include <utils/https_downloader.h>
 #include "package.h"
 
 #include <boost/asio.hpp>
@@ -10,15 +12,7 @@
 class repo_source: public package_source
 {
 public:
-    struct endpoint {
-        std::string host;
-        int port;
-        std::string target;
-        std::string string() const {return host+":"+std::to_string(port)+"/"+target;}
-    };
-
-    repo_source(const std::string& name, const endpoint& ep);
-    repo_source();
+    repo_source(const std::string& name, const struct https_downloader::endpoint& ep);
 
     std::string name() const;
     void set_name(const std::string &value);
@@ -27,10 +21,9 @@ public:
     void set_endpoint(const endpoint &ep);
 
 private:
-    struct endpoint m_ep;
+    void download(const std::string &req_path, const std::filesystem::path& path);
+    https_downloader m_downloader;
     std::string m_name;
-    boost::asio::ssl::context m_ctx;
-    void download(const std::string& req_path, const std::filesystem::path& path);
 
     // package_source interface
 public:

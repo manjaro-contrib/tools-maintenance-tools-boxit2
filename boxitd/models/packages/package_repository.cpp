@@ -367,7 +367,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
             continue;
         }
 
-
+        std::this_thread::sleep_for(.4s);
 
 
         // Submit a lambda object to the pool.
