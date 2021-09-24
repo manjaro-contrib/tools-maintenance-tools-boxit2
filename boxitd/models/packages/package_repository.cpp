@@ -36,7 +36,8 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
 
     global::watcher.add_watch(std::filesystem::absolute(global::ci_cache_path), [this](inotify_event* evt){
 
-            if(std::string(evt->name).ends_with(".transaction.tar")){
+            if(std::string(evt->name).ends_with(".tar")){
+                using namespace std::string_literals;
                 ci_transaction transaction;
                 try{
 
@@ -48,14 +49,23 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
 
                     for(const auto& entry : rdr){
 
-                        if(entry.path=="transaction.yml"){
-                            details_found = true;
-                            transaction = ci_transaction::from_yaml(YAML::Load(entry.data.read().data()));
-                            transaction.pkgname = evt->name;
+                        if(entry.path.ends_with(".yml")){
+                            try{
+                                if(details_found){
+                                    continue;
+                                }
+                                transaction = ci_transaction::from_yaml(YAML::Load(entry.data.read().data()));
+                                transaction.pkgname = evt->name;
 
-                            transaction.pkgname = transaction.pkgname.substr(0, transaction.pkgname.size()-std::strlen(".transaction.tar"));
+                                transaction.pkgname = transaction.pkgname.substr(0, transaction.pkgname.size()-".tar"s.length());
 
-                            BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found correct transaction details for {}", transaction.pkgname);
+                                BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found correct transaction details for {}", transaction.pkgname);
+                                details_found = true;
+
+                            } catch(const YAML::Exception& e){
+                                BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Transaction file is invalid! Yaml-cpp error: {}", e.what());
+                                details_found = false;
+                            }
 
                         } else {
                             if (entry.path.ends_with(".pkg.tar.zst")){
@@ -73,10 +83,18 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
 
                     if(pkg_found && signature_found && details_found){
                         register_package(transaction.branch, transaction.repository, transaction.pkgname+".pkg.tar.zst");
+                    } else {
+                        BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Archive {} is malformed! Cleaning up...", evt->name);
+
+                        std::string pkgname = evt->name;
+                        pkgname = pkgname.substr(0, pkgname.size() -".tar"s.length());
+
+                        std::filesystem::remove(m_paths.overlay() / (pkgname + ".pkg.tar.zst"));
+                        std::filesystem::remove(m_paths.overlay() / (pkgname + ".pkg.tar.zst.sig"));
                     }
 
                 } catch (const archive_exception& e){
-                    BOOST_LOG_TRIVIAL(error) << fmt::format("Can't open an archive {}. LibArchive error string: {}", evt->name, e.what());
+                    BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Can't open an archive {}. LibArchive error string: {}", evt->name, e.what());
                 }
                 std::filesystem::remove(std::filesystem::absolute(global::ci_cache_path) / evt->name);
 
@@ -120,7 +138,7 @@ bool package_repository::sync(const user &usr)
                 
                 std::vector<boxit_message> msgs;
                 
-                BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
+                BOOST_LOG_TRIVIAL(info) << "PackageRepository :: Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
                 
                 for( auto& source : sources){
                     auto summary = download_pkgs(branch, repo, source.get());
@@ -142,7 +160,7 @@ bool package_repository::sync(const std::string &repo)
     std::thread thread([=](){
         for (auto& branch : m_syncable_branches){
             auto& sources = m_sources[repo];
-            BOOST_LOG_TRIVIAL(info) << "Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
+            BOOST_LOG_TRIVIAL(info) << "PackageRepository :: Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
 
             for( auto& source : sources){
                 download_pkgs(branch, repo, source.get());
@@ -306,7 +324,7 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
     
     if(found!=m_table[branch][repo].end()){
         
-        BOOST_LOG_TRIVIAL(info) << fmt::format("Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
+        BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
 
 
         m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::initializer_list<class package>>{
@@ -348,7 +366,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
     summary result;
 
     auto packages = source->get_avaiable_packages();
-    BOOST_LOG_TRIVIAL(info) << "\"" << repo <<"\":"<<" source has " << packages.size() << " packages";
+    BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: \'{}\': source has {} packages", repo, packages.size());
 
     boost::asio::thread_pool pool(std::thread::hardware_concurrency());
 
@@ -357,13 +375,13 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
 
         if(m_table[branch][repo].contains(package))
         {
-            BOOST_LOG_TRIVIAL(info) << fmt::format("{} is already in repository, skipping...", package.filename());
+            BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: {} is already in repository, skipping...", package.filename());
             continue;
         }
         if(m_ignores[repo].contains(package.name()) ||
                 m_global_ignores.contains(package.name()))
         {
-            BOOST_LOG_TRIVIAL(info) << fmt::format("{} is in ignore list, skipping...", package.name());
+            BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: {} is in ignore list, skipping...", package.name());
             continue;
         }
 
@@ -413,7 +431,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                              .callback = [=](access_command_base::status st){
                                                                  if(st==access_command_base::status::SUCCESS){
                                                                      send_msg(branch, repo, result.added);
-                                                                     BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is done";
+                                                                     BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Synchronization of \'{}\' done", repo);
 
 
                                                                      for(const auto& pkg : result.added){
@@ -421,7 +439,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                                      }
 
                                                                  } else {
-                                                                     BOOST_LOG_TRIVIAL(info) << "Synchronization of \"" << repo << "\" is failed";
+                                                                     BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Synchronization of \'{}\' failed", repo);
                                                                  }
                                                              },
                                                              .paths = m_paths,
@@ -457,7 +475,7 @@ void package_repository::update_entries(const branch_t& br,const repo_t& repo)
                 }
             }
         }
-        BOOST_LOG_TRIVIAL(info) << fmt::format("{}/{} has {} packages", br, repo, m_table[br][repo].size());
+        BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: {}/{} has {} packages", br, repo, m_table[br][repo].size());
     } else {
         std::filesystem::create_directories(m_paths.terminal(br,repo));
     }
@@ -506,7 +524,7 @@ void package_repository::load_from_yaml(const std::filesystem::__cxx11::path &fi
         
     }
     if(m_repos.size()==0 || m_branches.size()==0){
-        BOOST_LOG_TRIVIAL(warning) << "No branches or repositories are configured, BoxIt2 server will be malfunctioned. Check your settings.";
+        BOOST_LOG_TRIVIAL(warning) << "PackageRepository :: No branches or repositories are configured, BoxIt2 server will be malfunctioned. Check your settings.";
     }
 }
 
@@ -546,7 +564,7 @@ void package_repository::import_ignores(const YAML::Node& nd, const std::string&
                 ignorelist.insert(ignore);
                 num_of_ignores++;
             }
-            BOOST_LOG_TRIVIAL(info)<<fmt::format("Imported ignore list \"{}\" with {} ignored packages for {}", nd["path"].as<std::string>(), num_of_ignores, repo.empty()?"global":repo);
+            BOOST_LOG_TRIVIAL(info)<<fmt::format("PackageRepository :: Imported ignore list \"{}\" with {} ignored packages for {}", nd["path"].as<std::string>(), num_of_ignores, repo.empty()?"global":repo);
         }
         else if (nd.IsSequence()){
             for(const auto& ignore : nd){

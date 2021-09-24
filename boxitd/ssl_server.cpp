@@ -48,7 +48,7 @@ void ssl_server::start()
     builder.RegisterService(new user_controller);
     builder.RegisterService(new log_controller);
 
-    BOOST_LOG_TRIVIAL(info) << "Started BoxIt2 server at " << endpoint;
+    BOOST_LOG_TRIVIAL(info) << "Core :: Started BoxIt2 server at " << endpoint;
 
     auto server = builder.BuildAndStart();
     
