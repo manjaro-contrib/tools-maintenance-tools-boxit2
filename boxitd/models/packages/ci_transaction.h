@@ -21,7 +21,7 @@ struct ci_transaction {
         }
         ci_transaction result;
 
-        result.sha256_sum = transaction_yaml["sha256sum"].as<std::string>();
+//        result.sha256_sum = transaction_yaml["sha256_pkg"].as<std::string>();
         result.repository = transaction_yaml["repository"].as<std::string>();
         result.branch = transaction_yaml["branch"].as<std::string>();
 

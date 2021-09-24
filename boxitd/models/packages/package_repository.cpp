@@ -316,7 +316,10 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
 {
     auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
 
-    
+    if(!m_branches.contains(branch) || !m_repos.contains(repo)){
+        BOOST_LOG_TRIVIAL(error) << fmt::format("PackageRepository :: Can't register package \'{}\': no such target branch or repository", package.filename());
+        return false;
+    }
     auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
                               [=](auto& pkg){
         return pkg.name()==package.name();
