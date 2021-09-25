@@ -35,70 +35,75 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
 
 
     global::watcher.add_watch(std::filesystem::absolute(global::ci_cache_path), [this](inotify_event* evt){
+            if(!std::string(evt->name).ends_with(".tar")){
+                BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: {} is not a transaction file!", evt->name);
+                return;
+            }
 
-            if(std::string(evt->name).ends_with(".tar")){
-                using namespace std::string_literals;
-                ci_transaction transaction;
-                try{
 
-                    archive_reader rdr(std::filesystem::absolute(global::ci_cache_path) / evt->name);
+            BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found transaction archive \'{}\'", evt->name);
 
-                    bool pkg_found = false;
-                    bool signature_found = false;
-                    bool details_found = false;
 
-                    for(const auto& entry : rdr){
+            using namespace std::string_literals;
+            ci_transaction transaction;
+            try{
 
-                        if(entry.path.ends_with(".yml")){
-                            try{
-                                if(details_found){
-                                    continue;
-                                }
-                                transaction = ci_transaction::from_yaml(YAML::Load(entry.data.read().data()));
-                                transaction.pkgname = evt->name;
+                archive_reader rdr(std::filesystem::absolute(global::ci_cache_path) / evt->name);
 
-                                transaction.pkgname = transaction.pkgname.substr(0, transaction.pkgname.size()-".tar"s.length());
+                bool pkg_found = false;
+                bool signature_found = false;
+                bool details_found = false;
 
-                                BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found correct transaction details for {}", transaction.pkgname);
-                                details_found = true;
+                for(const auto& entry : rdr){
 
-                            } catch(const YAML::Exception& e){
-                                BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Transaction file is invalid! Yaml-cpp error: {}", e.what());
-                                details_found = false;
-                            }
-
-                        } else {
-                            if (entry.path.ends_with(".pkg.tar.zst")){
-                                pkg_found = true;
-                            } else if (entry.path.ends_with(".pkg.tar.zst.sig")){
-                                signature_found = true;
-                            } else {
+                    if(entry.path.ends_with(".yml")){
+                        try{
+                            if(details_found){
                                 continue;
                             }
-                            entry.data.read_into_file(m_paths.overlay() / entry.path);
-                            BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Unpacked {} file into overlay folder", entry.path);
+                            transaction = ci_transaction::from_yaml(YAML::Load(entry.data.read().data()));
+                            transaction.pkgname = evt->name;
+
+                            transaction.pkgname = transaction.pkgname.substr(0, transaction.pkgname.size()-".tar"s.length());
+
+                            BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found correct transaction details for {}", transaction.pkgname);
+                            details_found = true;
+
+                        } catch(const YAML::Exception& e){
+                            BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Transaction file is invalid! Yaml-cpp error: {}", e.what());
+                            details_found = false;
                         }
 
-                    }
-
-                    if(pkg_found && signature_found && details_found){
-                        register_package(transaction.branch, transaction.repository, transaction.pkgname+".pkg.tar.zst");
                     } else {
-                        BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Archive {} is malformed! Cleaning up...", evt->name);
-
-                        std::string pkgname = evt->name;
-                        pkgname = pkgname.substr(0, pkgname.size() -".tar"s.length());
-
-                        std::filesystem::remove(m_paths.overlay() / (pkgname + ".pkg.tar.zst"));
-                        std::filesystem::remove(m_paths.overlay() / (pkgname + ".pkg.tar.zst.sig"));
+                        if (entry.path.ends_with(".pkg.tar.zst")){
+                            pkg_found = true;
+                        } else if (entry.path.ends_with(".pkg.tar.zst.sig")){
+                            signature_found = true;
+                        } else {
+                            continue;
+                        }
+                        entry.data.read_into_file(m_paths.overlay() / entry.path);
+                        BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Unpacked {} file into overlay folder", entry.path);
                     }
 
-                } catch (const archive_exception& e){
-                    BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Can't open an archive {}. LibArchive error string: {}", evt->name, e.what());
                 }
-                std::filesystem::remove(std::filesystem::absolute(global::ci_cache_path) / evt->name);
 
+                if(pkg_found && signature_found && details_found){
+                    register_package(transaction.branch, transaction.repository, transaction.pkgname+".pkg.tar.zst");
+                } else {
+                    BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Archive {} is malformed! Cleaning up...", evt->name);
+
+                    std::string pkgname = evt->name;
+                    pkgname = pkgname.substr(0, pkgname.size() -".tar"s.length());
+
+                    std::filesystem::remove(m_paths.overlay() / (pkgname + ".pkg.tar.zst"));
+                    std::filesystem::remove(m_paths.overlay() / (pkgname + ".pkg.tar.zst.sig"));
+                }
+
+            } catch (const archive_exception& e){
+                BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Can't open an archive {}. LibArchive error string: {}", evt->name, e.what());
             }
+            std::filesystem::remove(std::filesystem::absolute(global::ci_cache_path) / evt->name);
 
         }, IN_CLOSE_WRITE);
 }
