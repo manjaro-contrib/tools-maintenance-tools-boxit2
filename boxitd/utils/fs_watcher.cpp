@@ -40,7 +40,7 @@ fs_watcher::fs_watcher():
                 const auto& [string,
                         handler] = m_watch_handlers[event->wd];
 
-                BOOST_LOG_TRIVIAL(info) << fmt::format("FS Watcher :: {} is notified", event->name);
+                BOOST_LOG_TRIVIAL(info) << fmt::format("FS Watcher :: {} watch is notified", string);
 
                 handler(event);
                 i += sizeof (inotify_event) + event->len;
