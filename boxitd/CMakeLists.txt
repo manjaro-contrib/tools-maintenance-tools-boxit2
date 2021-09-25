@@ -108,7 +108,7 @@ target_link_libraries(${PROJECT_NAME}
     Threads::Threads
     fmt::fmt
     OpenMP::OpenMP_CXX
-    LibArchive::LibArchive
+    ${LibArchive_LIBRARIES}
     ${YAML_CPP_LIBRARIES}
     ${SQLite3_LIBRARIES}
     SQLiteCpp
@@ -120,5 +120,5 @@ if (NO_SSL)
     target_compile_definitions(${PROJECT_NAME} PUBLIC NO_SSL)
 endif()
 
-file(COPY ../thirdparty/repo-add DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/scripts/)
+file(INSTALL ../thirdparty/repo-add DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/scripts/)
 file(CREATE_LINK ${CMAKE_CURRENT_BINARY_DIR}/scripts/repo-add ${CMAKE_CURRENT_BINARY_DIR}/scripts/repo-remove SYMBOLIC)
