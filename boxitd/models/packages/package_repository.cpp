@@ -105,7 +105,7 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
             }
             std::filesystem::remove(std::filesystem::absolute(global::ci_cache_path) / evt->name);
 
-        }, IN_CLOSE_WRITE);
+        }, IN_MOVED_TO | IN_CLOSE_WRITE);
 }
 
 void send_msg(const branch_t& branch, const repo_t& repo, const std::vector<package>& pkgs){
@@ -331,6 +331,11 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
     });
     
     if(found!=m_table[branch][repo].end()){
+
+        if(found->version()==package.version()){
+            BOOST_LOG_TRIVIAL(warning) << fmt::format("PackageRepository :: \'{}\' with the same version is already in the repository! Skipping...", package.name());
+            return false;
+        }
         
         BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
 
