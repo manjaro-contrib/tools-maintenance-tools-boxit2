@@ -39,7 +39,7 @@ add_executable(${PROJECT_NAME}
     ./models/packages/sources/repo_source.h
     ./models/packages/package_repository.h
     ./models/permission.h
-    ./utils/file_watcher.h
+    ./utils/fs_watcher.h
     ./utils/repository_paths.h
     ./utils/mail/boxit_message.h
     ./server.h
@@ -64,7 +64,7 @@ add_executable(${PROJECT_NAME}
     ./models/packages/sources/repo_source.cpp
     ./models/packages/package_repository.cpp
     ./models/permission.cpp
-    ./utils/file_watcher.cpp
+    ./utils/fs_watcher.cpp
     ./utils/repository_paths.cpp
     ./utils/mail/boxit_message.cpp
     ./utils/db_access/access_queue.cpp

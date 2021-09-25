@@ -5,7 +5,7 @@
 #include <models/packages/package_repository.h>
 #include <models/packages/sources/repo_source.h>
 #include <settings_manager.h>
-#include <utils/file_watcher.h>
+#include <utils/fs_watcher.h>
 #include <filesystem>
 #include <boost/log/trivial.hpp>
 
@@ -23,7 +23,7 @@ public:
 private:
     void find_scripts();
     void setup_db(SQLite::Database& db);
-    void setup_watcher(file_watcher& watcher);
+    void setup_watcher(fs_watcher& watcher);
     void setup_logger();
     
 public:
@@ -34,7 +34,7 @@ namespace global {
     
     inline SQLite::Database database("database.sqlite",SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
     
-    inline file_watcher watcher;
+    inline fs_watcher watcher;
 
     inline initializer init;
 

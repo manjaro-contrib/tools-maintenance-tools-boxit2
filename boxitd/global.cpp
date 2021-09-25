@@ -35,7 +35,7 @@ void initializer::setup_db(SQLite::Database& db) {
     }
 }
 
-void initializer::setup_watcher(file_watcher& watcher) {
+void initializer::setup_watcher(fs_watcher& watcher) {
     watcher.add_watch(std::filesystem::absolute("config.yml"),[](inotify_event* e){
         if(e->mask & IN_MODIFY){
             BOOST_LOG_TRIVIAL(info) << "Reloading config...";

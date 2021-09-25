@@ -3,7 +3,7 @@
 #include <iostream>
 #include "global.h"
 #include <filesystem>
-#include <utils/file_watcher.h>
+#include <utils/fs_watcher.h>
 #include <utils.h>
 #include <services/user_service.h>
 #include <services/permissions_service.h>

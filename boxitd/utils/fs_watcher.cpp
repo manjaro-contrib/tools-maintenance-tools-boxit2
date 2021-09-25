@@ -1,12 +1,16 @@
-#include "file_watcher.h"
+#include "fs_watcher.h"
+
 #include <boost/log/trivial.hpp>
+
+#include <fmt/format.h>
+
 #include <unistd.h>
 #include <poll.h>
 
 //structure size * max filename size * max events at one time;
 static const int buffer_size = sizeof (inotify_event)* 255 * 1024;
 
-file_watcher::file_watcher():
+fs_watcher::fs_watcher():
     m_inotify_handle_fd(inotify_init1(IN_CLOEXEC))
 {
     using namespace std::chrono_literals;
@@ -36,7 +40,7 @@ file_watcher::file_watcher():
                 const auto& [string,
                         handler] = m_watch_handlers[event->wd];
 
-                BOOST_LOG_TRIVIAL(info) << "FileWatcher :: " << string << " notified.";
+                BOOST_LOG_TRIVIAL(info) << fmt::format("FS Watcher :: {} is notified", event->name);
 
                 handler(event);
                 i += sizeof (inotify_event) + event->len;
@@ -48,7 +52,7 @@ file_watcher::file_watcher():
 
 
 }
-file_watcher::~file_watcher()
+fs_watcher::~fs_watcher()
 {
     for(const auto &el : m_watch_handlers){
         inotify_rm_watch( m_inotify_handle_fd, el.first );
@@ -60,10 +64,10 @@ file_watcher::~file_watcher()
 
 }
 
-void file_watcher::add_watch(const std::string &str, std::function<void(inotify_event *)> handler, uint32_t mask)
+void fs_watcher::add_watch(const std::filesystem::path &path, std::function<void(inotify_event *)> handler, uint32_t mask)
 {
-    int wd = inotify_add_watch(m_inotify_handle_fd, str.c_str(), mask);
+    int wd = inotify_add_watch(m_inotify_handle_fd, path.c_str(), mask);
 
-    m_watch_handlers.emplace(wd, std::make_pair(str,handler));
+    m_watch_handlers.emplace(wd, std::make_pair(path,handler));
 
 }
