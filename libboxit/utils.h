@@ -100,6 +100,13 @@ namespace utils {
         found_scripts[script] = full_path;
         return full_path;
     }
+    
+    namespace standard_paths {
+    namespace fs = std::filesystem;
 
+    fs::path home();
+    fs::path config();
+
+    }
 
 }
