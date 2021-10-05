@@ -47,9 +47,9 @@ std::optional<credentials> credentials_manager::get_profile(const std::string& n
     };
 }
 
-void credentials_manager::set_backend(credentials_manager::storage_factory* factory)
+void credentials_manager::set_backend(storage_base* storage)
 {
-    m_storage = std::unique_ptr<storage_base>(factory->create());
+    m_storage = std::unique_ptr<storage_base>(storage);
 }
 credentials credentials_manager_cli::profile_prompt(const std::string& profile_name)
 {
@@ -125,4 +125,29 @@ std::string credentials_manager_cli::prompt(const std::string& description, bool
     } while (!allow_empty && value.empty());
     
     return value;
+}
+
+bool credentials_manager_storage_plain_config::store(const std::string &password, const std::string &profile_name)
+{
+    return m_manager->set({"profiles", profile_name, "password"}, password);
+
+
+}
+
+std::optional<std::string> credentials_manager_storage_plain_config::load(const std::string &profile_name)
+{
+    auto node = m_manager->get<YAML::Node>({"profiles", profile_name});
+    if(!node){
+        return {};
+    }
+    if(!(*node)["password"].IsDefined()){
+        return {};
+    }
+
+    return (*node)["password"].as<std::string>();
+}
+
+bool credentials_manager_storage_plain_config::clear(const std::string &profile_name)
+{
+    return m_manager->remove({"profiles", profile_name, "password"});
 }

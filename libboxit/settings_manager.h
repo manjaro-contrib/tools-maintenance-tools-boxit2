@@ -67,6 +67,35 @@ public:
             return false;
         }
     }
+    template<class T>
+    bool remove(const std::string& key){
+        try{
+            m_settings_node.remove(key);
+            return true;
+        }catch(...){
+            return false;
+        }
+    }
+    bool remove(const std::initializer_list<std::string>& names){
+        YAML::Node node = m_settings_node;
+        try {
+            auto it = names.begin();
+
+            while( it != names.end() - 1 ){
+                if( !node[*it].IsDefined() ){
+                    node[*it] = YAML::Node();
+                }
+
+                node.reset(node[*it]);
+                ++it;
+            }
+
+            node.remove(*it);
+            return true;
+        } catch(...){
+            return false;
+        }
+    }
     
     void reload();
     void save() const;

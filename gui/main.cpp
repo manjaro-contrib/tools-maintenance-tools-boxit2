@@ -31,8 +31,8 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
 
-    auto factory = std::make_unique<storage_secret_factory>();
-    global::credentials_manager.set_backend(factory.get());
+    global::credentials_manager.set_backend(
+        new credentials_manager_storage_plain_config(global::settings));
 
 
 

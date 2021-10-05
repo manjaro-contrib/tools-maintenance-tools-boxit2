@@ -32,8 +32,3 @@ public:
     bool clear(const std::string & profile_name) override;
     std::optional<std::string> load(const std::string & profile_name) override;    
 };
-
-struct storage_secret_factory : public credentials_manager::storage_factory  {
-    virtual ~storage_secret_factory() = default;
-    virtual credentials_manager::storage_base * create() override final;
-};

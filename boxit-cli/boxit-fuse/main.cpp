@@ -22,8 +22,8 @@ inline std::string load_cert(const std::string& key_cert_file){
 
 int main( int argc, char *argv[] )
 {
-    auto factory = std::make_unique<storage_secret_factory>();
-    global::credentials_manager.set_backend(factory.get());
+    global::credentials_manager.set_backend(
+        new credentials_manager_storage_plain_config(global::settings));
     
     auto host = *global::settings.get<std::string>({"profiles", "default", "host"});
 

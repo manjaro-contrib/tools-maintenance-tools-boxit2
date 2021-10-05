@@ -76,7 +76,3 @@ bool credentials_manager_storage_secret::clear(const std::string& profile_name)
 {
     return secret::remove(profile_name);
 }
-credentials_manager::storage_base * storage_secret_factory::create()
-{
-    return new credentials_manager_storage_secret();
-}

@@ -77,8 +77,6 @@ void show_help(){
 
 int main(int argc, char** argv){
 
-    auto factory = std::make_unique<storage_secret_factory>();
-    global::credentials_manager.set_backend(factory.get());
     gpr_set_log_function(boxit_grpc_logger);
     operation_executor executor;
 
@@ -124,6 +122,7 @@ int main(int argc, char** argv){
         cli_io::err("Invalid operation. Use help for the list of available operations");
         return 1;
     }
+    global::credentials_manager.set_backend(new credentials_manager_storage_plain_config(global::settings));
 
     executor.set_options(options);
     if(!executor.setup_grpc_channel()){
