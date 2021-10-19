@@ -107,6 +107,7 @@ private:
     void update_entries(const branch_t& br,const repo_t& repo);
     void load_from_yaml(const std::filesystem::path& filename);
     void import_ignores(const YAML::Node& nd,const std::string& repo = "");
+    void process_ci_transaction(const std::filesystem::path& path);
 
     repository_paths m_paths;
     access_queue m_queue;
