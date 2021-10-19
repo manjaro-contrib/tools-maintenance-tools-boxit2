@@ -33,16 +33,17 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
     
     load_from_yaml(repository_name);
 
-    for(const auto& transaction : std::filesystem::absolute(global::ci_cache_path)){
-        if(!transaction.filename().string().ends_with(".tar")){
-            BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: {} is not a transaction file!", transaction.filename().string());
+    for(const auto& transaction
+         : std::filesystem::directory_iterator(std::filesystem::absolute(global::ci_cache_path))){
+        if(!transaction.path().filename().string().ends_with(".tar")){
+            BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: {} is not a transaction file!", transaction.path().filename().string());
             return;
         }
 
 
-        BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found transaction archive \'{}\'", transaction.filename().string());
+        BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found transaction archive \'{}\'", transaction.path().filename().string());
 
-        process_ci_transaction(transaction.filename());
+        process_ci_transaction(transaction.path().filename());
 
     }
 
