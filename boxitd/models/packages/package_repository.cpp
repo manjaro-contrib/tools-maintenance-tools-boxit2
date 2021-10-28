@@ -37,13 +37,13 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
          : std::filesystem::directory_iterator(std::filesystem::absolute(global::ci_cache_path))){
         if(!transaction.path().filename().string().ends_with(".tar")){
             BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: {} is not a transaction file!", transaction.path().filename().string());
-            return;
+            continue;
         }
 
 
         BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found transaction archive \'{}\'", transaction.path().filename().string());
 
-        process_ci_transaction(transaction.path().filename());
+        process_ci_transaction(transaction.path());
 
     }
 
