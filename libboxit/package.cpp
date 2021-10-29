@@ -87,8 +87,8 @@ int rpmvercmp(const std::string& a_orig,const std::string& b_orig)
         it2 = two;
 
         if(std::isdigit(*it1)){
-            while(it1!=a.end() && std::isdigit(*one)) one++;
-            while(it2!=b.end() && std::isdigit(*two)) two++;
+            while(it1 != a.end() && std::isdigit(*it1)) it1++;
+            while(it2 != b.end() && std::isdigit(*it2)) it2++;
             isnum = true;
         } else {
             while(it1 != a.end() && std::isalpha(*it1)) it1++;
