@@ -44,5 +44,5 @@ if (NOT NO_SERVER)
     )
 
     add_subdirectory(boxitd)
-endif (NOT DEFINED NO_SERVER)
+endif (NOT NO_SERVER)
 
