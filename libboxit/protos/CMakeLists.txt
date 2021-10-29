@@ -9,7 +9,7 @@ find_package(gRPC REQUIRED)
 find_package(OpenSSL REQUIRED)
 find_package(PkgConfig REQUIRED)
 
-pkg_check_modules(AbseilSyncrhonization REQUIRED absl_synchronization)
+pkg_check_modules(AbseilSyncrhonization absl_synchronization)
 
 include_directories(${Protobuf_INCLUDE_DIRS})
 include_directories(${GRPC_INCLUDE_DIRS})
@@ -33,6 +33,6 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     gRPC::grpc++
     protobuf::libprotobuf
     ${AbseilSyncrhonization_LIBRARIES}
-
     )
+
 target_compile_options(${PROJECT_NAME} PUBLIC "-fPIC")
