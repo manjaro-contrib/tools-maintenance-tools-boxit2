@@ -36,12 +36,12 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
     for(const auto& transaction
          : std::filesystem::directory_iterator(std::filesystem::absolute(global::ci_cache_path))){
         if(!transaction.path().filename().string().ends_with(".tar")){
-            BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: {} is not a transaction file!", transaction.path().filename().string());
+            BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: '{}' is not a transaction archive!", transaction.path().filename().string());
             continue;
         }
 
 
-        BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found transaction archive \'{}\'", transaction.path().filename().string());
+        BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found transaction archive '{}'", transaction.path().filename().string());
 
         process_ci_transaction(transaction.path());
 
@@ -50,12 +50,12 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
 
     global::watcher.add_watch(std::filesystem::absolute(global::ci_cache_path), [this](inotify_event* evt){
             if(!std::string(evt->name).ends_with(".tar")){
-                BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: {} is not a transaction file!", evt->name);
+                BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: '{}' is not a transaction archive!", evt->name);
                 return;
             }
 
 
-            BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found transaction archive \'{}\'", evt->name);
+            BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found transaction archive '{}'", evt->name);
 
             process_ci_transaction(std::filesystem::absolute(global::ci_cache_path) / evt->name);
 
@@ -77,12 +77,12 @@ void send_msg(const branch_t& branch, const repo_t& repo, const std::vector<pack
 
         smtp.submit(msg);
     } catch(mailio::dialog_error& e){
-        BOOST_LOG_TRIVIAL(warning) << fmt::format("E-mail sending error, can't connect to mail server. Mailio error string: {}", e.what());
+        BOOST_LOG_TRIVIAL(warning) << fmt::format("E-mail sending error, can't connect to mail server. Mailio error string:\n{}", e.what());
     }
 
 }
 
-bool package_repository::sync(const user &usr)
+bool package_repository::sync()
 {
     std::thread thread([=](){
         for (auto& branch : m_syncable_branches){
@@ -97,7 +97,7 @@ bool package_repository::sync(const user &usr)
                 
                 std::vector<boxit_message> msgs;
                 
-                BOOST_LOG_TRIVIAL(info) << "PackageRepository :: Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
+                BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Started synchronizing '{}' ({} sources)", repo, sources.size());
                 
                 for( auto& source : sources){
                     auto summary = download_pkgs(branch, repo, source.get());
@@ -116,10 +116,10 @@ bool package_repository::sync(const std::string &repo)
     if(!m_repos.contains(repo)){
         throw std::invalid_argument("No such repository");
     }
-    std::thread thread([=](){
+    std::thread thread([=, this](){
         for (auto& branch : m_syncable_branches){
             auto& sources = m_sources[repo];
-            BOOST_LOG_TRIVIAL(info) << "PackageRepository :: Started synchronizing \""<< repo << "\" ("<<sources.size()<<" sources)";
+            BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Started synchronizing '{}' ({} sources)", repo, sources.size());
 
             for( auto& source : sources){
                 download_pkgs(branch, repo, source.get());
@@ -127,7 +127,6 @@ bool package_repository::sync(const std::string &repo)
         }
         
     });
-    thread.detach();
     return true;
 }
 
@@ -280,7 +279,7 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
     auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
 
     if(!m_branches.contains(branch) || !m_repos.contains(repo)){
-        BOOST_LOG_TRIVIAL(error) << fmt::format("PackageRepository :: Can't register package \'{}\': no such target branch or repository", package.filename());
+        BOOST_LOG_TRIVIAL(error) << fmt::format("PackageRepository :: Can't register package '{}': no such target branch or repository", package.filename());
         return false;
     }
     auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
@@ -291,11 +290,11 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
     if(found!=m_table[branch][repo].end()){
 
         if(found->version()==package.version()){
-            BOOST_LOG_TRIVIAL(warning) << fmt::format("PackageRepository :: \'{}\' with the same version is already in the repository! Skipping...", package.name());
+            BOOST_LOG_TRIVIAL(warning) << fmt::format("PackageRepository :: '{}' with the same version is already in the repository! Skipping...", package.name());
             return false;
         }
         
-        BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
+        BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Changing '{}' version ('{}' over '{}')", package.name(), package.version().string(), found->version().string());
 
 
         m_queue.enqueue(std::make_shared<class remove>(options<std::initializer_list<class package>>{
@@ -337,7 +336,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
     summary result;
 
     auto packages = source->get_avaiable_packages();
-    BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: \'{}\': source has {} packages", repo, packages.size());
+    BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: '{}': source has {} packages", repo, packages.size());
 
     boost::asio::thread_pool pool(std::thread::hardware_concurrency());
 
@@ -346,13 +345,13 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
 
         if(m_table[branch][repo].contains(package))
         {
-            BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: {} is already in repository, skipping...", package.filename());
+            BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: '{}' is already in repository, skipping...", package.filename());
             continue;
         }
         if(m_ignores[repo].contains(package.name()) ||
                 m_global_ignores.contains(package.name()))
         {
-            BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: {} is in ignore list, skipping...", package.name());
+            BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: '{}' is in ignore list, skipping...", package.name());
             continue;
         }
 
@@ -406,7 +405,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                              .callback = [=,this](status st){
                                                                  if(st==status::SUCCESS){
                                                                      send_msg(branch, repo, result.added);
-                                                                     BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Synchronization of \'{}\' done", repo);
+                                                                     BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Synchronization of '{}' done", repo);
 
 
                                                                      for(const auto& pkg : result.added){
@@ -414,7 +413,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                                      }
 
                                                                  } else {
-                                                                     BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Synchronization of \'{}\' failed", repo);
+                                                                     BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Synchronization of '{}' failed", repo);
                                                                  }
                                                              },
                                                              .paths = m_paths,
@@ -540,7 +539,7 @@ void package_repository::import_ignores(const YAML::Node& nd, const std::string&
                 ignorelist.insert(ignore);
                 num_of_ignores++;
             }
-            BOOST_LOG_TRIVIAL(info)<<fmt::format("PackageRepository :: Imported ignore list \"{}\" with {} ignored packages for {}", nd["path"].as<std::string>(), num_of_ignores, repo.empty()?"global":repo);
+            BOOST_LOG_TRIVIAL(info)<<fmt::format("PackageRepository :: Imported ignore list '{}' with {} ignored packages for '{}'", nd["path"].as<std::string>(), num_of_ignores, repo.empty()?"global":repo);
         }
         else if (nd.IsSequence()){
             for(const auto& ignore : nd){
@@ -578,13 +577,13 @@ void package_repository::process_ci_transaction(const std::filesystem::path& pat
 
                     transaction.pkgname = transaction.pkgname.substr(0, transaction.pkgname.size()-".tar"s.length());
 
-                    BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found correct transaction details for {}", transaction.pkgname);
+                    BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Found correct transaction details for '{}'", transaction.pkgname);
                     details_found = true;
 
                 } catch(const YAML::Exception& e){
                     BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Transaction file is invalid!");
-                    BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Transaction file contents {}", contents.data());
-                    BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Yaml-cpp error: {}", e.what());
+                    BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Transaction file contents\n{}", contents.data());
+                    BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Yaml-cpp error:\n{}", e.what());
                     details_found = false;
                 }
 
@@ -597,7 +596,7 @@ void package_repository::process_ci_transaction(const std::filesystem::path& pat
                     continue;
                 }
                 entry.data.read_into_file(m_paths.overlay() / entry.path);
-                BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Unpacked {} file into overlay folder", entry.path);
+                BOOST_LOG_TRIVIAL(info) << fmt::format("CI Transaction :: Unpacked '{}' file into overlay folder", entry.path);
             }
 
         }
@@ -605,7 +604,7 @@ void package_repository::process_ci_transaction(const std::filesystem::path& pat
         if(pkg_found && signature_found && details_found){
             register_package(transaction.branch, transaction.repository, transaction.pkgname+".pkg.tar.zst");
         } else {
-            BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Archive {} is malformed! Cleaning up...", path.filename().string());
+            BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Archive '{}' is malformed! Cleaning up...", path.filename().string());
 
             std::string pkgname = path.filename();
             pkgname = pkgname.substr(0, pkgname.size() -".tar"s.length());
@@ -615,7 +614,7 @@ void package_repository::process_ci_transaction(const std::filesystem::path& pat
         }
 
     } catch (const archive_exception& e){
-        BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Can't open an archive {}. LibArchive error string: {}", path.filename().string(), e.what());
+        BOOST_LOG_TRIVIAL(error) << fmt::format("CI Transaction :: Can't open an archive '{}'. LibArchive error string:\n{}", path.filename().string(), e.what());
     }
     std::filesystem::remove(std::filesystem::absolute(global::ci_cache_path) / path.filename());
 

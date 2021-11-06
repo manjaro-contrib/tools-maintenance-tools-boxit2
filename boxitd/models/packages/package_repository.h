@@ -36,7 +36,7 @@ public:
     package_repository(const std::filesystem::path& repository_name);
     
     bool sync(const repo_t& repo);
-    bool sync(const user& usr = user());
+    bool sync();
 
     bool snap(const branch_t& source_branch,
               const branch_t& target_branch,

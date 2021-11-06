@@ -24,7 +24,7 @@ bool remove::repo_remove()
 bool remove::remove_symlink(const package& pkg)
 {
 
-    BOOST_LOG_TRIVIAL(info) << fmt::format("Removing symlink of {2} from {0}/{1} along with the package", m_branch, m_repo, pkg.filename());
+    BOOST_LOG_TRIVIAL(info) << fmt::format("Removing symlink of '{2}' from '{0}/{1}' along with the package", m_branch, m_repo, pkg.filename());
 
 
     std::filesystem::remove(m_paths->package(m_branch, m_repo, pkg.filename()));

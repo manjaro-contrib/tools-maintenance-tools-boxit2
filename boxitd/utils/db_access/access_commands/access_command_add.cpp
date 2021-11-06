@@ -22,8 +22,7 @@ bool add::repo_add()
 
 bool add::create_symlink(const package& package)
 {
-
-    BOOST_LOG_TRIVIAL(info) << fmt::format("Creating symlink of {2} in {0}/{1}", m_branch, m_repo, package.filename());
+    BOOST_LOG_TRIVIAL(info) << fmt::format("Creating symlink of '{2}' in '{0}/{1}'", m_branch, m_repo, package.filename());
 
 
     std::filesystem::path relative_overlay;

@@ -6,7 +6,7 @@ namespace db_access::commands {
 
 void move::operator ()()
 {
-    BOOST_LOG_TRIVIAL(info) << fmt::format("Moving {0}/{2} to {1}/{2}", m_branch, m_target_branch, m_repo);
+    BOOST_LOG_TRIVIAL(info) << fmt::format("Moving '{0}/{2}' to '{1}/{2}'", m_branch, m_target_branch, m_repo);
 
     namespace fs = std::filesystem;
     for(const auto& file
