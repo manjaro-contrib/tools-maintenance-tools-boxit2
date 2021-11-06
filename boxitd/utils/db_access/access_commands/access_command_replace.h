@@ -1,8 +1,13 @@
 #pragma once
 #include "access_command_base.h"
 
-class access_command_replace : public access_command_base {
+namespace db_access::commands {
+
+
+class replace : public base {
 public:
     template<typename TContainer>
-    access_command_replace(const access_command_base::access_options<TContainer>&opts):access_command_base(opts){}
+    replace(const options<TContainer>&opts):base(opts){}
 };
+
+}

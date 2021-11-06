@@ -1,10 +1,11 @@
 #pragma once
 #include "access_command_base.h"
+namespace db_access::commands {
 
-class access_command_remove : public access_command_base {
+class remove : public base {
 public:
     template<typename TContainer>
-    access_command_remove(const access_command_base::access_options<TContainer>&opts):access_command_base(opts){}
+    remove(const options<TContainer>&opts):base(opts){}
 
     void operator()() override {
         for(const auto& pkg : m_package_list){
@@ -18,3 +19,4 @@ private:
     bool remove_symlink(const package& pkg);
 
 };
+}

@@ -10,7 +10,7 @@
 #include <utils/repository_paths.h>
 #include <mutex>
 #include <user.h>
-#include <utils/access_queue.h>
+#include <utils/db_access/access_queue.h>
 
 namespace std {
 
@@ -110,7 +110,7 @@ private:
     void process_ci_transaction(const std::filesystem::path& path);
 
     repository_paths m_paths;
-    access_queue m_queue;
+    db_access::queue m_queue;
 
 
 };

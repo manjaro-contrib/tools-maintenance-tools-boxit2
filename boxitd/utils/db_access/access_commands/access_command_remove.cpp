@@ -1,8 +1,9 @@
 #include "access_command_remove.h"
 #include <boost/log/trivial.hpp>
 #include <fmt/format.h>
+namespace db_access::commands {
 
-bool access_command_remove::repo_remove()
+bool remove::repo_remove()
 {
 //     BOOST_LOG_TRIVIAL(info) << fmt::format("Removing {2} from {0}/{1}", branch, repo, pkg.name());
 
@@ -20,7 +21,7 @@ bool access_command_remove::repo_remove()
     return repo_script("repo-remove", args);
 }
 
-bool access_command_remove::remove_symlink(const package& pkg)
+bool remove::remove_symlink(const package& pkg)
 {
 
     BOOST_LOG_TRIVIAL(info) << fmt::format("Removing symlink of {2} from {0}/{1} along with the package", m_branch, m_repo, pkg.filename());
@@ -42,4 +43,6 @@ bool access_command_remove::remove_symlink(const package& pkg)
 
 
     return true;
+}
+
 }

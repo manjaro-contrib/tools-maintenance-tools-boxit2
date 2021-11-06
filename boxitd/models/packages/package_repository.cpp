@@ -143,16 +143,17 @@ bool package_repository::snap(const branch_t &source_branch,
     if(!m_branches.contains(target_branch)){
         throw std::invalid_argument("No such target branch");
     }
+    
+    using namespace db_access::commands;
 
-
-    m_queue.enqueue(std::make_shared<access_command_move>(access_command_base::access_options<std::initializer_list<class package>>{
-                                                                .storage = access_command_base::package_storage::AUTO,
+    m_queue.enqueue(std::make_shared<class move>(options<std::initializer_list<class package>>{
+                                                                .storage = package_storage::AUTO,
                                                                 .branch = source_branch,
                                                                 .repo = repo,
                                                                 .package_list = {},
-                                                              .callback = [=](access_command_base::status st){
+                                                              .callback = [=,this](status st){
 
-                                                                  if(st==access_command_base::status::FAILED){
+                                                                  if(st==status::FAILED){
                                                                       return;
                                                                   }
                                                                   if(m_branches.contains(target_branch)){
@@ -241,13 +242,14 @@ void package_repository::reload(const std::filesystem::__cxx11::path &repository
 
 bool package_repository::remove(const branch_t &branch, const repo_t &repo, const package &package)
 {
-    m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::initializer_list<class package>>{
-                                                                .storage = access_command_base::package_storage::AUTO,
+    using namespace db_access::commands;
+    m_queue.enqueue(std::make_shared<class remove>(options<std::initializer_list<class package>>{
+                                                                .storage = package_storage::AUTO,
                                                                 .branch = branch,
                                                                 .repo = repo,
                                                                 .package_list = {package},
-                                                                .callback = [=](access_command_base::status st){
-                                                                    if(st==access_command_base::status::FAILED){
+                                                                .callback = [=,this](status st){
+                                                                    if(st==status::FAILED){
                                                                         return;
                                                                     }
                                                                     auto found = std::find_if(m_table[branch][repo].begin(),m_table[branch][repo].end(),
@@ -273,6 +275,8 @@ std::ofstream package_repository::overlay_file_stream(const std::string& filenam
 
 bool package_repository::register_package(const branch_t& branch, const repo_t& repo, const package& package)
 {
+    using namespace db_access::commands;
+    
     auto relative_overlay = std::filesystem::relative(m_paths.overlay(), m_paths.terminal(branch,repo));
 
     if(!m_branches.contains(branch) || !m_repos.contains(repo)){
@@ -294,13 +298,13 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
         BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Changing {} version ({} over {})", package.name(), package.version().string(), found->version().string());
 
 
-        m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::initializer_list<class package>>{
-                                                                    .storage = access_command_base::package_storage::AUTO,
+        m_queue.enqueue(std::make_shared<class remove>(options<std::initializer_list<class package>>{
+                                                                    .storage = package_storage::AUTO,
                                                                     .branch = branch,
                                                                     .repo = repo,
                                                                     .package_list = {*found},
-                                                                    .callback = [=](access_command_base::status st){
-                                                                        if(st==access_command_base::status::FAILED){
+                                                                    .callback = [=,this](status st){
+                                                                        if(st==status::FAILED){
                                                                             return;
                                                                         }
                                                                         m_table[branch][repo].erase(found);
@@ -310,13 +314,13 @@ bool package_repository::register_package(const branch_t& branch, const repo_t& 
     }
     
 
-    m_queue.enqueue(std::make_shared<access_command_add>(access_command_base::access_options<std::initializer_list<class package>>{
-                                                             .storage = access_command_base::package_storage::OVERLAY,
+    m_queue.enqueue(std::make_shared<class add>(options<std::initializer_list<class package>>{
+                                                             .storage = package_storage::OVERLAY,
                                                              .branch = branch,
                                                              .repo = repo,
                                                              .package_list = {package},
-                                                             .callback = [=](access_command_base::status st){
-                                                                 if(st==access_command_base::status::FAILED){
+                                                             .callback = [=,this](status st){
+                                                                 if(st==status::FAILED){
                                                                      return;
                                                                  }
                                                                  m_table[branch][repo].emplace(package);
@@ -373,13 +377,16 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
 
     }
     pool.join();
-    m_queue.enqueue(std::make_shared<access_command_remove>(access_command_base::access_options<std::vector<class package>>{
-                                                                .storage = access_command_base::package_storage::AUTO,
+    {
+    using namespace db_access::commands;
+    
+    m_queue.enqueue(std::make_shared<class remove>(options<std::vector<class package>>{
+                                                                .storage = package_storage::AUTO,
                                                                 .branch = branch,
                                                                 .repo = repo,
                                                                 .package_list = result.removed,
-                                                                .callback = [=](access_command_base::status st){
-                                                                    if(st==access_command_base::status::SUCCESS){
+                                                                .callback = [=,this](status st){
+                                                                    if(st==status::SUCCESS){
                                                                         send_msg(branch, repo, result.added);
 
                                                                         for(const auto& pkg : result.removed){
@@ -390,13 +397,14 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                                 },
                                                                 .paths = m_paths
                                                             }));
-    m_queue.enqueue(std::make_shared<access_command_add>(access_command_base::access_options<std::vector<class package>>{
-                                                             .storage = access_command_base::package_storage::REPO,
+    
+    m_queue.enqueue(std::make_shared<add>(options<std::vector<class package>>{
+                                                             .storage = package_storage::REPO,
                                                              .branch = branch,
                                                              .repo = repo,
                                                              .package_list = result.added,
-                                                             .callback = [=](access_command_base::status st){
-                                                                 if(st==access_command_base::status::SUCCESS){
+                                                             .callback = [=,this](status st){
+                                                                 if(st==status::SUCCESS){
                                                                      send_msg(branch, repo, result.added);
                                                                      BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Synchronization of \'{}\' done", repo);
 
@@ -412,6 +420,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                              .paths = m_paths,
 
                                                          }));
+    }
     return result;
 }
 

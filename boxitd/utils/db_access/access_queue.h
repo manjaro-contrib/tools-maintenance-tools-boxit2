@@ -8,15 +8,16 @@
 #include <types.h>
 #include <package.h>
 #include <utils/repository_paths.h>
-
 #include <utils/db_access/access_commands/access_command_base.h>
 
-class access_queue
+namespace db_access {
+
+class queue
 {
 public:
-    access_queue(){}
+    queue() = default;
 
-    bool enqueue(const std::shared_ptr<access_command_base>& request);
+    bool enqueue(const std::shared_ptr<commands::base>& request);
 
 
 private:
@@ -24,5 +25,8 @@ private:
 
     std::atomic<bool> m_is_processing;
     std::mutex m_queue_mutex;
-    std::queue<std::shared_ptr<access_command_base>, std::list<std::shared_ptr<access_command_base>>> m_queue;
+    std::queue<std::shared_ptr<commands::base>, std::list<std::shared_ptr<commands::base>>> m_queue;
+
 };
+
+}

@@ -5,32 +5,31 @@
 #include <string>
 #include <utils/repository_paths.h>
 #include <utils.h>
+namespace db_access::commands {
 
-class access_command_base {
+enum package_storage {
+    REPO, OVERLAY,AUTO
+};
+enum status {
+    SUCCESS,FAILED
+};
+template<typename TContainer>
+struct options {
+    package_storage storage;
+    branch_t branch;
+    repo_t repo;
+    const TContainer& package_list;
+    std::function<void(status st)> callback;
+    repository_paths& paths;
+};
+
+template <typename ...TParams>
+options(TParams...) -> options<TParams...>;
+
+class base {
 public:
-
-
-
-    enum package_storage {
-        REPO, OVERLAY,AUTO
-    };
-
-    enum status {
-        SUCCESS,FAILED
-    };
-
-    template<typename TContainer>
-    struct access_options {
-        package_storage storage;
-        branch_t branch;
-        repo_t repo;
-        const TContainer& package_list;
-        std::function<void(status st)> callback;
-        repository_paths& paths;
-    };
-
     template <typename TContainer>
-    access_command_base(const access_options<TContainer>& opts):
+    base(const options<TContainer>& opts):
                    m_storage(opts.storage),
                    m_branch(opts.branch),
                    m_repo(opts.repo),
@@ -40,7 +39,10 @@ public:
     {
 
     }
-    virtual ~access_command_base() =default;
+    
+    
+    
+    virtual ~base() =default;
 
     virtual void operator()() = 0;
 
@@ -66,3 +68,5 @@ protected:
     std::function<void(status st)> m_callback;
     repository_paths* m_paths;
 };
+
+}

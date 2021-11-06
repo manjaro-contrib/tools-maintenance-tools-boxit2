@@ -2,8 +2,9 @@
 #include <filesystem>
 #include <boost/log/trivial.hpp>
 #include <fmt/format.h>
+namespace db_access::commands {
 
-void access_command_move::operator ()()
+void move::operator ()()
 {
     BOOST_LOG_TRIVIAL(info) << fmt::format("Moving {0}/{2} to {1}/{2}", m_branch, m_target_branch, m_repo);
 
@@ -19,5 +20,7 @@ void access_command_move::operator ()()
              fs::copy_options::recursive|fs::copy_options::copy_symlinks);
 
     m_callback(status::SUCCESS);
+
+}
 
 }

@@ -1,7 +1,9 @@
 #include "access_command_add.h"
 #include <boost/log/trivial.hpp>
 #include <fmt/format.h>
-bool access_command_add::repo_add()
+namespace db_access::commands {
+
+bool add::repo_add()
 {
 
     std::vector<std::string> args(m_package_list.size()+1);
@@ -18,7 +20,7 @@ bool access_command_add::repo_add()
     return repo_script("repo-add", args);
 }
 
-bool access_command_add::create_symlink(const package& package)
+bool add::create_symlink(const package& package)
 {
 
     BOOST_LOG_TRIVIAL(info) << fmt::format("Creating symlink of {2} in {0}/{1}", m_branch, m_repo, package.filename());
@@ -41,4 +43,6 @@ bool access_command_add::create_symlink(const package& package)
     }
 
     return true;
+}
+
 }
