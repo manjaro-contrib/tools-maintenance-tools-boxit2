@@ -79,6 +79,8 @@ int main(int argc, char** argv){
 
     gpr_set_log_function(boxit_grpc_logger);
     operation_executor executor;
+    global::credentials_manager.set_backend(new credentials_manager_storage_plain_config(global::settings));
+    
 
     executor.add_operation<operations::repo::sync>("sync");
     executor.add_operation<operations::repo::compare>("compare");
@@ -105,11 +107,29 @@ int main(int argc, char** argv){
 
 
     if(options.count("positional")==0){
+        int retcode = 1;
+        
+        if(!global::credentials_manager.get()){
+            passwd();
+            retcode = 0;
+        }
+        auto creds = global::credentials_manager.get();
+        
+        cli_io::info(fmt::format("Profile info:"));
+        cli_io::info(fmt::format("Hostname: {}", creds->host));
+        cli_io::info(fmt::format("Username: {}", creds->username));
+                
         show_help();
-        return 1;
+        return retcode;
     }
     auto operation = options["positional"].as<std::vector<std::string>>().front();
 
+   
+    if(!executor.has_operation(operation)){
+        cli_io::err("Invalid operation. Use help for the list of available operations");
+        return 1;
+    }
+    global::credentials_manager.set_backend(new credentials_manager_storage_plain_config(global::settings));
     if(operation=="help"){
         show_help();
         return 0;
@@ -118,12 +138,6 @@ int main(int argc, char** argv){
         passwd();
         return 0;
     }
-    if(!executor.has_operation(operation)){
-        cli_io::err("Invalid operation. Use help for the list of available operations");
-        return 1;
-    }
-    global::credentials_manager.set_backend(new credentials_manager_storage_plain_config(global::settings));
-
     executor.set_options(options);
     if(!executor.setup_grpc_channel()){
         return 1;
