@@ -35,7 +35,6 @@ pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 pkg_check_modules(SECRET REQUIRED libsecret-1 gio-2.0)
 
 
-
 set(PROJECT_SOURCES
         main.cpp
         qml.qrc
@@ -94,5 +93,6 @@ target_link_libraries(boxit2-gui
 
 target_include_directories(boxit2-gui PUBLIC ../boxit-cli ${SECRET_INCLUDE_DIRS})
 target_compile_definitions(boxit2-gui PUBLIC QT_NO_KEYWORDS=1)
+target_compile_definitions(${PROJECT_NAME} PRIVATE INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX})
 
 install(TARGETS ${PROJECT_NAME})
