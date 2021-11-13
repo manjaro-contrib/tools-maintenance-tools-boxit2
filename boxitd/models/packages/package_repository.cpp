@@ -84,7 +84,11 @@ void send_msg(const branch_t& branch, const repo_t& repo, const std::vector<pack
 
 bool package_repository::sync()
 {
-    std::thread thread([=](){
+    if(m_is_in_sync){
+        return false;
+    }
+    m_is_in_sync = true;
+    std::thread thread([=,this](){
         for (auto& branch : m_syncable_branches){
             
             for( std::size_t i = 0; i < m_sources.size(); i++){
@@ -106,6 +110,7 @@ bool package_repository::sync()
 
             }
         }
+        m_is_in_sync = false;
     });
     thread.detach();
     return true;
@@ -113,9 +118,13 @@ bool package_repository::sync()
 
 bool package_repository::sync(const std::string &repo)
 {
+    if(m_is_in_sync){
+        return false;
+    }
     if(!m_repos.contains(repo)){
         throw std::invalid_argument("No such repository");
     }
+    m_is_in_sync = true;
     std::thread thread([=, this](){
         for (auto& branch : m_syncable_branches){
             auto& sources = m_sources[repo];
@@ -125,7 +134,7 @@ bool package_repository::sync(const std::string &repo)
                 download_pkgs(branch, repo, source.get());
             }
         }
-        
+        m_is_in_sync = false;
     });
     return true;
 }
@@ -402,7 +411,7 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                              .branch = branch,
                                                              .repo = repo,
                                                              .package_list = result.added,
-                                                             .callback = [=,this](status st){
+                                                             .callback = [=,this] (status st) {
                                                                  if(st==status::SUCCESS){
                                                                      send_msg(branch, repo, result.added);
                                                                      BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Synchronization of '{}' done", repo);

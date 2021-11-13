@@ -12,6 +12,7 @@
 #include <user.h>
 #include <utils/db_access/access_queue.h>
 
+#include <atomic>
 namespace std {
 
   template <>
@@ -102,6 +103,8 @@ private:
 
     std::set<branch_t> m_branches;
     std::set<repo_t> m_repos;
+    
+    std::atomic<bool> m_is_in_sync;
 
     summary download_pkgs(const branch_t& br,const repo_t& repo, package_source*);
     void update_entries(const branch_t& br,const repo_t& repo);
