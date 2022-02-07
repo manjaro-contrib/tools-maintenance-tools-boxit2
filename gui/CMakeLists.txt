@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.14)
 
-project(boxit2-gui LANGUAGES CXX)
+project(boxit-gui LANGUAGES CXX)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
@@ -58,24 +58,24 @@ set(PROJECT_SOURCES
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_add_executable(boxit2-gui
+    qt_add_executable(${PROJECT_NAME}
         ${PROJECT_SOURCES}
     )
 else()
     if(ANDROID)
-        add_library(boxit2-gui SHARED
+        add_library(${PROJECT_NAME} SHARED
             ${PROJECT_SOURCES}
         )
     else()
-        add_executable(boxit2-gui
+        add_executable(${PROJECT_NAME}
           ${PROJECT_SOURCES}
         )
     endif()
 endif()
 
-target_compile_definitions(boxit2-gui
+target_compile_definitions(${PROJECT_NAME}
   PRIVATE $<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:QT_QML_DEBUG>)
-target_link_libraries(boxit2-gui
+target_link_libraries(${PROJECT_NAME}
   PRIVATE
   libboxit
   OpenSSL::SSL
@@ -91,8 +91,8 @@ target_link_libraries(boxit2-gui
 )
 
 
-target_include_directories(boxit2-gui PUBLIC ../boxit-cli ${SECRET_INCLUDE_DIRS})
-target_compile_definitions(boxit2-gui PUBLIC QT_NO_KEYWORDS=1)
+target_include_directories(${PROJECT_NAME} PUBLIC ../boxit-cli ${SECRET_INCLUDE_DIRS})
+target_compile_definitions(${PROJECT_NAME} PUBLIC QT_NO_KEYWORDS=1)
 target_compile_definitions(${PROJECT_NAME} PRIVATE INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX})
 
 install(TARGETS ${PROJECT_NAME})
