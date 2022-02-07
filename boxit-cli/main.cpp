@@ -68,7 +68,9 @@ void show_help(){
         "OPERATION:\n\n"
         "   sync [repo] - synchronize the database [for a specific repository]\n"
         "   compare [source] [target] - compare source branch and target branch\n"
+#ifdef ENABLE_FS
         "   mount [folder] - mounts boxitfs as a local filesystem\n"
+#endif
         "   snap [source] [target] - snapshot source branch to the target branch\n"
         "   useradd [name] - add a new user\n"
         "   userdel [name] - delete an existing user\n\n";
@@ -85,7 +87,9 @@ int main(int argc, char** argv){
     executor.add_operation<operations::repo::sync>("sync");
     executor.add_operation<operations::repo::compare>("compare");
     executor.add_operation<operations::repo::snap>("snap");
+#ifdef ENABLE_FS
     executor.add_operation<operations::repo::mount>("mount");
+#endif
 
     executor.add_operation<operations::users::useradd>("useradd");
     executor.add_operation<operations::users::userdel>("userdell");
