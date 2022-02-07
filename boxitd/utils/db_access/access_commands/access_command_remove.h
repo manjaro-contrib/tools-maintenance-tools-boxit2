@@ -11,8 +11,10 @@ public:
         for(const auto& pkg : m_package_list){
             remove_symlink(pkg);
         }
-        repo_remove();
-        m_callback(status::SUCCESS);
+        auto status = repo_remove()
+                          ?status::SUCCESS
+                          :status::FAILED;
+        m_callback(status);
     };
 private:
     bool repo_remove();

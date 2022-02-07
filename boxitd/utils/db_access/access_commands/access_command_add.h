@@ -12,8 +12,11 @@ public:
         for(const auto& pkg : m_package_list){
             create_symlink(pkg);
         }
-        repo_add();
-        m_callback(status::SUCCESS);
+        auto status = repo_add()
+                          ?status::SUCCESS
+                          :status::FAILED;
+        m_callback(status);
+        
     }
 
 private:
