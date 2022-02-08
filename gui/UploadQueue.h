@@ -23,12 +23,14 @@ public:
     QString repo() const;
 
     QString branch() const;
+    
+    int size() const;
+    
+    QStringList entries() const;
 
 public Q_SLOTS:
     void addPackage(const QUrl&filename);
     void addSignature(const QUrl&filename);
-    int size() const;
-    QStringList entries() const;
 
 
     void setRepo(QString repo);

@@ -5,7 +5,7 @@
 #include <pwd.h>
 
 namespace utils {
-static auto crypto_key_hash = sha256_raw(CRYPTO_KEY);
+auto crypto_key_hash = sha256_raw(CRYPTO_KEY);
 std::vector< uint8_t > encrypt(const std::string& plain_text, const std::vector< uint8_t >& iv)
 {
     auto ctx = std::unique_ptr<EVP_CIPHER_CTX,

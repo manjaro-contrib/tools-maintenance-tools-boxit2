@@ -90,7 +90,7 @@ int getch(void)
 }
 
 
-static std::string replace_character = "•";
+constexpr char replace_character[] = "•";
 //Reads console's input replacing input characters with replace_character
 static constexpr auto read_console_no_echo = []()->std::string{
     std::string value;
