@@ -128,11 +128,7 @@ int main(int argc, char** argv){
     }
     auto operation = options["positional"].as<std::vector<std::string>>().front();
 
-   
-    if(!executor.has_operation(operation)){
-        cli_io::err("Invalid operation. Use help for the list of available operations");
-        return 1;
-    }
+    
     global::credentials_manager.set_backend(new credentials_manager_storage_plain_config(global::settings));
     if(operation=="help"){
         show_help();
@@ -141,6 +137,10 @@ int main(int argc, char** argv){
     if(operation == "passwd"){
         passwd();
         return 0;
+    }
+    if(!executor.has_operation(operation)){
+        cli_io::err("Invalid operation. Use help for the list of available operations");
+        return 1;
     }
     executor.set_options(options);
     if(!executor.setup_grpc_channel()){
