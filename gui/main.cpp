@@ -53,7 +53,18 @@ int main(int argc, char *argv[])
 
 
         auto host = *global::settings.get<std::string>({"profiles", "default", "host"});
-
+#if NO_SSL
+        auto node = global::settings.get<YAML::Node>({"profiles", "default"});
+        credentials creds;
+        if(!node || !(*node)["host"].IsDefined()){
+            auto creds = global::credentials_manager.profile_prompt();
+        } else {
+            creds.host = (*node)["host"].as<std::string>("");
+        }
+        auto insecure_creds = grpc::InsecureChannelCredentials();
+        return new FsService(grpc::CreateChannel(creds.host, insecure_creds), engine);
+            
+#else
         std::string cert = load_cert("server.crt");
 
         grpc::SslCredentialsOptions ssl_opts = {.pem_root_certs = cert};
@@ -65,6 +76,7 @@ int main(int argc, char *argv[])
         }
 
         return new FsService(grpc::CreateCustomChannel(host, grpc::SslCredentials(ssl_opts), chargs), engine);
+#endif
     });
     qmlRegisterUncreatableType<UploadQueue>("BoxIt", 1,0, "UploadQueue", "");
 

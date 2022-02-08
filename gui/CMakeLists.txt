@@ -90,6 +90,9 @@ target_link_libraries(${PROJECT_NAME}
   ${SECRET_LIBRARIES}
 )
 
+if (NO_SSL)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC NO_SSL)
+endif()
 
 target_include_directories(${PROJECT_NAME} PUBLIC ../boxit-cli ${SECRET_INCLUDE_DIRS})
 target_compile_definitions(${PROJECT_NAME} PUBLIC QT_NO_KEYWORDS=1)
