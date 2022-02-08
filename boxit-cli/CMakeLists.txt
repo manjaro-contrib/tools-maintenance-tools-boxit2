@@ -20,13 +20,11 @@ add_executable(${PROJECT_NAME}
     ./services/service_base.cpp
     ./services/user_management.cpp
     ./services/package_management.cpp
-    ./services/client.cpp
     #./boxit-keyring/dbusclient.cpp
     ./global.h
     ./services/service_base.h
     ./services/user_management.h
     ./services/package_management.h
-    ./services/client.h
     ./utils/secret.cpp
     ./utils/secret.h
     ./utils/credentials.h
@@ -63,8 +61,10 @@ target_link_libraries(${PROJECT_NAME}
     ${SECRET_LIBRARIES}
     )
 
+if (ENABLE_FS)
 add_subdirectory(boxit-fuse)
-
+target_compile_definitions(${PROJECT_NAME} PUBLIC ENABLE_FS)    
+endif()
 
 if (NO_SSL)
     target_compile_definitions(${PROJECT_NAME} PUBLIC NO_SSL)
