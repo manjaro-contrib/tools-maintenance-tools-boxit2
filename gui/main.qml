@@ -69,7 +69,7 @@ ApplicationWindow {
                                 }
                             }
                             padding: 5
-                            text: modelData
+                            text: modelData+" /"
                         }
                     }
                 }
