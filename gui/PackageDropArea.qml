@@ -23,7 +23,7 @@ DropArea{
         }
 
         for(var i = 0; i < drag.urls.length; i++) {
-            if(drag.urls[i].endsWith("pkg.tar.zst") || drag.urls[i].endsWith("pkg.tar.zst.sig")) {
+            if(drag.urls[i].endsWith(".pkg.tar.zst") || drag.urls[i].endsWith(".pkg.tar.zst.sig")) {
                 acceptedDrag = true;
                 drag.accepted = true;
             } else {

@@ -83,11 +83,11 @@ ApplicationWindow {
         }
     }
 
-    property var currentFolders: ["/"]
+    property var currentFolders: [""]
 
     onCurrentFoldersChanged: {
         if(currentFolders.length===0){
-            currentFolders.push("/");
+            currentFolders.push("");
             return;
         }
         if(currentFolders.length===3){
@@ -160,7 +160,7 @@ ApplicationWindow {
                 let currentPendings = [];
 
                 for(var i = 0; i < drop.urls.length; i++) {
-                    if(drop.urls[i].endsWith("pkg.tar.zst") || drop.urls[i].endsWith("pkg.tar.zst.sig")) {
+                    if(drop.urls[i].endsWith(".pkg.tar.zst") || drop.urls[i].endsWith(".pkg.tar.zst.sig")) {
                         currentPendings.push(drop.urls[i])
                     }
                 }
