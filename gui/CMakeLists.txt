@@ -50,8 +50,6 @@ set(PROJECT_SOURCES
         ../boxit-cli/utils/cli_io.h
         ../boxit-cli/services/package_management.cpp
         ../boxit-cli/services/package_management.h
-        ../boxit-cli/services/client.cpp
-        ../boxit-cli/services/client.h
         ../boxit-cli/services/service_base.cpp
         ../boxit-cli/services/service_base.h
         ../boxit-cli/global.h

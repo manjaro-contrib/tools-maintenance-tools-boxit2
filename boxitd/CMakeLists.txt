@@ -19,12 +19,9 @@ find_package(Protobuf REQUIRED)
 
 add_executable(${PROJECT_NAME}
     ./global.h
-    ./controllers/auth_controller.h
     ./controllers/package_controller.h
     ./controllers/user_controller.h
-    ./controllers/base_controller.h
     ./controllers/log_controller.h
-    ./controllers/controllers.h
     ./controllers/fs_controller.h
     ./services/auth_service.h
     ./services/package_service.h
@@ -46,10 +43,8 @@ add_executable(${PROJECT_NAME}
     ./ssl_server.h
     ./global.cpp
     ./main.cpp
-    ./controllers/auth_controller.cpp
     ./controllers/package_controller.cpp
     ./controllers/user_controller.cpp
-    ./controllers/base_controller.cpp
     ./controllers/log_controller.cpp
     ./controllers/fs_controller.cpp
     ./services/auth_service.cpp
@@ -67,22 +62,21 @@ add_executable(${PROJECT_NAME}
     ./utils/fs_watcher.cpp
     ./utils/repository_paths.cpp
     ./utils/mail/boxit_message.cpp
-    ./utils/db_access/access_queue.cpp
     ./server.cpp
     ./ssl_server.cpp
     ../thirdparty/url/src/Url.cc
-    ./utils/db_access/access_commands/access_command_add.cpp
-    ./utils/db_access/access_commands/access_command_add.h
-    ./utils/db_access/access_commands/access_command_base.cpp
-    ./utils/db_access/access_commands/access_command_base.h
-    ./utils/db_access/access_commands/access_command_remove.cpp
-    ./utils/db_access/access_commands/access_command_remove.h
-    ./utils/db_access/access_commands/access_command_replace.cpp
-    ./utils/db_access/access_commands/access_command_replace.h
-    ./utils/db_access/access_commands/access_command_move.cpp
-    ./utils/db_access/access_commands/access_command_move.h
-    ./utils/db_access/access_queue.cpp
-    ./utils/db_access/access_queue.h
+    ./models/packages/db_access/commands/add.cpp
+    ./models/packages/db_access/commands/add.h
+    ./models/packages/db_access/commands/base.cpp
+    ./models/packages/db_access/commands/base.h
+    ./models/packages/db_access/commands/remove.cpp
+    ./models/packages/db_access/commands/remove.h
+    ./models/packages/db_access/commands/replace.cpp
+    ./models/packages/db_access/commands/replace.h
+    ./models/packages/db_access/commands/move.cpp
+    ./models/packages/db_access/commands/move.h
+    ./models/packages/db_access/access_queue.cpp
+    ./models/packages/db_access/access_queue.h
     ./utils/boxit_auth_metadata_processor.h
     ./utils/boxit_auth_metadata_processor.cpp
     ./utils/archive_reader.h

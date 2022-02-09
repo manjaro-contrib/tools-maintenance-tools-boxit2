@@ -9,7 +9,10 @@
 #include <global.h>
 #include <utils/boxit_auth_metadata_processor.h>
 
-#include <controllers/controllers.h>
+#include <controllers/package_controller.h>
+#include <controllers/fs_controller.h>
+#include <controllers/user_controller.h>
+#include <controllers/log_controller.h>
 
 void server::start()
 {

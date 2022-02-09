@@ -8,7 +8,7 @@
 #include <types.h>
 #include <package.h>
 #include <utils/repository_paths.h>
-#include <utils/db_access/access_commands/access_command_base.h>
+#include "commands/base.h"
 
 namespace db_access {
 

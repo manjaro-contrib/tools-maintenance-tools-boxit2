@@ -14,10 +14,10 @@
 #include <archive.h>
 #include <archive_entry.h>
 
-#include <utils/db_access/access_commands/access_command_add.h>
-#include <utils/db_access/access_commands/access_command_remove.h>
-#include <utils/db_access/access_commands/access_command_replace.h>
-#include <utils/db_access/access_commands/access_command_move.h>
+#include "db_access/commands/add.h"
+#include "db_access/commands/remove.h"
+#include "db_access/commands/replace.h"
+#include "db_access/commands/move.h"
 
 #include "ci_transaction.h"
 

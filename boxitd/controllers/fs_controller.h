@@ -1,5 +1,4 @@
 #pragma once
-#include <controllers/base_controller.h>
 #include <protos/filesystem.pb.h>
 #include <protos/filesystem.grpc.pb.h>
 class fs_controller : public FileSystem::Service

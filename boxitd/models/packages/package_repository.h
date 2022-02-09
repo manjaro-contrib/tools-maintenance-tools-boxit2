@@ -10,7 +10,7 @@
 #include <utils/repository_paths.h>
 #include <mutex>
 #include <user.h>
-#include <utils/db_access/access_queue.h>
+#include "db_access/access_queue.h"
 
 #include <atomic>
 namespace std {

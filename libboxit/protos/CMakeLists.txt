@@ -15,7 +15,6 @@ include_directories(${Protobuf_INCLUDE_DIRS})
 include_directories(${GRPC_INCLUDE_DIRS})
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
 set(PROTOS
-    auth.proto
     user.proto
     package.proto
     filesystem.proto

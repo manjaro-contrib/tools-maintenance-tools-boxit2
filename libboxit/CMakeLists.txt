@@ -13,7 +13,6 @@ add_library(${PROJECT_NAME} STATIC
     settings_manager.cpp
     user.h
     user.cpp
-    routes.h
     package.cpp
     package.h
     double_map.cpp

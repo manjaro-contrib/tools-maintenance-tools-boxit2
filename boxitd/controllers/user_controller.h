@@ -1,7 +1,6 @@
 #pragma once
 #include <protos/user.pb.h>
 #include <protos/user.grpc.pb.h>
-#include <controllers/base_controller.h>
 
 class user_controller: public UserController::Service
 {

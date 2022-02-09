@@ -1,4 +1,4 @@
-#include "access_command_add.h"
+#include "add.h"
 #include <boost/log/trivial.hpp>
 #include <fmt/format.h>
 namespace db_access::commands {

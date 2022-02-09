@@ -1,5 +1,5 @@
 #pragma once
-#include "access_command_base.h"
+#include "base.h"
 
 namespace db_access::commands {
 
