@@ -141,8 +141,7 @@ bool package_repository::sync(const std::string &repo)
 
 bool package_repository::snap(const branch_t &source_branch,
                               const branch_t &target_branch,
-                              const repo_t &repo,
-                              const std::vector<std::string> &ignore_pkg_names)
+                              const repo_t &repo)
 {
 
     if(!m_branches.contains(source_branch)){

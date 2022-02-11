@@ -15,7 +15,7 @@ bool package_service::snap(const branch_t &from, const branch_t &to)
 {
     bool result = true;
     for(const auto& repo:global::repository.repos()){
-        result &= global::repository.snap(from,to,repo,{});
+        result &= global::repository.snap(from,to,repo);
     }
     return result;
 }

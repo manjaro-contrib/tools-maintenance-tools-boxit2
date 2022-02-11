@@ -41,8 +41,7 @@ public:
 
     bool snap(const branch_t& source_branch,
               const branch_t& target_branch,
-              const repo_t& repo,
-              const std::vector<std::string>& ignore_pkg_names);
+              const repo_t& repo);
 
     branch_comparison_t compare(const branch_t& source_branch,
                                 const branch_t& target_branch);
