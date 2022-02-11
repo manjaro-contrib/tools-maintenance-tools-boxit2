@@ -47,9 +47,9 @@ grpc::Status fs_controller::GetRepoPackages(grpc::ServerContext *context, const 
     return grpc::Status::OK;
 }
 
-grpc::Status fs_controller::GetPackage(grpc::ServerContext *context, const PackageRequest *request, PackageReply *response)
+grpc::Status fs_controller::GetPackage([[maybe_unused]] grpc::ServerContext *context, [[maybe_unused]] const PackageRequest *request, [[maybe_unused]] PackageReply *response)
 {
-
+    return grpc::Status(grpc::StatusCode::UNIMPLEMENTED, "Package download is not implemented yet!");
 }
 
 grpc::Status fs_controller::WriteOverlay(grpc::ServerContext *context, ::grpc::ServerReader<WriteRequest> *reader, WriteReply *response)

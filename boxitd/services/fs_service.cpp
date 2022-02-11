@@ -68,7 +68,7 @@ bool fs_service::register_package(const branch_t& branch, const repo_t& repo, co
 
 std::ostream fs_service::read(const package &pkg)
 {
-
+    throw std::logic_error("Not implemented yet");
 }
 
 bool fs_service::remove(const branch_t &branch, const repo_t &repo, const package &pkg)
