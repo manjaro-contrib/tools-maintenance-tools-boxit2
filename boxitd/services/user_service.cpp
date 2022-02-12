@@ -27,8 +27,8 @@ bool user_service::add_user(const std::string &name, const std::string &password
         BOOST_LOG_TRIVIAL(info)<<"User "<< name << " added";
 
         return result;
-    } catch(SQLite::Exception e){
-        BOOST_LOG_TRIVIAL(error)<<"SQL Error: "<<e.what();
+    } catch(SQLite::Exception &e){
+        BOOST_LOG_TRIVIAL(error)<<"Add user SQL Error: "<<e.what();
         return false;
     }
 }
@@ -50,8 +50,8 @@ bool user_service::remove_user(const std::string &name)
         BOOST_LOG_TRIVIAL(info)<<"User "<< name << " removed";
 
         return result;
-    } catch(SQLite::Exception e){
-        std::cout<<"SQL Error: "<<e.what()<<"\n";
+    } catch(SQLite::Exception &e){
+        std::cout<<"Remove user SQL Error: "<<e.what()<<"\n";
         return false;
     }
 }

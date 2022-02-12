@@ -36,8 +36,8 @@ void permissions_service::add_permission(const std::string &name, const permissi
         query.exec();
         transaction.commit();
 
-    } catch(SQLite::Exception e){
-
+    } catch(SQLite::Exception &e){
+        BOOST_LOG_TRIVIAL(error)<<"Add permission SQL Error: "<<e.what();
     }
 }
 
@@ -58,6 +58,7 @@ void permissions_service::remove_permission(const std::string &name, const permi
         query.exec();
         transaction.commit();
 
-    } catch(SQLite::Exception e){
+    } catch(SQLite::Exception &e){
+        BOOST_LOG_TRIVIAL(error)<<"Remove permission SQL Error: "<<e.what();
     }
 }
