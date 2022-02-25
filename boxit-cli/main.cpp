@@ -68,6 +68,7 @@ void show_help(){
         "OPERATION:\n\n"
         "   sync [repo] - synchronize the database [for a specific repository]\n"
         "   compare [source] [target] - compare source branch and target branch\n"
+        "   ls [source] - list of packages in source branch\n"
 #ifdef ENABLE_FS
         "   mount [folder] - mounts boxitfs as a local filesystem\n"
 #endif
@@ -87,6 +88,7 @@ int main(int argc, char** argv){
     executor.add_operation<operations::repo::sync>("sync");
     executor.add_operation<operations::repo::compare>("compare");
     executor.add_operation<operations::repo::snap>("snap");
+    executor.add_operation<operations::repo::ls>("ls");
 #ifdef ENABLE_FS
     executor.add_operation<operations::repo::mount>("mount");
 #endif

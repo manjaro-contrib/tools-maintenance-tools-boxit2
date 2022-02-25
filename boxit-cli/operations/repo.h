@@ -76,24 +76,39 @@ public:
             cli_io::info("Repositories are equal");
             return 0;
         }
-        std::cout <<fmt::format("┌{0:─^30}┬{0:─^30}┬{0:─^30}┐\n","");
-        std::cout <<fmt::format("│{:^30}│{:^30}│{:^30}│\n", "Package",m_positional_args[0], m_positional_args[1]);
-        std::cout <<fmt::format("├{0:─^30}┼{0:─^30}┼{0:─^30}┤\n","");
+//        std::cout <<fmt::format("-{0:-^30}-{0:-^30}-{0:-^30}-\n","");
+        std::cout <<fmt::format("|{:^30}|{:^30}|{:^30}|\n", "Package",m_positional_args[0], m_positional_args[1]);
+        std::cout <<fmt::format("|{0:-^30}|{0:-^30}|{0:-^30}|\n","");
 
 
         for(const auto& [name, evrs] : *comparison){
             auto first_evr = evrs.first;
             auto second_evr = evrs.second;
             if(first_evr.string()!=second_evr.string()){
-                std::cout << fmt::format("│{:^30}│{:^30}│{:^30}│\n", name, first_evr.string(), second_evr.string());
+                std::cout << fmt::format("|{:^30}|{:^30}|{:^30}|\n", name, first_evr.string(), second_evr.string());
             }
         }
 
-        std::cout <<fmt::format("└{0:─^30}┴{0:─^30}┴{0:─^30}┘\n","");
+//        std::cout <<fmt::format("-{0:-^30}-{0:-^30}-{0:-^30}-\n","");
         return 0;
     }
 
 };
 
+class ls: public operation_base
+{
+public:
+    virtual int operator ()() const override {
+        if(!check_parameter_number(1)) {
+            return 1;
+        }
+
+        auto package_list = package_management(m_channel).ls(m_positional_args[0]);
+
+        std::cout << "boxit-cli ls command test output" << std::endl;
+
+        return 0;
+    }
+};
 
 }

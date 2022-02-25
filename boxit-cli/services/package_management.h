@@ -16,5 +16,5 @@ public:
     bool sync(const std::string &repo);
     bool snap(const std::string &source_branch, const std::string &target_branch);
     std::optional<branch_comparison_t> compare(const branch_t& source_branch, const branch_t& target_branch) const;
-
+    std::optional<branch_list_t> ls(const branch_t& branch) const;
 };

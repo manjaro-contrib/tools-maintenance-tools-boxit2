@@ -78,3 +78,10 @@ std::optional<branch_comparison_t> package_management::compare(const branch_t &s
 
     return result;
 }
+
+std::optional<branch_list_t> package_management::ls(const branch_t& branch) const
+{
+    branch_list_t result;
+
+    return result;
+}
