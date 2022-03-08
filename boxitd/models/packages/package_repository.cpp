@@ -6,7 +6,6 @@
 #include <chrono>
 #include <utils/pacman_db_parser.h>
 #include "global.h"
-#include <utils/mail/boxit_message.h>
 #include <utils/archive_reader.h>
 #include <mailio/smtp.hpp>
 #include <fmt/format.h>
@@ -27,10 +26,15 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
     if(!std::filesystem::exists(m_paths.repo())){
         std::filesystem::create_directories(m_paths.repo());
     }
+
     if(!std::filesystem::exists(m_paths.overlay())){
         std::filesystem::create_directories(m_paths.overlay());
     }
-    
+
+    if (!std::filesystem::exists(global::ci_cache_path)) {
+        std::filesystem::create_directories(global::ci_cache_path);
+    }
+
     load_from_yaml(repository_name);
 
     for(const auto& transaction
@@ -62,26 +66,6 @@ package_repository::package_repository(const std::filesystem::__cxx11::path &rep
         }, IN_MOVED_TO | IN_CLOSE_WRITE);
 }
 
-void send_msg(const branch_t& branch, const repo_t& repo, const std::vector<package>& pkgs){
-    try{
-        boxit_message msg;
-        msg.branch(branch);
-        msg.repository(repo);
-        msg.arch(package_arch::x86_64); ///TODO: architecture support
-        msg.user("");
-
-        msg.new_packages(pkgs);
-
-        mailio::smtp smtp("localhost", 25);
-        smtp.authenticate("","",mailio::smtp::auth_method_t::NONE);
-
-        smtp.submit(msg);
-    } catch(mailio::dialog_error& e){
-        BOOST_LOG_TRIVIAL(warning) << fmt::format("E-mail sending error, can't connect to mail server. Mailio error string:\n{}", e.what());
-    }
-
-}
-
 bool package_repository::sync()
 {
     if(m_is_in_sync){
@@ -98,8 +82,6 @@ bool package_repository::sync()
                 
                 auto& repo = it->first;
                 auto& sources = it->second;
-                
-                std::vector<boxit_message> msgs;
                 
                 BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Started synchronizing '{}' ({} sources)", repo, sources.size());
                 
@@ -394,7 +376,6 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                                 .package_list = result.removed,
                                                                 .callback = [=,this](status st){
                                                                     if(st==status::SUCCESS){
-                                                                        send_msg(branch, repo, result.added);
 
                                                                         for(const auto& pkg : result.removed){
                                                                             m_table[branch][repo].erase(pkg);
@@ -412,7 +393,6 @@ package_repository::summary package_repository::download_pkgs(const branch_t &br
                                                              .package_list = result.added,
                                                              .callback = [=,this] (status st) {
                                                                  if(st==status::SUCCESS){
-                                                                     send_msg(branch, repo, result.added);
                                                                      BOOST_LOG_TRIVIAL(info) << fmt::format("PackageRepository :: Synchronization of '{}' done", repo);
 
 

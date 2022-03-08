@@ -38,7 +38,6 @@ add_executable(${PROJECT_NAME}
     ./models/permission.h
     ./utils/fs_watcher.h
     ./utils/repository_paths.h
-    ./utils/mail/boxit_message.h
     ./server.h
     ./ssl_server.h
     ./global.cpp
@@ -61,7 +60,6 @@ add_executable(${PROJECT_NAME}
     ./models/permission.cpp
     ./utils/fs_watcher.cpp
     ./utils/repository_paths.cpp
-    ./utils/mail/boxit_message.cpp
     ./server.cpp
     ./ssl_server.cpp
     ../thirdparty/url/src/Url.cc
@@ -84,6 +82,17 @@ add_executable(${PROJECT_NAME}
     ./utils/https_downloader.h
     ./utils/https_downloader.cpp
     ./models/packages/ci_transaction.h
+
+    ./utils/notification/boxit_message.h
+    ./utils/notification/boxit_message.cpp
+    ./utils/notification/boxit_message_builder.h
+    ./utils/notification/boxit_message_builder.cpp
+    ./utils/notification/base_boxit_message_provider.h
+    ./utils/notification/base_boxit_message_provider.cpp
+    ./utils/notification/mail/boxit_message_mail_provider.h
+    ./utils/notification/mail/boxit_message_mail_provider.cpp
+    ./utils/notification/telegram/boxit_message_telegram_provider.h
+    ./utils/notification/telegram/boxit_message_telegram_provider.cpp
 )
 include_directories(./)
 
