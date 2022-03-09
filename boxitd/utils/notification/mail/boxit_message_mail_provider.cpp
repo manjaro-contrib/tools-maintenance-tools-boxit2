@@ -76,6 +76,4 @@ void boxit_message_mail_provider::set_password(const std::string &newPassword)
 }
 
 
-} // namespace mail
-} // namespace notification
-} // namespace boxit2
+} // namespace boxit2::notification::mail
