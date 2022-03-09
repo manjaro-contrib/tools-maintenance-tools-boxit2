@@ -6,9 +6,7 @@
 #include <mailio/imap.hpp>
 #include <string>
 
-namespace boxit2 {
-namespace notification {
-namespace mail {
+namespace boxit2::notification::mail {
 
 class boxit_message_mail_provider : public base_boxit_message_provider
 {
