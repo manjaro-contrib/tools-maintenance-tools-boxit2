@@ -2,9 +2,7 @@
 #include <mailio/mime.hpp>
 #include <fmt/format.h>
 
-namespace boxit2 {
-namespace notification {
-namespace mail {
+namespace boxit2::notification::mail {
 
 base_boxit_message_provider::SendResult boxit_message_mail_provider::send(const boxit_message &message)
 {
