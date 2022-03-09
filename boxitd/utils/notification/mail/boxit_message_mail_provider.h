@@ -39,7 +39,5 @@ private:
     std::string m_password;
 };
 
-} // namespace mail
-} // namespace notification
-} // namespace boxit2
+} // namespace boxit2::notification::mail
 
