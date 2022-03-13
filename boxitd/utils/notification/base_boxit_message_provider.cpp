@@ -4,7 +4,7 @@
 namespace boxit2 {
 namespace notification {
 
-void base_boxit_message_provider::append_recipient(std::string recipient)
+void base_boxit_message_provider::append_recipient(const std::string &recipient)
 {
     if (recipient.empty())
         throw std::invalid_argument("value cannot be empty.");
