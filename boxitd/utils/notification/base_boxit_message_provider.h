@@ -16,7 +16,7 @@ public:
 
     virtual SendResult send(const boxit_message &message) = 0;
 
-    void append_recipient(std::string recipient);
+    void append_recipient(const std::string &recipient);
 
 private:
     virtual bool provider_is_valid() const = 0;
