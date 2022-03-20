@@ -10,6 +10,7 @@ enum package_arch {
 
 using branch_t = std::string;
 using repo_t = std::string;
+using user_permission_t = std::string;
 
 using branch_comparison_t = std::unordered_map<std::string, std::pair<evr,evr>>;
 

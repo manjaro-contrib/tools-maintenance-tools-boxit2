@@ -1,13 +1,21 @@
 #pragma once
 
-class server{
+#include <string>
+
+namespace boxit2 {
+
+class server {
 
 public:
-    server(int port = 5000)
-    :m_port(port){}
+    server(int port = 5000);
+    virtual ~server() = default;
 
+    void run(bool use_ssl = false);
 
-    void start();
+private:
+    std::string load_cert(const std::string& key_cert_file);
 private:
     int m_port;
 };
+
+}

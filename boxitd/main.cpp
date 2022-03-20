@@ -7,26 +7,24 @@
 #include <utils.h>
 #include <services/user_service.h>
 #include <services/permissions_service.h>
-
-#if NO_SSL
 #include "server.h"
-#else
-#include "ssl_server.h"
-#endif
 
 int main()
 {
-
     try
     {
         boost::asio::io_context io_context;
 
+        auto server_port = global::settings.get<int>("port").value_or(5000);
+
+        boxit2::server boxit_server(server_port);
+
 #if NO_SSL
-        server server(global::settings.get<int>("port").value_or(5000));
+        boxit_server.run();
 #else
-        ssl_server server(global::settings.get<int>("port").value_or(5000));
+        boxit_server.run(true);
 #endif
-        server.start();
+
     }
     catch (const std::exception& e)
     {

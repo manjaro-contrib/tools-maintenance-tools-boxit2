@@ -8,5 +8,5 @@ public:
 
     static bool add_user(const std::string& name, const std::string& password);
     static bool remove_user(const std::string& name);
-    static user get_user(const std::string& name);
+    static boxit2::user get_user(const std::string& name);
 };
