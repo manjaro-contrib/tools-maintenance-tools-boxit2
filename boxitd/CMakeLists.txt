@@ -91,8 +91,6 @@ add_executable(${PROJECT_NAME}
     ./utils/notification/base_boxit_message_provider.cpp
     ./utils/notification/mail/boxit_message_mail_provider.h
     ./utils/notification/mail/boxit_message_mail_provider.cpp
-    ./utils/notification/telegram/boxit_message_telegram_provider.h
-    ./utils/notification/telegram/boxit_message_telegram_provider.cpp
 )
 include_directories(./)
 
