@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.5)
 project(BoxIt2)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 if(NOT DEFINED VERSION)
     execute_process(COMMAND git --git-dir ./.git --work-tree ./ describe --always --tags
                     OUTPUT_VARIABLE RES

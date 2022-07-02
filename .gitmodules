@@ -7,3 +7,9 @@
 [submodule "thirdparty/mailio"]
 	path = thirdparty/mailio
 	url = https://github.com/karastojko/mailio.git
+[submodule "thirdparty/plog"]
+	path = thirdparty/plog
+	url = https://github.com/SergiusTheBest/plog.git
+[submodule "thirdparty/thread_pool"]
+	path = thirdparty/thread_pool
+	url = https://github.com/bshoshany/thread-pool.git

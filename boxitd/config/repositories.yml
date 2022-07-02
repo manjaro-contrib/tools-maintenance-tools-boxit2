@@ -1,6 +1,7 @@
-core:
-    sources:
+-
+  name: "core"
+  sections:
     -
-        type: repository
-        name: core
-        url: https://mirror.chaoticum.net/arch/core/os/x86_64
+      name: "x86_64"
+      ignores: []
+      url: "https://mirror.yandex.ru/mirrors/manjaro/stable/core/x86_64/"

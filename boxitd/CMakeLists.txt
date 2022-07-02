@@ -8,6 +8,9 @@ find_package(fmt REQUIRED)
 find_package(LibArchive REQUIRED)
 find_package(PkgConfig REQUIRED)
 
+find_package(CURL REQUIRED)
+add_subdirectory(../thirdparty/plog plog)
+
 pkg_check_modules(YAML_CPP REQUIRED yaml-cpp)
 pkg_check_modules(SQLite3 REQUIRED sqlite3)
 
@@ -91,8 +94,35 @@ add_executable(${PROJECT_NAME}
     ./utils/notification/base_boxit_message_provider.cpp
     ./utils/notification/mail/boxit_message_mail_provider.h
     ./utils/notification/mail/boxit_message_mail_provider.cpp
+
+    ./commands/command.h
+    ./commands/remove.h
+    ./commands/synchronize.h
+    ./commands/fetch_local.h
+
+    ./models/repository.h
+    ./models/rsection.h
+    ./models/repository_manager.h
+
+    ./utils/downloader.h
+
+
+    ./commands/command.cpp
+    ./commands/remove.cpp
+    ./commands/synchronize.cpp
+    ./commands/fetch_local.cpp
+
+    ./models/rsection.cpp
+    ./models/repository.cpp
+    ./models/repository_manager.cpp
+
+    ./utils/downloader.cpp
 )
-include_directories(./)
+include_directories(
+    ./
+    ../thirdparty/thread_pool
+    ${CURL_INCLUDE_DIR}
+)
 
 
 target_link_libraries(${PROJECT_NAME}
@@ -114,6 +144,8 @@ target_link_libraries(${PROJECT_NAME}
     ${SQLite3_LIBRARIES}
     SQLiteCpp
     mailio
+    plog
+    ${CURL_LIBRARIES}
     )
 
 
